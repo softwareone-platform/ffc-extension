@@ -1,23 +1,34 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { Button } from "@swo/design-system/button";
 import { Navigation } from "@swo/design-system/navigation";
 
 import { sideNavGroups } from "~features/adobe/navigation";
+import { PATHS } from "~features/adobe/paths";
+import { ConsentModal } from "~shared/components/consent/ConsentModal";
 
 export function AdobeLayout() {
+  const navigate = useNavigate();
+
   return (
-    <Navigation>
-      <Navigation.SideNav level={2} groups={sideNavGroups} />
-      <Navigation.HeaderBar title="Adobe extension" subtitle="Version: 1.0.0">
-        <Navigation.HeaderBar.Actions>
-          <Button type="primary">Help</Button>
-          <Button type="secondary">Terms & Conditions</Button>
-        </Navigation.HeaderBar.Actions>
-      </Navigation.HeaderBar>
-      <Navigation.Content>
-        <Outlet />
-      </Navigation.Content>
-    </Navigation>
+    <>
+      <ConsentModal appName="the Adobe extension" />
+      <Navigation>
+        <Navigation.SideNav level={2} groups={sideNavGroups} />
+        <Navigation.HeaderBar title="Adobe extension" subtitle="Version: 0.0.1">
+          <Navigation.HeaderBar.Actions>
+            <Button type="primary" onClick={() => navigate(PATHS.help)}>
+              Help
+            </Button>
+            <Button type="secondary" onClick={() => navigate(PATHS.termsAndConditions)}>
+              Terms & Conditions
+            </Button>
+          </Navigation.HeaderBar.Actions>
+        </Navigation.HeaderBar>
+        <Navigation.Content>
+          <Outlet />
+        </Navigation.Content>
+      </Navigation>
+    </>
   );
 }
