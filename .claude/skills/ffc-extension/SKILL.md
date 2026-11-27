@@ -95,15 +95,15 @@ npm run typecheck && npm run lint && npm run format:check && npm run test:unit &
 
 ### Checks already failing — diff, don't chase
 
-Measured 2026-11-27 on a clean `sandbox/dashboard` (db821ec):
+Measured 2026-11-27 on a clean `sandbox/dashboard` (cf49b54):
 
-| Check          | State                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| `typecheck`    | clean                                                                                      |
-| `lint`         | 1 error: `features/dashboard/components/MetricPanel.tsx:34` `react/no-array-index-key`     |
-| `format:check` | 2 files: `shared/components/charts/ChartLegend.tsx`, `shared/components/panel/KpiTile.tsx` |
-| `test:unit`    | 139 suites, 897 tests, all pass                                                            |
-| `build`        | clean                                                                                      |
+| Check          | State                           |
+| -------------- | ------------------------------- |
+| `typecheck`    | clean                           |
+| `lint`         | clean                           |
+| `format:check` | clean                           |
+| `test:unit`    | 139 suites, 897 tests, all pass |
+| `build`        | clean                           |
 
 ### Seeing it run
 
