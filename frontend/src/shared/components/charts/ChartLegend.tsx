@@ -27,10 +27,7 @@ export function ChartLegend({ items, heading, layout = "vertical" }: ChartLegend
       {items.map((item) => {
         const body: ReactNode = (
           <>
-            <span
-              className={"ffc-legend__swatch"}
-              style={{ background: toCssColor(item.color) }}
-            />
+            <span className={"ffc-legend__swatch"} style={{ background: toCssColor(item.color) }} />
             {item.name}
           </>
         );

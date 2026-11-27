@@ -30,8 +30,8 @@ export function MetricPanel({
       {description && <p className={"ffc-panel__description"}>{description}</p>}
       {kpis && (
         <div className={"ffc-kpi-row"}>
-          {kpis.map((kpi, index) => (
-            <KpiTile key={index} {...kpi} />
+          {kpis.map((kpi) => (
+            <KpiTile key={kpi.label} {...kpi} />
           ))}
         </div>
       )}

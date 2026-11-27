@@ -25,9 +25,7 @@ export function KpiTile({ label, value, caption, trend, linkTo }: KpiTileProps) 
         <span className={"ffc-kpi__value"}>{value}</span>
         {caption ? <span className={"ffc-kpi__caption"}>{caption}</span> : null}
       </div>
-      {linkTo ? (
-        <Icon name={"arrow_forward_ios"} size={16} className={"ffc-kpi__arrow"} />
-      ) : null}
+      {linkTo ? <Icon name={"arrow_forward_ios"} size={16} className={"ffc-kpi__arrow"} /> : null}
     </Card>
   );
 
