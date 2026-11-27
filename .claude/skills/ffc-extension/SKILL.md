@@ -22,9 +22,7 @@ file is replaced by that project's own skill, named after the repo.
 | A Playwright spec under `e2e/`                | `e2e/CLAUDE.md` first; the `mpt-*` skills do not apply there |
 
 The skills beside this file are the team's. A user-level skill of the same
-name loads instead of the repo's copy; the portable `frontend-baseline`,
-`frontend-react`, `unit-testing`, `mock-api`, `e2e-playwright` and
-`git-workflow` pair with this repo where they are installed.
+name loads instead of the repo's copy.
 
 ## Where the rules live
 
