@@ -7,168 +7,239 @@ description: Project-specific bindings for ffc-extension (the local MPT project)
 
 The `mpt-*` skills are written to be portable across MPT frontend projects.
 When they reference "the project's shared panel wrapper" or "the project's
-test-utils factories", resolve those names using the table below.
+test-utils factories", resolve those names here. In another MPT project this
+file is replaced by that project's own skill, named after the repo.
 
-In another MPT project this file is replaced by that project's own skill
-(typically named after the repo) with its own bindings.
+## Which skills to load
 
-## TS path aliases
+| Task                                          | Load                                                         |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| Any frontend change under `frontend/src/`     | this file, `mpt-frontend-standards`                          |
+| Design-system imports or `~shared/components` | `mpt-design-system`                                          |
+| A dashboard, tab, panel or chart on mocks     | `mpt-poc-builder`, `mpt-design-system`                       |
+| A `*.spec.{ts,tsx}` under `frontend/src/`     | `mpt-module-testing`                                         |
+| Backend tests under `backend/tests/`          | `python-testing`                                             |
+| A Playwright spec under `e2e/`                | `e2e/CLAUDE.md` first; the `mpt-*` skills do not apply there |
 
-Configured in [`frontend/tsconfig.json`](../../../frontend/tsconfig.json) +
-[`frontend/jest.config.js`](../../../frontend/jest.config.js) (both must stay
-in sync — the TS resolver and Jest's `moduleNameMapper` are separate).
-**Always import by alias — never climb `../../../`.**
+The skills beside this file are the team's. A user-level skill of the same
+name loads instead of the repo's copy; the portable `frontend-baseline`,
+`frontend-react`, `unit-testing`, `mock-api`, `e2e-playwright` and
+`git-workflow` pair with this repo where they are installed.
 
-Complete inventory (9 aliases):
+## Where the rules live
 
-| Alias              | Points at                                 | Use for                                                                       |
-| ------------------ | ----------------------------------------- | ----------------------------------------------------------------------------- |
-| `~app/*`           | `frontend/src/app/*`                      | App shell: router, root providers, bootstrap wiring                           |
-| `~api/*`           | `frontend/src/api/*`                      | Generated / shared API types (`ffc-api-model`)                                |
-| `~shared/*`        | `frontend/src/shared/*`                   | Hooks, utils, UI primitives, styles, mock helpers reused across features      |
-| `~features/*`      | `frontend/src/features/*`                 | Cross-feature references (e.g. `~features/organizations/paths`)               |
-| `~organizations/*` | `frontend/src/features/organizations/*`   | Deep links into the organizations feature from outside its folder             |
-| `~entitlements/*`  | `frontend/src/features/entitlements/*`    | Deep links into the entitlements feature from outside its folder              |
-| `~i18n/*`          | `frontend/src/i18n/*`                     | Translation resources + the `sortTranslations` script module                  |
-| `~fixes/*`         | `frontend/src/fixes/*`                    | Local vendor patches / monkey-patches waiting on upstream fixes               |
-| `~test-utils`, `~test-utils/*` | `frontend/src/test-utils[/<path>]` | Render wrappers, factories, shared jest mocks — **spec files only** |
+[`docs/conventions/`](../../../docs/conventions/) is canonical and wins on
+drift (index: [`docs/README.md`](../../../docs/README.md)); the skills here
+layer recipes on top, and `.github/copilot-instructions.md` mirrors the most
+load-bearing rules. The chain is [`../README.md`](../README.md) § Drift
+precedence. Host runtime:
+[`docs/architecture/mpt-host.md`](../../../docs/architecture/mpt-host.md).
 
-Rule of thumb: use the **narrowest** alias that fits — prefer `~organizations/...` over `~features/organizations/...` when you're reaching into that feature from another.
+## Canonical config — code is truth
 
-## CSS prefix
+| Concern       | File                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Aliases, TS   | [`frontend/tsconfig.json`](../../../frontend/tsconfig.json)                                     |
+| Jest          | [`frontend/jest.config.js`](../../../frontend/jest.config.js), `jest-coverage.config.js` for CI |
+| Lint          | [`frontend/eslint.config.mjs`](../../../frontend/eslint.config.mjs)                             |
+| Format        | `frontend/.prettierrc.json`, `frontend/.prettierignore`                                         |
+| Bundle        | [`frontend/esbuild.config.js`](../../../frontend/esbuild.config.js) — writes `static/`          |
+| Feature flags | [`frontend/src/app/featureFlags.ts`](../../../frontend/src/app/featureFlags.ts)                 |
 
-**No shared `.ffc-*` layer currently ships** at `~shared/styles/_components.scss`.
-Features use CSS Modules (`<Component>.module.scss` siblings) for
-per-component styling. See [`docs/conventions/design-system.md`](../../../docs/conventions/design-system.md#component-styling)
-for the current pattern.
+## Path aliases
 
-The `.ffc-*` prefix is **reserved** for the future shared layout layer. The
-planned class vocabulary (based on dashboard POC experimentation on
-`sandbox/dashboard`):
+Declared in `frontend/tsconfig.json` and mirrored in `frontend/jest.config.js`
+`moduleNameMapper` — the two are separate resolvers, change both. Always
+import by alias, never climb `../../../`.
 
-- **Tab + panel layout:** `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel`,
-  `.ffc-panel--full`, `.ffc-panel--span-4`, `.ffc-panel--span-8`
-- **KPI rows:** `.ffc-kpi-row`, `.ffc-kpi-row--four`, `.ffc-kpi-row--quad`,
-  `.ffc-kpi-row--column`
-- **Chart composition:** `.ffc-chart-split`, `.ffc-chart-split--triple`, `.ffc-legend`
-- **Filter affordances:** `.ffc-filter-bar`, `.ffc-multiselect`
+| Alias                          | Points at                               | Use for                                                             |
+| ------------------------------ | --------------------------------------- | ------------------------------------------------------------------- |
+| `~app/*`                       | `frontend/src/app/*`                    | App shell: router, layouts, feature flags                           |
+| `~api/*`                       | `frontend/src/api/*`                    | Generated API types (`ffc-api-model`)                               |
+| `~shared/*`                    | `frontend/src/shared/*`                 | Hooks, utils, components, providers, styles reused across features  |
+| `~features/*`                  | `frontend/src/features/*`               | Cross-feature references (e.g. `~features/dashboard/paths`)         |
+| `~organizations/*`             | `frontend/src/features/organizations/*` | Deep links into the organizations feature from outside it           |
+| `~entitlements/*`              | `frontend/src/features/entitlements/*`  | Deep links into the entitlements feature from outside it            |
+| `~i18n/*`                      | `frontend/src/i18n/*`                   | Translation resources and `sortTranslations`                        |
+| `~fixes/*`                     | `frontend/src/fixes/*`                  | Local patches waiting on upstream fixes (`safe-storage`)            |
+| `~test-utils`, `~test-utils/*` | `frontend/src/test-utils[/<path>]`      | Render wrappers, factories, shared jest mocks — **spec files only** |
 
-Update this section (and promote to the "shipped" state) when the shared
-layer actually lands.
+Use the narrowest alias that fits: `~organizations/...` over
+`~features/organizations/...`.
 
-## Shared wrappers (`~shared/components/*`)
+## Scripts and verification
 
-Currently shipped:
+Run from `frontend/`:
 
-| Area                | Import from                                | Public exports                                                          |
-| ------------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
-| Modal               | `~shared/components/modal/Modal`           | `Modal`; cancel action from `~shared/components/modal/ModalCancelButton` |
-| Entity events / timestamps | `~shared/components/events` / `~shared/components/timestamps` | `EntityEvents`, `EventTimestamps` |
-| CardSection         | `~shared/components/CardSection`           | `CardSection` (layout wrapper around DS Card)                            |
-| EntityProperties    | `~shared/components/EntityProperties`      | `EntityProperties` (two-column property list)                            |
+| Command                     | Does                                                                             |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `npm test`                  | `test:unit`, `typecheck`, `format:check`, `lint` in parallel, continues on error |
+| `npm run test:unit`         | Jest                                                                             |
+| `npm run test:coverage`     | Jest with coverage — what CI runs                                                |
+| `npm run typecheck`         | `tsc --noEmit`                                                                   |
+| `npm run lint`              | ESLint over `src/`                                                               |
+| `npm run format:check`      | Prettier over `src/`; `npm run format` writes                                    |
+| `npm run build`             | `tsc` then esbuild into `static/` — catches SCSS token errors tsc misses         |
+| `npm run check:all`         | `lint` then `build` — what CI runs after coverage                                |
+| `npm run translations:sort` | Sorts `src/i18n/en.json`                                                         |
+| `npm run generate:api`      | Regenerates `src/api/ffc-api-model` from the backend's OpenAPI spec              |
 
-**Planned but not yet in the tree** (recipes in [`docs/conventions/design-system-components.md`](../../../docs/conventions/design-system-components.md) describe target shape — add the wrapper in the first PR that needs it):
-
-- `~shared/components/panel` — `Panel`, `KpiTile`, `KpiTileProps`
-- `~shared/components/charts` — `XyChart`, `DonutChart`, `ChartLegend`, palette constants, shared series type
-
-## Shared hooks (`~shared/hooks/*`)
-
-| Hook                           | Purpose                                                             |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `useFixedT(prefix)`            | i18n wrapper around `useTranslation` with a fixed key prefix        |
-| `useFormatDate()`              | Locale-aware date formatter for grid cells                           |
-| `useModalToggle({ onSuccess })` | In-app modal open/close state with a success callback               |
-
-## Shared utils (`~shared/utils/*`)
-
-Current inventory (grep `frontend/src/shared/utils/` for the full list):
-
-| Util                                           | Purpose                                                           |
-| ---------------------------------------------- | ----------------------------------------------------------------- |
-| `mapAxiosResponseDataList` (`ListResponse<T>`) | Shared list-response envelope type (`items?: T[]`)                |
-| `rqlHelper` (`getCustomQueryString`)           | Builds RQL query strings for grid list endpoints                  |
-| `DateUtils`, `NumberUtils`                     | Locale-aware primitives for cells / summaries                     |
-| `lazyComponent`                                | React.lazy helper with dynamic-import handling                    |
-
-**POCs needing an axios-shaped mock promise should add their own helper** — the project does not ship a shared `mockResponse` util yet. If one is added, document it here. The helper only needs to return a `Promise<AxiosResponse<T>>` with a configurable delay so react-query components exercise their loading states.
-
-## Test-utils inventory (`~test-utils/*`)
-
-| Area              | Exports                                                                                       |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| Render wrappers   | `renderWithRouter`, `renderWithEntitlementRoute`, `renderWithOrganizationRoute`, `createQueryClientWrapper` |
-| Grid helpers      | `renderCell(column, item)`, `columnByName(columns, name)`, `highlightValues()`                |
-| Modal helpers     | `triggerModalSubmit(mockModal)`, `triggerModalCancel(mockModal)`                              |
-| Factories         | `makeAccount`, `makeDatasource`, `makeDatasourceDetail`, `makeEmployee`, `makeEntitlement`, `makeOrganization` |
-| Shared jest mocks | `~test-utils/mocks/<name>` — see "Shared mock modules" below                                  |
-
-### Shared mock modules (`~test-utils/mocks/*`)
-
-One mock per file. Browse `frontend/src/test-utils/mocks/` for the full list.
-Current inventory (names stable):
-
-```
-controlledInput        designSystemButton       designSystemGrid         designSystemNavigation
-designSystemNotification designSystemSkeleton    designSystemText         designSystemUtils
-entityReferenceCell    entityStatusChip         errorDetails             fixedT
-formatDate             gridCellCurrency         gridCellDate             gridCellDynamicActions
-gridHooks              inPageHighlight          inlineErrorNotification  modal
-notifyParentChildModal reactRouterLink          routeGuard               userRole
-wizardStep             customIcon
-```
-
-Each file exports both a **spy** (`mockUseX`) and a **module shape**
-(`mockXModule`), wired to call the spy.
-
-## Entities + feature folders
-
-Features live in `frontend/src/features/<entity>/`. Current list:
-
-- `organizations/` — organization CRUD + details (users, data sources, events). Dedicated alias: **`~organizations/*`**.
-- `entitlements/` — entitlement list, details, create wizard. Dedicated alias: **`~entitlements/*`**.
-
-**Use the dedicated entity alias when you have one** (`~organizations/paths`, `~entitlements/api`) — it's narrower and makes the dependency obvious to readers. Fall back to `~features/<entity>/...` only when a dedicated alias doesn't exist.
-
-Entity grid route helpers:
-
-- `renderWithEntitlementRoute(ui, { id, routePath })`
-- `renderWithOrganizationRoute(ui, { id, routePath })`
-
-Entity factories (typed `Partial<T>` builders):
-
-- `makeOrganization`, `makeEntitlement`, `makeEmployee`, `makeDatasource`, `makeDatasourceDetail`, `makeAccount`
-
-## i18n
-
-- **Hook:** `useFixedT(prefix)` from `~shared/hooks/useFixedT`
-- **Resource file:** `frontend/src/i18n/en.json`
-- **Top-level namespaces in `en.json`:** `organization`, `organizations`, `entitlement`, `entitlements`, `shared`, `errorPage`. The singular form (`organization`, `entitlement`) holds detail-page strings; the plural (`organizations`, `entitlements`) holds list / grid / wizard actions. `shared` is cross-feature; `errorPage` is the root error-boundary strings.
-- **Key separator:** `:` (not `.`)
-- **Sort script:** `npm run translations:sort` (also runs via the project's
-  `i18n/sortTranslations.ts`)
-
-## Verification commands
+**The handoff chain:**
 
 ```bash
 cd frontend
-npx tsc --noEmit                    # type-check
-npm run build                       # catches SCSS token errors tsc misses
-npx prettier --write <touched files>
-npx eslint <touched files>
-npm test                            # jest + tsc + prettier + eslint in parallel
+npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build
 ```
+
+`node ~/.claude/verify.mjs`, where installed, runs exactly this chain.
+
+### Checks already failing — diff, don't chase
+
+Measured 2026-11-27 on a clean `sandbox/dashboard` (db821ec):
+
+| Check          | State                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `typecheck`    | clean                                                                                      |
+| `lint`         | 1 error: `features/dashboard/components/MetricPanel.tsx:34` `react/no-array-index-key`     |
+| `format:check` | 2 files: `shared/components/charts/ChartLegend.tsx`, `shared/components/panel/KpiTile.tsx` |
+| `test:unit`    | 139 suites, 897 tests, all pass                                                            |
+| `build`        | clean                                                                                      |
+
+### Seeing it run
+
+The extension renders inside the MPT portal, not on a local port.
+`npm run up` starts the `app`, `db` and `test_db` containers (`npm run pick`
+is the interactive menu); `npm run start` rebuilds `static/` on every change
+and reloads open `portal.s1.show` tabs in Chrome and Brave. The Playwright suite in `e2e/` drives
+a deployed environment — `e2e/CLAUDE.md` has its rules and `ENVIRONMENT`.
+
+## Repo layout
+
+- `frontend/` — React + TypeScript extension UI, bundled with esbuild.
+- `backend/` — Python backend (FastAPI, SQLAlchemy, Alembic); `cd backend && uv run pytest`.
+- `e2e/` — Playwright suite against deployed environments, its own `package.json`.
+- `static/` — esbuild output.
+- `docs/` — conventions, architecture, dev setup (`docs/dev/devcontainer.md`).
+
+## Shared wrappers (`~shared/components/*`)
+
+| Area                       | Import from                                                                               | Public exports                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Panel + KpiTile            | `~shared/components/panel`                                                                | `Panel`, `PanelProps`, `KpiTile`, `KpiTileProps`                                                            |
+| Charts                     | `~shared/components/charts`                                                               | `XyChart`, `DonutChart`, `ChartLegend`, `CHART_COLORS`, `PROVIDER_COLORS`, `createChartRoot`, `XySeriesDef` |
+| Page shell                 | `~shared/components/page-shell`                                                           | `PageShell` and its prop types                                                                              |
+| Modal                      | `~shared/components/modal/Modal`                                                          | `Modal`; cancel action from `~shared/components/modal/ModalCancelButton`                                    |
+| Grid cells                 | `~shared/components/grid/*`                                                               | `GridCellCurrency`, `GridCellDate`, `GridCellDynamicActions`                                                |
+| Wizard, form               | `~shared/components/wizard/WizardStep`, `~shared/components/form/ControlledInput`         | `WizardStep`, `ControlledInput`                                                                             |
+| Entity events / timestamps | `~shared/components/events/EntityEvents`, `~shared/components/timestamps/EventTimestamps` | `EntityEvents`, `EventTimestamps`                                                                           |
+| CardSection                | `~shared/components/CardSection`                                                          | `CardSection` (layout wrapper around DS Card)                                                               |
+| EntityProperties           | `~shared/components/EntityProperties`                                                     | `EntityProperties` (two-column property list)                                                               |
+
+Browse `frontend/src/shared/components/` for the rest (`error`,
+`entity-status-chip`, `custom-icons`, `RouteGuard`, `SelectAffiliateList`).
+The chart palette module is `~shared/components/charts/chartTheme`; the
+dashboard's own series colours are `features/dashboard/chartColors.ts`.
+
+## CSS prefix
+
+Shared presentation classes use `.ffc-*`, defined in
+[`frontend/src/shared/styles/_components.scss`](../../../frontend/src/shared/styles/_components.scss)
+— read it for modifiers. Per-component styling stays in CSS Modules
+(`<Component>.module.scss`).
+
+- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-4`, `--span-5`, `--span-7`, `--span-8`), `.ffc-empty-panel`
+- **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi`
+- **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`)
+- **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-organizations-link`
+
+## Shared hooks (`~shared/hooks/*`)
+
+| Hook                            | Purpose                                                      |
+| ------------------------------- | ------------------------------------------------------------ |
+| `useFixedT(prefix)`             | i18n wrapper around `useTranslation` with a fixed key prefix |
+| `useFormatDate()`               | Locale-aware date formatter for grid cells                   |
+| `useModalToggle({ onSuccess })` | In-app modal open/close state with a success callback        |
+| `useReactQueryRqlGrid`          | Grid state to an RQL list query                              |
+| `useNotifyParentChildModal()`   | Tells the host when an in-app modal opens                    |
+
+Browse `frontend/src/shared/hooks/` for the rest (`useUserRole`,
+`useActionsByRole`, `useErrorDetails`, `useFormatTime`, …).
+
+## Shared utils (`~shared/utils/*`)
+
+| Util                                           | Purpose                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------- |
+| `mockResponse(data, delayMs?)`                 | Axios-shaped mock response — the swap seam for real `http<T>()` |
+| `mapAxiosResponseDataList` (`ListResponse<T>`) | Shared list-response envelope type (`items?: T[]`)              |
+| `rqlHelper` (`getCustomQueryString`)           | Builds RQL query strings for grid list endpoints                |
+| `DateUtils`, `NumberUtils`, `PropertiesUtils`  | Locale-aware primitives for cells and summaries                 |
+| `lazyComponent`                                | `React.lazy` helper with dynamic-import handling                |
+
+## Test-utils inventory (`~test-utils/*`)
+
+| Area              | Exports                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Render wrappers   | `renderWithRouter`, `renderWithEntitlementRoute`, `renderWithOrganizationRoute`, `renderWithQueryClient`, `createQueryClientWrapper`, `createTestQueryClient` |
+| Grid helpers      | `renderCell(column, item)`, `renderColumnCell`, `columnByName(columns, name)`, `highlightValues()`                                                            |
+| Modal helpers     | `triggerModalSubmit(mockModal)`, `triggerModalCancel(mockModal)`                                                                                              |
+| Factories         | `makeAccount`, `makeClientAccount`, `makeDatasource`, `makeDatasourceDetail`, `makeEmployee`, `makeEntitlement`, `makeOrganization`                           |
+| Shared jest mocks | `~test-utils/mocks/<name>` — one per file; browse `frontend/src/test-utils/mocks/`                                                                            |
+
+Each mock file exports a **spy** (`mockUseX`) and a **module shape**
+(`mockXModule`) wired to call it. Reference specs, all three prelude sizes:
+`frontend/src/features/organizations/details/data-sources/`. Coverage floor:
+85% (`docs/conventions/testing.md`).
+
+### Mocked API
+
+The dashboard has no backend yet. `features/dashboard/api/useDashboardApi.ts`
+answers from `features/dashboard/mock/*.json` through `mockResponse`; each
+getter is the one line to swap for `http<T>()`. The dashboard sits behind
+`FEATURE_FLAGS.dashboard` (on by default); `localStorage` key
+`ffc.flag.dashboard` set to `false` hides it after a reload.
+
+## Entities and feature folders
+
+Features live in `frontend/src/features/<entity>/`:
+
+- `organizations/` — organization CRUD and details (users, data sources, events). Alias **`~organizations/*`**.
+- `entitlements/` — list, details, create wizard. Alias **`~entitlements/*`**.
+- `dashboard/` — the mock-driven POC dashboard (`~features/dashboard/*`).
+
+## i18n and locales
+
+- **Hook:** `useFixedT(prefix)` from `~shared/hooks/useFixedT`
+- **Resource file:** `frontend/src/i18n/en.json`
+- **Top-level namespaces:** `organization`, `organizations`, `entitlement`, `entitlements`, `datasource`, `dashboard`, `shared`, `errorPage`. Singular holds detail-page strings, plural the list, grid and wizard actions.
+- **Key separator:** `:` (not `.`)
+- **Sort script:** `npm run translations:sort`
 
 ## MPT host integration
 
-- `useHasMPTHost()` — detects the iframe host runtime
-- `useIsRootPage()` — distinct from `useHasMPTHost`; see
-  [`docs/architecture/mpt-host.md`](../../../docs/architecture/mpt-host.md)
-- `useNotifyParentChildModal()` — tells the host when an in-app modal opens
+From `~shared/providers/MPTContextProvider`: `useHasMPTHost()` detects the
+iframe host runtime, `useIsRootPage()` is distinct from it, `useMPT()`,
+`useMPTAuth()`, `useMPTData()` read the host context. See
+[`docs/architecture/mpt-host.md`](../../../docs/architecture/mpt-host.md).
 
-## Where humans edit these values
+## Git
 
-Convention docs live in [`docs/conventions/`](../../../docs/conventions/) and
-describe the same bindings from a human-facing angle. Those docs are the
-project's canonical source — if a binding changes, update both this file and
-the relevant convention doc.
+| Item           | Value                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Default branch | `main`                                                                                                                               |
+| Tracker        | Jira `MPT-<n>`                                                                                                                       |
+| Branches       | `MPT-<n>-<summary>` or `feature/MPT-<n>-<summary>`; `-bp` / `_hf` for backports and hotfixes; `sandbox/*` for POCs                   |
+| Commits        | `MPT-<n> <summary>` or Conventional (`feat(<area>): …`); not parsed — no changelog tool                                              |
+| Release        | publishing a GitHub release runs `.github/workflows/release.yml`                                                                     |
+| CI             | `frontend-tests.yaml` on PRs and on `main`, `release/*`: `test:coverage`, then `check:all`; `backend-tests.yaml`; Sonar quality gate |
+| Hooks          | no git hooks and no shared Claude Code hooks; a clone's untracked `.claude/settings.local.json` may add its own                      |
+
+## Do not touch
+
+- `static/` — esbuild output.
+- `frontend/src/api/ffc-api-model/` and `ffc-api-model.json` — generated by `npm run generate:api`.
+- `node_modules/`, `pg_data/`, `frontend/coverage/`, `e2e/playwright-report/`.
+
+## Keeping this file honest
+
+Change a value here in the same commit that changes it in the code, and the
+convention doc in `docs/conventions/` that describes it.
