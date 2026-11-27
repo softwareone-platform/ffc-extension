@@ -1231,6 +1231,7 @@ requires-dist = [
     { name = "opentelemetry-sdk", specifier = "==1.45.1" },
     { name = "opentelemetry-semantic-conventions", specifier = "==0.66b1" },
     { name = "opentelemetry-util-http", specifier = "==0.66b1" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pycountry", specifier = ">=24.6.1,<25" },
     { name = "pydantic-extra-types", specifier = ">=2.10.3,<3" },
     { name = "pydantic-settings", specifier = ">=2.6.1,<3" },
