@@ -9,6 +9,7 @@ from httpx import HTTPError
 from sqlalchemy import and_
 from sqlalchemy.orm import joinedload
 
+from app.activity import system_activity_recorder
 from app.api_clients.ffc_api import FFCAPIClient
 from app.api_clients.optscale import OptscaleClient
 from app.conf import Settings
@@ -110,14 +111,21 @@ async def sync_entitlement(
             datasource_id,
         )
         if not dry_run:
-            await entitlement_handler.update(
-                entitlement,
-                data={
-                    "linked_datasource_id": datasource_id,
-                    "linked_datasource_type": datasource["type"],
-                    "linked_datasource_name": datasource["name"],
-                },
-            )
+            # Only the relink is recorded: the tags are synced after the block.
+            async with system_activity_recorder(
+                entitlement_handler.session,
+                "entitlement.relinked",
+                f"Entitlement '{entitlement.name}' ({entitlement.id}) relinked: FinOps for "
+                f"Cloud datasource {entitlement.linked_datasource_id} → {datasource_id}.",
+            ):
+                await entitlement_handler.update(
+                    entitlement,
+                    data={
+                        "linked_datasource_id": datasource_id,
+                        "linked_datasource_type": datasource["type"],
+                        "linked_datasource_name": datasource["name"],
+                    },
+                )
         results.relinked += 1
 
     for tag in tags:

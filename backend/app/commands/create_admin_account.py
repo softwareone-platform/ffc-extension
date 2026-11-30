@@ -3,6 +3,7 @@ import asyncio
 import typer
 from rich import print
 
+from app.activity import system_activity_recorder
 from app.conf import Settings
 from app.db.base import session_factory
 from app.db.handlers import AccountHandler
@@ -32,7 +33,12 @@ async def create_admin_account(settings: Settings, external_id: str):
             status=AccountStatus.ACTIVE,
             external_id=external_id,
         )
-        account = await account_handler.create(account)
+        async with system_activity_recorder(
+            session, "account.created", f"Admin account '{account.name}' created."
+        ) as recorder:
+            account = await account_handler.create(account)
+            # The id is generated when the account is saved.
+            recorder.message = f"Admin account '{account.name}' ({account.id}) created."
         print(
             "[green]The Admin Account has been created: [/green]"
             f"[blue]{account.id} - {account.name}[/blue]."
