@@ -183,7 +183,7 @@ test.describe('[233299] As a vendor view the organizations list', () => {
       await expectGridLoadedWithoutError(organizationsPage);
       await expect(organizationsPage.pageInput).toHaveValue('3');
       await expect(organizationsPage.pageRange).toHaveText(rangeText(3, totalRows));
-      await expect(organizationsPage.gridDataRows).toHaveCount(PAGE_SIZE);
+      await expect(organizationsPage.gridDataRows).toHaveCount(Math.min(PAGE_SIZE, totalRows - 2 * PAGE_SIZE));
     });
   });
 });
