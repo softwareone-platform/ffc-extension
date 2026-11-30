@@ -11,10 +11,11 @@ from typer.testing import CliRunner
 from app.cli import app
 from app.commands.redeem_entitlements import fetch_datasources_for_organization, redeem_entitlements
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.models import Entitlement, Organization
 from app.enums import DatasourceType, EntitlementStatus
 from app.notifications import ColumnHeader
-from tests.types import ModelFactory
+from tests.types import ActivityLogFetcher, ModelFactory
 
 
 @time_machine.travel("2025-03-07T10:00:00Z", tick=False)
@@ -441,3 +442,187 @@ def test_redeem_entitlements_command(
     mock_redeem_entitlements.assert_called_once_with(
         test_settings,
     )
+
+
+def mock_organization_datasources(
+    httpx_mock: HTTPXMock,
+    settings: Settings,
+    organization: Organization,
+    datasources: list[dict[str, str]] | None = None,
+) -> None:
+    """Register the Optscale response listing the organization's datasources, or a 500."""
+    httpx_mock.add_response(
+        method="GET",
+        url=(
+            f"{settings.optscale_rest_api_base_url}/organizations/"
+            f"{organization.linked_organization_id}/cloud_accounts?details=false"
+        ),
+        status_code=200 if datasources is not None else 500,
+        json={"cloud_accounts": datasources or []},
+    )
+
+
+async def test_redeem_entitlements_records_one_activity_per_redeemed_entitlement(
+    mocker: MockerFixture,
+    test_settings: Settings,
+    apple_inc_organization: Organization,
+    entitlement_aws: Entitlement,
+    entitlement_gcp: Entitlement,
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """Each redeemed entitlement gets its own entry, done by the application, with the
+    change record of that entitlement only."""
+    mocker.patch("app.commands.redeem_entitlements.send_info")
+    mock_organization_datasources(
+        httpx_mock,
+        test_settings,
+        apple_inc_organization,
+        [
+            {
+                "id": "aws",
+                "name": "AWS Datasource",
+                "type": "aws_cnr",
+                "account_id": entitlement_aws.datasource_id,
+            },
+            {
+                "id": "gcp",
+                "name": "GCP Datasource",
+                "type": "gcp_cnr",
+                "account_id": entitlement_gcp.datasource_id,
+            },
+        ],
+    )
+    httpx_mock.add_response(
+        method="POST",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/tags",
+        status_code=201,
+        is_reusable=True,
+    )
+
+    await redeem_entitlements(test_settings)
+
+    entries = {entry.message: entry for entry in await fetch_activity_logs("entitlement.redeemed")}
+    assert set(entries) == {
+        f"Entitlement '{entitlement.name}' ({entitlement.id}) redeemed by organization "
+        f"'Apple Inc.' ({apple_inc_organization.id}) for datasource {entitlement.datasource_id}."
+        for entitlement in (entitlement_aws, entitlement_gcp)
+    }
+    for entitlement in (entitlement_aws, entitlement_gcp):
+        entry = next(entry for message, entry in entries.items() if entitlement.id in message)
+        assert entry.recorded_by_id == APP_ACTOR_ID
+        assert [(change.object_type, change.object_id) for change in entry.changes] == [
+            ("entitlements", entitlement.id)
+        ]
+        assert entry.changes[0].before["status"] == EntitlementStatus.NEW
+        assert entry.changes[0].after["status"] == EntitlementStatus.ACTIVE
+        assert entry.changes[0].after["redeemed_by_id"] == apple_inc_organization.id
+
+
+async def test_redeem_entitlements_keeps_the_activity_when_the_tag_cannot_be_created(
+    mocker: MockerFixture,
+    test_settings: Settings,
+    apple_inc_organization: Organization,
+    entitlement_aws: Entitlement,
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """The tag is created outside the recorded block: its failure does not undo the entry
+    of the entitlement, which stays redeemed."""
+    mocker.patch("app.commands.redeem_entitlements.send_info")
+    mock_organization_datasources(
+        httpx_mock,
+        test_settings,
+        apple_inc_organization,
+        [
+            {
+                "id": "aws",
+                "name": "AWS Datasource",
+                "type": "aws_cnr",
+                "account_id": entitlement_aws.datasource_id,
+            }
+        ],
+    )
+    httpx_mock.add_response(
+        method="POST",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/tags",
+        status_code=500,
+    )
+
+    await redeem_entitlements(test_settings)
+
+    assert len(await fetch_activity_logs("entitlement.redeemed")) == 1
+
+
+async def test_redeem_entitlements_records_nothing_when_nothing_is_redeemed(
+    test_settings: Settings,
+    apple_inc_organization: Organization,
+    entitlement_factory: ModelFactory[Entitlement],
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A run that finds only already active entitlements writes no entry."""
+    active = await entitlement_factory(
+        status=EntitlementStatus.ACTIVE, redeemed_by=apple_inc_organization
+    )
+    mock_organization_datasources(
+        httpx_mock,
+        test_settings,
+        apple_inc_organization,
+        [
+            {"id": "aws", "name": "AWS", "type": "aws_cnr", "account_id": active.datasource_id},
+            {"id": "other", "name": "Other", "type": "aws_cnr", "account_id": "no-entitlement"},
+        ],
+    )
+
+    await redeem_entitlements(test_settings)
+
+    assert await fetch_activity_logs() == []
+
+
+async def test_redeem_entitlements_failed_organization_does_not_affect_the_others(
+    mocker: MockerFixture,
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    entitlement_aws: Entitlement,
+    entitlement_gcp: Entitlement,
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An organization whose datasources cannot be fetched records nothing, and the
+    entitlement redeemed by the next organization still gets its entry."""
+    mocker.patch("app.commands.redeem_entitlements.send_info")
+    mocker.patch("app.commands.redeem_entitlements.send_exception")
+    failing = await organization_factory(
+        operations_external_id="AGR-FAIL",
+        linked_organization_id="linked-fail",
+    )
+    succeeding = await organization_factory(
+        operations_external_id="AGR-OK",
+        linked_organization_id="linked-ok",
+    )
+    mock_organization_datasources(httpx_mock, test_settings, failing)
+    mock_organization_datasources(
+        httpx_mock,
+        test_settings,
+        succeeding,
+        [
+            {
+                "id": "gcp",
+                "name": "GCP Datasource",
+                "type": "gcp_cnr",
+                "account_id": entitlement_gcp.datasource_id,
+            }
+        ],
+    )
+    httpx_mock.add_response(
+        method="POST",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/tags",
+        status_code=201,
+    )
+
+    await redeem_entitlements(test_settings)
+
+    entries = await fetch_activity_logs()
+    assert [entry.action for entry in entries] == ["entitlement.redeemed"]
+    assert [change.object_id for change in entries[0].changes] == [entitlement_gcp.id]

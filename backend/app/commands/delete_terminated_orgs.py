@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 import httpx
 import typer
 
+from app.activity import system_activity_recorder
 from app.api_clients.optscale import OptscaleClient
 from app.conf import Settings
 from app.db.base import session_factory
@@ -86,7 +87,11 @@ async def delete_organization(result: DeletionResult, optscale_client: OptscaleC
             result.organization_id,
             extra_conditions=[Organization.status == OrganizationStatus.TERMINATED],
         )
+        linked_outcome = ""
         if result.linked_organization_id:
+            linked_outcome = (
+                f"; FinOps for Cloud organization {result.linked_organization_id} deleted"
+            )
             try:
                 await optscale_client.delete_organization(
                     organization_id=result.linked_organization_id,
@@ -94,6 +99,9 @@ async def delete_organization(result: DeletionResult, optscale_client: OptscaleC
             except httpx.HTTPStatusError as e:
                 if e.response.status_code != httpx.codes.NOT_FOUND:
                     raise
+                linked_outcome = (
+                    f"; FinOps for Cloud organization {result.linked_organization_id} not found"
+                )
                 logger.warning(
                     "Linked organization %s of organization %s not found in Optscale, "
                     "deleting it only from the database",
@@ -105,7 +113,14 @@ async def delete_organization(result: DeletionResult, optscale_client: OptscaleC
                 "Organization %s has no linked organization ID, deleting it only from the database",
                 result.organization_id,
             )
-        await organization_handler.delete(organization)
+        # Only the database update is recorded: the FinOps for Cloud call is made before.
+        async with system_activity_recorder(
+            session,
+            "organization.deleted",
+            f"Organization '{organization.name}' ({organization.id}) deleted after its grace "
+            f"period{linked_outcome}.",
+        ):
+            await organization_handler.delete(organization)
 
 
 @capture_telemetry_cli_command(__name__, "Delete Terminated Organizations")
