@@ -10,10 +10,11 @@ from typer.testing import CliRunner
 from app.cli import app
 from app.commands import delete_terminated_orgs
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.models import ClientAccount, Organization
 from app.enums import OrganizationStatus
 from app.notifications import ColumnHeader, NotificationDetails
-from tests.types import ModelFactory
+from tests.types import ActivityLogFetcher, ModelFactory
 
 HEADER = [
     ("Organization ID", "150px"),
@@ -358,3 +359,110 @@ async def test_main_reports_termination_date_in_utc(
 
     details: NotificationDetails = mocked_send_info.await_args.kwargs["details"]
     assert details.rows == [(org.id, "AGR-0001", "-", "2026-01-11", "✅", "")]
+
+
+@time_machine.travel(GRACE_PERIOD_END, tick=False)
+async def test_main_records_one_activity_per_deleted_organization(
+    mocker: MockerFixture,
+    httpx_mock: HTTPXMock,
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A deleted organization gets an entry done by the application with its change
+    record; an organization whose deletion fails gets none."""
+    mocker.patch("app.commands.delete_terminated_orgs.send_warning")
+    failing = await organization_factory(
+        operations_external_id="AGR-0001",
+        status=OrganizationStatus.TERMINATED,
+        terminated_at=datetime(2026, 1, 10, tzinfo=UTC),
+        linked_organization_id="linked-org-fail",
+    )
+    deleted = await organization_factory(
+        name="Deleted Org",
+        operations_external_id="AGR-0002",
+        status=OrganizationStatus.TERMINATED,
+        terminated_at=TERMINATED_AT,
+        linked_organization_id="linked-org-ok",
+    )
+    mock_optscale_delete(httpx_mock, test_settings, "linked-org-fail", status_code=400)
+    mock_optscale_delete(httpx_mock, test_settings, "linked-org-ok")
+
+    await delete_terminated_orgs.main(test_settings)
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "organization.deleted"
+    assert entry.message == (
+        f"Organization 'Deleted Org' ({deleted.id}) deleted after its grace period; "
+        "FinOps for Cloud organization linked-org-ok deleted."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [(change.object_type, change.object_id) for change in entry.changes] == [
+        ("organizations", deleted.id)
+    ]
+    assert entry.changes[0].before["status"] == OrganizationStatus.TERMINATED
+    assert entry.changes[0].after["status"] == OrganizationStatus.DELETED
+    assert failing.id not in entry.message
+
+
+@time_machine.travel(GRACE_PERIOD_END, tick=False)
+async def test_main_activity_tells_when_the_linked_organization_was_not_found(
+    mocker: MockerFixture,
+    httpx_mock: HTTPXMock,
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """When Optscale returns 404 for the linked organization, the entry says it was not
+    found instead of deleted."""
+    mocker.patch("app.commands.delete_terminated_orgs.send_info")
+    org = await organization_factory(
+        name="Org",
+        status=OrganizationStatus.TERMINATED,
+        terminated_at=TERMINATED_AT,
+        linked_organization_id="linked-org-missing",
+    )
+    mock_optscale_delete(httpx_mock, test_settings, "linked-org-missing", status_code=404)
+
+    await delete_terminated_orgs.main(test_settings)
+
+    (entry,) = await fetch_activity_logs("organization.deleted")
+    assert entry.message == (
+        f"Organization 'Org' ({org.id}) deleted after its grace period; "
+        "FinOps for Cloud organization linked-org-missing not found."
+    )
+
+
+@time_machine.travel(GRACE_PERIOD_END, tick=False)
+async def test_main_activity_of_an_organization_without_linked_organization(
+    mocker: MockerFixture,
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An organization that was never linked gets an entry that mentions only itself."""
+    mocker.patch("app.commands.delete_terminated_orgs.send_info")
+    org = await organization_factory(
+        name="Org",
+        status=OrganizationStatus.TERMINATED,
+        terminated_at=TERMINATED_AT,
+        linked_organization_id=None,
+    )
+
+    await delete_terminated_orgs.main(test_settings)
+
+    (entry,) = await fetch_activity_logs("organization.deleted")
+    assert entry.message == f"Organization 'Org' ({org.id}) deleted after its grace period."
+
+
+async def test_main_records_no_activity_when_no_organization_is_deletable(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A run that deletes nothing writes no entry."""
+    await organization_factory(operations_external_id="AGR-0001")
+
+    await delete_terminated_orgs.main(test_settings)
+
+    assert await fetch_activity_logs() == []

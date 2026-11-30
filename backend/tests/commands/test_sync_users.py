@@ -8,9 +8,10 @@ from typer.testing import CliRunner
 from app.cli import app
 from app.commands import sync_users
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.models import Account, User
 from app.enums import UserStatus
-from tests.types import ModelFactory
+from tests.types import ActivityLogFetcher, ModelFactory
 
 pytestmark = pytest.mark.usefixtures("mock_sync_users_installation_client")
 
@@ -236,3 +237,95 @@ def test_command_runs_main_with_settings_and_dry_run_flag(
     assert result.exit_code == 0
     mock_run.assert_called_once_with(mock_main_coro)
     mock_main.assert_called_once_with(test_settings, expected_dry_run)
+
+
+async def test_main_records_one_activity_per_synced_user(
+    test_settings: Settings,
+    operations_account: Account,
+    user_factory: ModelFactory[User],
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A changed user gets an entry done by the application that lists the changed fields
+    and holds its change record; an unchanged user and a failing one get none."""
+    changed = await user_factory(
+        external_id="USR-0000-0011", name="Old Name", email="old@example.com", icon=None
+    )
+    unchanged = await user_factory(
+        external_id="USR-0000-0012", name="Same", email="same@example.com", icon=None
+    )
+    await user_factory(external_id="USR-0000-0013", name="Failing")
+    url = f"{test_settings.mpt_api_base_url}/accounts/users"
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{url}/USR-0000-0011",
+        json={"id": "USR-0000-0011", "name": "New Name", "email": "new@example.com", "icon": None},
+    )
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{url}/USR-0000-0012",
+        json={"id": "USR-0000-0012", "name": "Same", "email": "same@example.com", "icon": None},
+    )
+    httpx_mock.add_response(method="GET", url=f"{url}/USR-0000-0013", status_code=500)
+
+    await sync_users.main(test_settings)
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "user.updated"
+    assert entry.message == (
+        f"User 'Old Name' ({changed.id}) synced from Marketplace: name, email."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [changed.id]
+    assert entry.changes[0].before["name"] == "Old Name"
+    assert entry.changes[0].after["name"] == "New Name"
+    assert unchanged.id not in entry.message
+
+
+async def test_main_records_an_activity_for_a_disabled_user(
+    test_settings: Settings,
+    operations_account: Account,
+    user_factory: ModelFactory[User],
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A user disabled because MPT no longer knows it gets a `user.disabled` entry."""
+    user = await user_factory(external_id="USR-0000-0014", name="Gone")
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.mpt_api_base_url}/accounts/users/USR-0000-0014",
+        status_code=404,
+    )
+
+    await sync_users.main(test_settings)
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "user.disabled"
+    assert entry.message == f"User 'Gone' ({user.id}) disabled: no longer in Marketplace."
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [user.id]
+    assert entry.changes[0].before["status"] == UserStatus.ACTIVE
+    assert entry.changes[0].after["status"] == UserStatus.DISABLED
+
+
+async def test_main_dry_run_records_no_activity(
+    test_settings: Settings,
+    operations_account: Account,
+    user_factory: ModelFactory[User],
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """With `dry_run` the entries of the users that would change are rolled back too."""
+    await user_factory(external_id="USR-0000-0015", name="Old Name")
+    await user_factory(external_id="USR-0000-0016", name="Gone")
+    url = f"{test_settings.mpt_api_base_url}/accounts/users"
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{url}/USR-0000-0015",
+        json={"id": "USR-0000-0015", "name": "New Name", "email": "new@example.com", "icon": None},
+    )
+    httpx_mock.add_response(method="GET", url=f"{url}/USR-0000-0016", status_code=404)
+
+    await sync_users.main(test_settings, dry_run=True)
+
+    assert await fetch_activity_logs() == []
