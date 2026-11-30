@@ -10,9 +10,10 @@ from typer.testing import CliRunner
 from app.cli import app
 from app.commands.sync_entitlements_datasources import sync_entitlements_datasources
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.models import Entitlement, Organization
 from app.enums import DatasourceType, EntitlementStatus, OrganizationStatus, TagType
-from tests.types import ModelFactory
+from tests.types import ActivityLogFetcher, ModelFactory
 
 LINKED_ORG_ID = "optscale-org-id"
 ACCOUNT_ID = "123456789012"
@@ -641,3 +642,117 @@ async def test_sync_dry_run_logs_relinked_entitlements(
 
     assert f"Dry run: Relinked: {ent.id} / {ent.name}" in caplog.text
     assert "| `ds-old` → `ds-new`" in caplog.text
+
+
+async def test_sync_records_one_activity_per_relinked_entitlement(
+    test_settings: Settings,
+    linked_organization: Organization,
+    entitlement_factory: ModelFactory[Entitlement],
+    httpx_mock: HTTPXMock,
+    mocker: MockerFixture,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A relinked entitlement gets an entry done by the application with its change record;
+    an entitlement that is in sync gets none."""
+    relinked = await entitlement_factory(
+        name="Relinked",
+        status=EntitlementStatus.ACTIVE,
+        datasource_id=ACCOUNT_ID,
+        linked_datasource_id="ds-old",
+        redeemed_by=linked_organization,
+    )
+    in_sync = await entitlement_factory(
+        status=EntitlementStatus.ACTIVE,
+        datasource_id="210987654321",
+        linked_datasource_id="ds-same",
+        redeemed_by=linked_organization,
+    )
+    mock_datasources(
+        httpx_mock,
+        test_settings,
+        [datasource("ds-new"), datasource("ds-same", account_id="210987654321")],
+    )
+    httpx_mock.add_response(
+        method="GET",
+        url=(
+            f"{test_settings.optscale_ffc_api_base_url}/admin/tags?limit=100&offset=0"
+            f"&and(eq(name,entitlement),in(value,({relinked.id},{in_sync.id})))"
+        ),
+        json={
+            "items": [tag("tag-new", "ds-new", relinked.id), tag("tag-same", "ds-same", in_sync.id)]
+        },
+    )
+    patch_notifications(mocker)
+
+    await sync_entitlements_datasources(test_settings)
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.relinked"
+    assert entry.message == (
+        f"Entitlement 'Relinked' ({relinked.id}) relinked: FinOps for Cloud datasource "
+        "ds-old → ds-new."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [(change.object_type, change.object_id) for change in entry.changes] == [
+        ("entitlements", relinked.id)
+    ]
+    assert entry.changes[0].before["linked_datasource_id"] == "ds-old"
+    assert entry.changes[0].after["linked_datasource_id"] == "ds-new"
+
+
+async def test_sync_dry_run_records_no_activity(
+    test_settings: Settings,
+    linked_organization: Organization,
+    entitlement_factory: ModelFactory[Entitlement],
+    httpx_mock: HTTPXMock,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """In dry-run mode an entitlement that would be relinked leaves no entry."""
+    ent = await entitlement_factory(
+        status=EntitlementStatus.ACTIVE,
+        datasource_id=ACCOUNT_ID,
+        linked_datasource_id="ds-old",
+        redeemed_by=linked_organization,
+    )
+    mock_datasources(httpx_mock, test_settings, [datasource("ds-new")])
+    mock_tags(httpx_mock, test_settings, ent.id, [tag("tag-new", "ds-new", ent.id)])
+
+    results = await sync_entitlements_datasources(test_settings, dry_run=True)
+
+    assert results.relinked == 1
+    assert await fetch_activity_logs() == []
+
+
+async def test_sync_keeps_the_relink_activity_when_the_tags_cannot_be_synced(
+    test_settings: Settings,
+    db_session: AsyncSession,
+    linked_organization: Organization,
+    entitlement_factory: ModelFactory[Entitlement],
+    httpx_mock: HTTPXMock,
+    mocker: MockerFixture,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """The tags are synced outside the recorded block: when that fails the relink stays
+    persisted, and so does its entry."""
+    ent = await entitlement_factory(
+        status=EntitlementStatus.ACTIVE,
+        datasource_id=ACCOUNT_ID,
+        linked_datasource_id="ds-old",
+        redeemed_by=linked_organization,
+    )
+    mock_datasources(httpx_mock, test_settings, [datasource("ds-new")])
+    mock_tags(httpx_mock, test_settings, ent.id, [tag("tag-old", "ds-old", ent.id)])
+    httpx_mock.add_response(
+        method="DELETE",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/tags/tag-old",
+        status_code=500,
+        is_reusable=True,
+    )
+    patch_notifications(mocker)
+
+    results = await sync_entitlements_datasources(test_settings)
+
+    await db_session.refresh(ent)
+    assert results.failed == 1
+    assert ent.linked_datasource_id == "ds-new"
+    assert [entry.action for entry in await fetch_activity_logs()] == ["entitlement.relinked"]
