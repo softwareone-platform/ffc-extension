@@ -8,6 +8,7 @@ import typer
 from httpx import HTTPStatusError, ReadTimeout
 from sqlalchemy.exc import DatabaseError
 
+from app.activity import system_activity_recorder
 from app.api_clients.ffc_api import FFCAPIClient
 from app.api_clients.optscale import OptscaleClient
 from app.conf import Settings
@@ -138,17 +139,24 @@ async def process_datasource(
                 f"redeeming the oldest one: {instance.id}."
             )
 
-        updated_entitlement = await entitlement_handler.update(
-            instance,
-            data={
-                "status": EntitlementStatus.ACTIVE,
-                "redeemed_at": instance.redeem_at or datetime.now(UTC),
-                "redeemed_by": organization,
-                "linked_datasource_id": datasource["id"],
-                "linked_datasource_type": datasource["type"],
-                "linked_datasource_name": datasource["name"],
-            },
-        )
+        # Only the database update is recorded: the tag is created after the block.
+        async with system_activity_recorder(
+            entitlement_handler.session,
+            "entitlement.redeemed",
+            f"Entitlement '{instance.name}' ({instance.id}) redeemed by organization "
+            f"'{organization.name}' ({organization.id}) for datasource {datasource_id}.",
+        ):
+            updated_entitlement = await entitlement_handler.update(
+                instance,
+                data={
+                    "status": EntitlementStatus.ACTIVE,
+                    "redeemed_at": instance.redeem_at or datetime.now(UTC),
+                    "redeemed_by": organization,
+                    "linked_datasource_id": datasource["id"],
+                    "linked_datasource_type": datasource["type"],
+                    "linked_datasource_name": datasource["name"],
+                },
+            )
         await create_entitlement_tag_for_datasource(
             ffc_api_client=ffc_api_client,
             entitlement_id=instance.id,

@@ -7,6 +7,7 @@ import typer
 from fastapi import status
 from httpx import HTTPError, HTTPStatusError
 
+from app.activity import system_activity_recorder
 from app.api_clients.mpt import MPTClient, get_installation_client
 from app.conf import Settings
 from app.db.base import session_factory
@@ -58,7 +59,12 @@ async def start(account_repo: AccountHandler, user_repo: UserHandler) -> Results
                 results.failed += 1
                 continue
             logger.info("%s: User %s not found in MPT, disabling it.", user.id, user.external_id)
-            await user_repo.update(id_or_obj=user, data={"status": UserStatus.DISABLED})
+            async with system_activity_recorder(
+                user_repo.session,
+                "user.disabled",
+                f"User '{user.name}' ({user.id}) disabled: no longer in Marketplace.",
+            ):
+                await user_repo.update(id_or_obj=user, data={"status": UserStatus.DISABLED})
             results.disabled += 1
             continue
         except HTTPError as e:
@@ -75,7 +81,12 @@ async def start(account_repo: AccountHandler, user_repo: UserHandler) -> Results
             results.unchanged += 1
             continue
 
-        await user_repo.update(id_or_obj=user, data=changes)
+        async with system_activity_recorder(
+            user_repo.session,
+            "user.updated",
+            f"User '{user.name}' ({user.id}) synced from Marketplace: {', '.join(changes)}.",
+        ):
+            await user_repo.update(id_or_obj=user, data=changes)
         results.updated += 1
 
     return results
