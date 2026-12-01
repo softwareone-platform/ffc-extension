@@ -88,11 +88,11 @@ from app.events.orders.processing import (
     OrderEventHandler,
     OrderProcessor,
 )
-from app.events.subscriptions.constants import ACTIVE_SUBSCRIPTION_STATUS
 from app.events.subscriptions.processing import SubscriptionEventHandler
 from app.fastapi import setup_app
 from app.parameters import set_is_new_user
 from app.schemas.core import Details, Event, ExtensionContext, Object, Task
+from app.services.constants import ACTIVE_SUBSCRIPTION_STATUS
 from tests.db.models import ModelForTests, ParentModelForTests  # noqa: F401
 from tests.types import (
     ActivityLogFetcher,
