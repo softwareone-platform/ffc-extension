@@ -1,7 +1,7 @@
 """add_focus_datasource_type
 
 Revision ID: b3e1f0a6c9d2
-Revises: 294f7a8587f3
+Revises: dacdd9221f14
 Create Date: 2026-11-23 10:00:00.000000
 
 """
@@ -12,7 +12,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = 'b3e1f0a6c9d2'
-down_revision: Union[str, None] = '294f7a8587f3'
+down_revision: Union[str, None] = 'dacdd9221f14'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
