@@ -7,22 +7,22 @@ from app.dependencies.db import EntitlementRepository
 from app.enums import AccountType, EntitlementStatus
 from app.events.core import EventHandler, EventProcessor
 from app.events.processing import ProcessingResult, ProcessingStatus
-from app.events.subscriptions.constants import (
-    ACTIVE_SUBSCRIPTION_STATUS,
-    EXPIRED_SUBSCRIPTION_STATUS,
-    TERMINATED_SUBSCRIPTION_STATUS,
-)
 from app.events.subscriptions.exceptions import (
     AccountNotEligibleError,
     SubscriptionNotFoundError,
     SubscriptionNotValidError,
 )
-from app.events.subscriptions.utils import (
-    get_datasource_id,
-    get_live_subscription,
-    is_product_supported,
-)
 from app.exceptions import InvalidDataSourceIdError
+from app.services.constants import (
+    ACTIVE_SUBSCRIPTION_STATUS,
+    EXPIRED_SUBSCRIPTION_STATUS,
+    TERMINATED_SUBSCRIPTION_STATUS,
+)
+from app.services.subscriptions import (
+    apply_active_subscription,
+    apply_inactive_subscription,
+)
+from app.services.utils import get_datasource_id, is_product_supported
 from app.utils import validate_datasource_id_format
 
 logger = logging.getLogger(__name__)
@@ -99,16 +99,10 @@ class SubscriptionProcessor(EventProcessor):
             raise SubscriptionNotValidError(
                 f"The format of the datasource id {datasource_id} is not valid."
             )
-        entitlement = await self.entitlement_repo.create(
-            Entitlement(
-                name=self.subscription["name"],
-                affiliate_external_id=self.subscription["id"],
-                datasource_id=datasource_id,
-                status=EntitlementStatus.NEW,
-                owner=self.account,
-            )
+        change = await apply_active_subscription(
+            self.entitlement_repo, self.account, self.subscription
         )
-        return self.completed(f"The entitlement {entitlement.id} was created.")
+        return self.completed(change.summary)
 
     async def handle_inactive(self, entitlement: Entitlement | None) -> ProcessingResult:
         """
@@ -120,24 +114,14 @@ class SubscriptionProcessor(EventProcessor):
         if entitlement is None:
             return self.completed(f"No entitlement is bound to the subscription {self.object_id}.")
 
-        replacement = await get_live_subscription(
-            self.installation_client, self.account, entitlement.datasource_id
+        (change,) = await apply_inactive_subscription(
+            self.installation_client,
+            self.entitlement_repo,
+            self.account,
+            self.object_id,
+            [entitlement],
         )
-        if replacement is not None:
-            await self.entitlement_repo.update(
-                entitlement, data={"affiliate_external_id": replacement["id"]}
-            )
-            return self.completed(
-                f"The entitlement {entitlement.id} was moved to the subscription "
-                f"{replacement['id']}."
-            )
-
-        if entitlement.status == EntitlementStatus.NEW:
-            await self.entitlement_repo.delete(entitlement)
-            return self.completed(f"The entitlement {entitlement.id} was deleted.")
-        else:
-            await self.entitlement_repo.terminate(entitlement)
-            return self.completed(f"The entitlement {entitlement.id} was terminated.")
+        return self.completed(change.summary)
 
     async def handle(self) -> ProcessingResult:
         entitlement = await self.get_entitlement()
