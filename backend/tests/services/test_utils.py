@@ -4,7 +4,7 @@ import pytest
 
 from app.db.models import Account
 from app.enums import AccountType
-from app.events.subscriptions.utils import get_datasource_id, is_product_supported
+from app.services.utils import get_datasource_id, is_product_supported
 
 
 def account(products: str | None) -> Account:

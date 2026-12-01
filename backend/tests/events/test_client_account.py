@@ -10,13 +10,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api_clients.mpt import MPTClient
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.handlers import ClientAccountHandler
-from app.db.models import ClientAccount
+from app.db.models import ClientAccount, User
 from app.events.accounts.processing import ClientAccountEventHandler, ClientAccountProcessor
 from app.events.exceptions import HandlerHTTPError
 from app.events.processing import ProcessingStatus
 from app.schemas.core import Event, ExtensionContext
-from tests.types import EventFactory, ModelFactory, MPTAccountFactory, MPTAccountMocker
+from tests.types import (
+    ActivityLogFetcher,
+    EventFactory,
+    ModelFactory,
+    MPTAccountFactory,
+    MPTAccountMocker,
+)
 
 ACCOUNT_ID = "ACC-4444-4444"
 
@@ -215,3 +222,103 @@ async def test_process_client_account_completes_the_task_for_an_unknown_client_a
         error_message=f"The client account {ACCOUNT_ID} does not exist.",
     )
     mocked_complete_task.assert_awaited_once_with(event.task.id)
+
+
+# -- activity log --
+
+
+@pytest.mark.parametrize(
+    ("name", "icon"),
+    [("New name", "/old/icon"), ("Old name", "/new/icon"), ("Old name", None)],
+    ids=["name", "icon", "icon-cleared"],
+)
+async def test_process_records_an_activity_when_the_client_account_changes(
+    mpt_account_factory: MPTAccountFactory,
+    client_account_factory: ModelFactory[ClientAccount],
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+    name: str,
+    icon: str | None,
+) -> None:
+    """An event that changes the name or the icon writes one `client_account.updated` entry
+    done by the application, with the client account's change record."""
+    client_account = await client_account_factory(
+        name="Old name", icon="/old/icon", external_id=ACCOUNT_ID
+    )
+    processor = ClientAccountProcessor(
+        client_account_repo=ClientAccountHandler(db_session),
+        account=mpt_account_factory(name=name, icon=icon),
+    )
+
+    await processor.process()
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "client_account.updated"
+    assert entry.message == (
+        f"Client account 'Old name' ({client_account.id}) updated from Marketplace."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [client_account.id]
+    assert (entry.changes[0].before["name"], entry.changes[0].before["icon"]) == (
+        "Old name",
+        "/old/icon",
+    )
+    assert (entry.changes[0].after["name"], entry.changes[0].after["icon"]) == (name, icon)
+
+
+async def test_process_records_nothing_when_the_client_account_is_up_to_date(
+    mpt_account_factory: MPTAccountFactory,
+    client_account_factory: ModelFactory[ClientAccount],
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An event carrying the name and icon the client account already has writes no entry."""
+    await client_account_factory(name="Same name", icon="/same/icon", external_id=ACCOUNT_ID)
+    processor = ClientAccountProcessor(
+        client_account_repo=ClientAccountHandler(db_session),
+        account=mpt_account_factory(name="Same name", icon="/same/icon"),
+    )
+
+    await processor.process()
+
+    assert await fetch_activity_logs() == []
+
+
+async def test_process_records_nothing_when_only_the_last_editor_would_change(
+    mpt_account_factory: MPTAccountFactory,
+    client_account_factory: ModelFactory[ClientAccount],
+    user_factory: ModelFactory[User],
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An event with the same name and icon writes no entry even when the client account
+    was last edited by a user, so that the update makes the application its last editor."""
+    editor = await user_factory()
+    client_account = await client_account_factory(
+        name="Same name", icon="/same/icon", external_id=ACCOUNT_ID, updated_by=editor
+    )
+    processor = ClientAccountProcessor(
+        client_account_repo=ClientAccountHandler(db_session),
+        account=mpt_account_factory(name="Same name", icon="/same/icon"),
+    )
+
+    await processor.process()
+
+    await db_session.refresh(client_account)
+    assert client_account.updated_by_id == APP_ACTOR_ID
+    assert await fetch_activity_logs() == []
+
+
+async def test_process_records_nothing_when_the_client_account_does_not_exist(
+    mpt_account_factory: MPTAccountFactory,
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An event for an unknown client account writes no entry."""
+    processor = ClientAccountProcessor(
+        client_account_repo=ClientAccountHandler(db_session), account=mpt_account_factory()
+    )
+
+    await processor.process()
+
+    assert await fetch_activity_logs() == []
