@@ -11,20 +11,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api_clients.mpt import MPTClient
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.handlers import EntitlementHandler
 from app.db.models import Account, CloudProvider, Entitlement
 from app.enums import AccountType, EntitlementStatus
 from app.events.exceptions import HandlerHTTPError
 from app.events.processing import ProcessingStatus
-from app.events.subscriptions.constants import (
+from app.events.subscriptions.exceptions import SubscriptionNotFoundError
+from app.events.subscriptions.processing import SubscriptionEventHandler, SubscriptionProcessor
+from app.schemas.core import ExtensionContext
+from app.services.constants import (
     ACTIVE_SUBSCRIPTION_STATUS,
     EXPIRED_SUBSCRIPTION_STATUS,
     TERMINATED_SUBSCRIPTION_STATUS,
 )
-from app.events.subscriptions.exceptions import SubscriptionNotFoundError
-from app.events.subscriptions.processing import SubscriptionEventHandler, SubscriptionProcessor
-from app.schemas.core import ExtensionContext
-from tests.types import ModelFactory, MPTSubscriptionFactory, SubscriptionMocker
+from tests.types import (
+    ActivityLogFetcher,
+    ModelFactory,
+    MPTSubscriptionFactory,
+    SubscriptionMocker,
+)
 
 SUBSCRIPTION_ID = "SUB-1234-5678"
 DATASOURCE_ID = "ds0001234"
@@ -684,3 +690,197 @@ async def test_cloud_provider_is_stored_with_its_pk_prefix(
     assert provider.id.startswith(f"{CloudProvider.PK_PREFIX}-")
     assert re.fullmatch(CloudProvider.build_id_regex(), provider.id)
     assert subscription_account.cloud_provider is provider
+
+
+# -- activity log --
+
+
+async def test_active_subscription_records_the_created_entitlement(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    subscription_account: Account,
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """Issuing an entitlement writes one `entitlement.created` entry done by the application,
+    with the entitlement's change record."""
+    subscription = mpt_subscription_factory(status=ACTIVE_SUBSCRIPTION_STATUS)
+    mock_get_subscription(subscription)
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    (created,) = await get_entitlements(db_session, subscription_account)
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.created"
+    assert entry.message == (
+        f"Entitlement '{subscription['name']}' ({created.id}) created for subscription "
+        f"{SUBSCRIPTION_ID} of '{subscription_account.name}' ({subscription_account.id}), "
+        f"datasource {DATASOURCE_ID}."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [(change.object_type, change.object_id) for change in entry.changes] == [
+        ("entitlements", created.id)
+    ]
+    assert entry.changes[0].before is None
+    assert entry.changes[0].after["affiliate_external_id"] == SUBSCRIPTION_ID
+
+
+async def test_active_subscription_records_nothing_when_a_live_entitlement_exists(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    subscription_account: Account,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An active subscription already covered by an entitlement writes no entry."""
+    await entitlement_factory(owner=subscription_account, datasource_id=DATASOURCE_ID)
+    mock_get_subscription(mpt_subscription_factory(status=ACTIVE_SUBSCRIPTION_STATUS))
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    assert await fetch_activity_logs() == []
+
+
+async def test_inactive_subscription_records_nothing_when_no_entitlement_is_bound(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An ended subscription with no entitlement writes no entry."""
+    mock_get_subscription(mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS))
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    assert await fetch_activity_logs() == []
+
+
+async def test_inactive_subscription_records_the_deleted_entitlement(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    mock_live_subscription_lookup: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    subscription_account: Account,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """Dropping a never redeemed entitlement writes one `entitlement.deleted` entry."""
+    unredeemed = await entitlement_factory(
+        name="Unredeemed",
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        status=EntitlementStatus.NEW,
+    )
+    mock_get_subscription(mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS))
+    mock_live_subscription_lookup([])
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.deleted"
+    assert entry.message == (
+        f"Entitlement 'Unredeemed' ({unredeemed.id}) deleted: subscription {SUBSCRIPTION_ID} "
+        "ended and it was never redeemed."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [unredeemed.id]
+    assert entry.changes[0].after["status"] == EntitlementStatus.DELETED
+
+
+async def test_inactive_subscription_records_the_terminated_entitlement(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    mock_live_subscription_lookup: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    subscription_account: Account,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """Terminating an entitlement in use writes one `entitlement.terminated` entry."""
+    in_use = await entitlement_factory(
+        name="In use",
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        status=EntitlementStatus.ACTIVE,
+    )
+    mock_get_subscription(mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS))
+    mock_live_subscription_lookup([])
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.terminated"
+    assert entry.message == (
+        f"Entitlement 'In use' ({in_use.id}) terminated: subscription {SUBSCRIPTION_ID} ended."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [in_use.id]
+    assert entry.changes[0].after["status"] == EntitlementStatus.TERMINATED
+
+
+async def test_inactive_subscription_records_the_moved_entitlement(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    mock_live_subscription_lookup: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    subscription_account: Account,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """Moving an entitlement to the live replacement writes one `entitlement.moved` entry."""
+    entitlement = await entitlement_factory(
+        name="Moved",
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        affiliate_external_id=SUBSCRIPTION_ID,
+    )
+    mock_get_subscription(mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS))
+    mock_live_subscription_lookup([mpt_subscription_factory(subscription_id=REPLACEMENT_ID)])
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.moved"
+    assert entry.message == (
+        f"Entitlement 'Moved' ({entitlement.id}) moved from subscription {SUBSCRIPTION_ID} "
+        f"to {REPLACEMENT_ID}."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [entitlement.id]
+    assert entry.changes[0].before["affiliate_external_id"] == SUBSCRIPTION_ID
+    assert entry.changes[0].after["affiliate_external_id"] == REPLACEMENT_ID
+
+
+async def test_inactive_subscription_records_nothing_when_already_on_the_live_replacement(
+    subscription_event_handler: SubscriptionEventHandler,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_get_subscription: SubscriptionMocker,
+    mock_live_subscription_lookup: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    subscription_account: Account,
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An entitlement already bound to the live subscription is not moved: no entry."""
+    entitlement = await entitlement_factory(
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        affiliate_external_id=REPLACEMENT_ID,
+    )
+    mock_get_subscription(mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS))
+    mock_live_subscription_lookup([mpt_subscription_factory(subscription_id=REPLACEMENT_ID)])
+    processor = await subscription_event_handler.get_processor(object_id=SUBSCRIPTION_ID)
+
+    await processor.process()
+
+    await db_session.refresh(entitlement)
+    assert entitlement.affiliate_external_id == REPLACEMENT_ID
+    assert await fetch_activity_logs() == []
