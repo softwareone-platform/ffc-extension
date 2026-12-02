@@ -14,14 +14,19 @@ from app.db.base import session_factory
 from app.db.handlers import AccountHandler, EntitlementHandler
 from app.db.models import Account, Entitlement
 from app.enums import AccountStatus, AccountType, EntitlementStatus
-from app.events.subscriptions.constants import (
+from app.exceptions import InvalidDataSourceIdError
+from app.notifications import ColumnHeader, NotificationDetails, send_error, send_info
+from app.services.constants import (
     ACTIVE_SUBSCRIPTION_STATUS,
     EXPIRED_SUBSCRIPTION_STATUS,
     TERMINATED_SUBSCRIPTION_STATUS,
 )
-from app.events.subscriptions.utils import get_datasource_id, get_live_subscription
-from app.exceptions import InvalidDataSourceIdError
-from app.notifications import ColumnHeader, NotificationDetails, send_error, send_info
+from app.services.subscriptions import (
+    EntitlementOutcome,
+    apply_active_subscription,
+    apply_inactive_subscription,
+)
+from app.services.utils import get_datasource_id
 from app.telemetry import capture_telemetry_cli_command
 from app.utils import validate_datasource_id_format
 
@@ -123,16 +128,8 @@ async def sync_subscription(
                 error="Subscription has more than one new and/or active entitlement.",
             )
         if len(entitlements) == 0:
-            datasource_id = get_datasource_id(subscription)
-            created = await entitlement_handler.create(
-                Entitlement(
-                    name=subscription["name"],
-                    affiliate_external_id=sub_id,
-                    datasource_id=datasource_id,
-                    status=EntitlementStatus.NEW,
-                    owner=account,
-                )
-            )
+            change = await apply_active_subscription(entitlement_handler, account, subscription)
+            created = change.entitlement
             logger.info(f"Created entitlement {created.id} for subscription {sub_id}.")
             return SyncResult(
                 subscription_id=sub_id,
@@ -145,37 +142,27 @@ async def sync_subscription(
             for entitlement in entitlements
             if entitlement.affiliate_external_id == sub_id
         ]
-        if bound:
-            actions = []
-            # Another live subscription for the same datasource takes the entitlement over.
-            replacement = await get_live_subscription(client, account, bound[0].datasource_id)
-            for entitlement in bound:
-                if replacement is not None:
-                    await entitlement_handler.update(
-                        entitlement, data={"affiliate_external_id": replacement["id"]}
-                    )
-                    actions.append(
-                        f"The entitlement {entitlement.id} was moved to the subscription "
-                        f"{replacement['id']}."
-                    )
+        changes = await apply_inactive_subscription(
+            client, entitlement_handler, account, sub_id, bound
+        )
+        if changes:
+            for change in changes:
+                entitlement_id = change.entitlement.id
+                if change.outcome == EntitlementOutcome.MOVED:
                     logger.info(
-                        f"Moved entitlement {entitlement.id} from subscription {sub_id} "
-                        f"to the subscription {replacement['id']}."
+                        f"Moved entitlement {entitlement_id} from subscription {sub_id} "
+                        f"to the subscription {change.replacement_id}."
                     )
-                elif entitlement.status == EntitlementStatus.NEW:
-                    await entitlement_handler.delete(entitlement)
-                    actions.append(f"The entitlement {entitlement.id} was deleted.")
-                    logger.info(f"Deleted entitlement {entitlement.id} for subscription {sub_id}.")
+                elif change.outcome == EntitlementOutcome.DELETED:
+                    logger.info(f"Deleted entitlement {entitlement_id} for subscription {sub_id}.")
                 else:
-                    await entitlement_handler.terminate(entitlement)
-                    actions.append(f"The entitlement {entitlement.id} was terminated.")
                     logger.info(
-                        f"Terminated entitlement {entitlement.id} for subscription {sub_id}."
+                        f"Terminated entitlement {entitlement_id} for subscription {sub_id}."
                     )
             return SyncResult(
                 subscription_id=sub_id,
                 account_id=account.id,
-                message="\n".join(actions),
+                message="\n".join(change.summary for change in changes),
             )
 
     return None
