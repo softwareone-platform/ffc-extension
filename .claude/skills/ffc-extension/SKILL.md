@@ -111,6 +111,12 @@ is the interactive menu); `npm run start` rebuilds `static/` on every change
 and reloads open `portal.s1.show` tabs in Chrome and Brave. The Playwright suite in `e2e/` drives
 a deployed environment — `e2e/CLAUDE.md` has its rules and `ENVIRONMENT`.
 
+A local build is its own portal menu item, `FinOps for Cloud (<ui_plugs_prefix>)`
+(`meta.yaml`), under its own extension id. A throwaway spec in `e2e/tests`
+opens the menu with `Header.navigationMenuBtn` and clicks that item —
+`Header.openFinOpsForCloud()` clicks the deployed extension — then takes the
+iframe whose `src` holds the local id. `npm run build` is enough, no watcher.
+
 ## Repo layout
 
 - `frontend/` — React + TypeScript extension UI, bundled with esbuild.
