@@ -27,6 +27,7 @@ export default {
   },
   moduleNameMapper: {
     '\\.(css|scss)$': 'identity-obj-proxy',
+    '^@amcharts/amcharts5(/.*)?$': '<rootDir>/../__mocks__/amcharts.ts',
     '~api(.*)$': '<rootDir>/api/$1',
     '~app(.*)$': '<rootDir>/app/$1',
     '~features(.*)$': '<rootDir>/features/$1',
