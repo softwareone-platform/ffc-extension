@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
+import { makeDashboardFilters } from "~test-utils";
 import {
   mockDonutChart,
   mockDonutChartModule,
@@ -27,12 +28,7 @@ jest.mock("../api/metricsQueries", () => ({
   useConsumptionMetricsApi: () => mockUseConsumptionMetricsApi(),
 }));
 
-const METRICS = buildConsumptionMetrics({
-  dates: {},
-  statuses: [],
-  billingStatuses: [],
-  providers: [],
-});
+const METRICS = buildConsumptionMetrics(makeDashboardFilters());
 
 function renderTab(monthlySpend = METRICS.monthlySpend) {
   mockUseConsumptionMetricsApi.mockReturnValue({

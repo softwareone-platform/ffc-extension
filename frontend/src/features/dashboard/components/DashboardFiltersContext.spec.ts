@@ -1,10 +1,12 @@
+import { makeDashboardFilters } from "~test-utils";
+
 import {
   DashboardFilters,
   parseDashboardFilters,
   toDashboardSearchParams,
 } from "./DashboardFiltersContext";
 
-const NOTHING: DashboardFilters = { dates: {}, statuses: [], billingStatuses: [], providers: [] };
+const NOTHING = makeDashboardFilters();
 const JUNE = { from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) };
 
 function roundTrip(filters: DashboardFilters) {
@@ -33,9 +35,27 @@ describe("dashboard filters in the URL", () => {
       statuses: ["active", "terminated"],
       billingStatuses: ["paid"],
       providers: ["azure"],
+      lastLogin: JUNE,
+      engagements: ["idle", "dormant"],
+      userTypes: ["admin"],
     };
 
     expect(roundTrip(filters)).toEqual(filters);
+  });
+
+  it("keeps the last login ticked without a range through the URL", () => {
+    const filters = { ...NOTHING, lastLogin: null };
+
+    expect(toDashboardSearchParams(filters).toString()).toBe("dateFields=lastLogin");
+    expect(roundTrip(filters)).toEqual(filters);
+  });
+
+  it("drops an engagement level or user type the dashboard doesn't know", () => {
+    const filters = parseDashboardFilters(
+      new URLSearchParams("engagements=idle,asleep&userTypes=owner,user"),
+    );
+
+    expect(filters).toMatchObject({ engagements: ["idle"], userTypes: ["user"] });
   });
 
   it("drops a date field the URL names but the dashboard doesn't know", () => {

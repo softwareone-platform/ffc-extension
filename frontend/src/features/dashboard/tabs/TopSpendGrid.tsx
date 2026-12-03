@@ -13,9 +13,7 @@ import {
 import { useFixedT } from "~shared/hooks/useFixedT";
 
 import { ORGANISATION_STATUSES, TopSpendOrganization } from "../api/model";
-
-// Same green / gray / red reading as the status donut and the sidebar swatches.
-const STATUS_CHIP_COLORS = { active: "success", terminated: "gray", deleted: "danger" } as const;
+import { STATUS_CHIP_COLORS } from "../chipColors";
 
 const INITIAL_SORT: GridFieldSortOperation[] = [{ field: "monthlySpend", direction: "desc" }];
 

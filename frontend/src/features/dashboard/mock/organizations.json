@@ -2,6 +2,7 @@
   {
     "id": "FORG-3954-8202-5640",
     "name": "Aurora Energy",
+    "operationsExternalId": "AGR-5387-5524-6539",
     "status": "terminated",
     "billingStatus": "trial",
     "createdAt": "2024-08-18T03:03:35Z",
@@ -15,11 +16,30 @@
     "recommendationsAt": "2025-01-21T06:34:56Z",
     "operationalizedAt": null,
     "lastActivityAt": "2025-04-17T01:09:54Z",
+    "users": [
+      {
+        "id": "3e940d7e-f8df-4407-8dc5-83edc6c13a2c",
+        "name": "Fatima Tanaka",
+        "email": "fatima.tanaka@auroraenergy.example",
+        "isAdmin": true,
+        "createdAt": "2024-08-18T03:03:35Z",
+        "lastLoginAt": "2025-01-20T12:03:14Z"
+      },
+      {
+        "id": "e8879e6b-a08d-47d0-9242-04a97502923a",
+        "name": "Oscar Alvarez",
+        "email": "oscar.alvarez@auroraenergy.example",
+        "isAdmin": true,
+        "createdAt": "2025-01-11T14:56:14Z",
+        "lastLoginAt": "2025-04-16T01:31:24Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-5013-7439-1349",
     "name": "Halcyon Labs",
+    "operationsExternalId": "AGR-0028-9867-3453",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2024-08-25T19:02:32Z",
@@ -36,11 +56,30 @@
     "recommendationsAt": "2024-12-15T10:03:15Z",
     "operationalizedAt": "2025-04-17T18:26:25Z",
     "lastActivityAt": "2025-09-24T07:54:09Z",
+    "users": [
+      {
+        "id": "a782be27-cfe3-4e72-a5d7-05f1b07e1179",
+        "name": "Piotr Dubois",
+        "email": "piotr.dubois@halcyonlabs.example",
+        "isAdmin": true,
+        "createdAt": "2024-08-25T19:02:32Z",
+        "lastLoginAt": "2024-09-11T16:16:56Z"
+      },
+      {
+        "id": "0e5d7214-02b4-4e20-a67e-9c5cdc9efae5",
+        "name": "Priya Ortega",
+        "email": "priya.ortega@halcyonlabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-02-22T04:13:22Z",
+        "lastLoginAt": "2025-09-24T05:49:03Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7598-3071-4815",
     "name": "Sterling Media",
+    "operationsExternalId": "AGR-0553-6900-6883",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2024-09-03T05:51:28Z",
@@ -59,6 +98,40 @@
     "recommendationsAt": "2025-01-12T04:14:58Z",
     "operationalizedAt": "2025-07-20T06:51:46Z",
     "lastActivityAt": "2026-11-23T15:37:04Z",
+    "users": [
+      {
+        "id": "25154c9e-d0b6-4abc-a3c4-ec34c50c81bf",
+        "name": "Arjun Reyes",
+        "email": "arjun.reyes@sterlingmedia.example",
+        "isAdmin": true,
+        "createdAt": "2024-09-03T05:51:28Z",
+        "lastLoginAt": "2026-03-02T17:40:22Z"
+      },
+      {
+        "id": "144aa871-cb0f-49e6-b25c-f256e2df4f8a",
+        "name": "Elena Novak",
+        "email": "elena.novak@sterlingmedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-11T18:18:35Z",
+        "lastLoginAt": "2026-11-21T18:41:46Z"
+      },
+      {
+        "id": "405dd639-49a1-4d03-8887-e337cc9b61ec",
+        "name": "Sofia Kaya",
+        "email": "sofia.kaya@sterlingmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-08-08T15:30:25Z",
+        "lastLoginAt": "2026-11-22T16:19:15Z"
+      },
+      {
+        "id": "d0d09503-94ff-48ba-9090-b71d5581b3d7",
+        "name": "Samuel Ferrari",
+        "email": "samuel.ferrari@sterlingmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-01-28T15:39:08Z",
+        "lastLoginAt": "2026-10-12T20:13:09Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 14670, "aws": 14470, "gcp": 6720 },
       { "month": "2026-01-01T00:00:00Z", "azure": 13800, "aws": 14250, "gcp": 6670 },
@@ -77,6 +150,7 @@
   {
     "id": "FORG-3737-1853-1262",
     "name": "Pioneer Health",
+    "operationsExternalId": "AGR-9291-3199-2754",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2024-09-07T05:25:22Z",
@@ -93,6 +167,40 @@
     "recommendationsAt": "2025-01-24T04:30:58Z",
     "operationalizedAt": "2025-04-12T20:14:18Z",
     "lastActivityAt": "2026-11-06T21:43:57Z",
+    "users": [
+      {
+        "id": "3b675107-3f84-41cf-a35b-f764101fbdf8",
+        "name": "Sofia Lindqvist",
+        "email": "sofia.lindqvist@pioneerhealth.example",
+        "isAdmin": true,
+        "createdAt": "2024-09-07T05:25:22Z",
+        "lastLoginAt": "2026-11-06T02:16:52Z"
+      },
+      {
+        "id": "cd5e7d3b-0643-4908-9afc-3018a03d9fe9",
+        "name": "Diego Lund",
+        "email": "diego.lund@pioneerhealth.example",
+        "isAdmin": false,
+        "createdAt": "2025-08-19T04:15:01Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "9dc1a34c-764e-4a5e-b256-e945e5de5dba",
+        "name": "Naomi Ivanov",
+        "email": "naomi.ivanov@pioneerhealth.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-24T18:42:00Z",
+        "lastLoginAt": "2026-05-08T23:31:16Z"
+      },
+      {
+        "id": "3be7bd80-df6a-4bc5-b962-29ed7c2d80bd",
+        "name": "Hana Keller",
+        "email": "hana.keller@pioneerhealth.example",
+        "isAdmin": false,
+        "createdAt": "2024-09-16T18:39:14Z",
+        "lastLoginAt": "2025-12-21T22:36:37Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 3650, "gcp": 4620 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 4120, "gcp": 4880 },
@@ -111,6 +219,7 @@
   {
     "id": "FORG-9299-8807-9958",
     "name": "Cedar Pharma",
+    "operationsExternalId": "AGR-7123-8702-7803",
     "status": "terminated",
     "billingStatus": "trial",
     "createdAt": "2024-10-06T18:33:13Z",
@@ -128,11 +237,22 @@
     "recommendationsAt": "2025-01-27T07:07:58Z",
     "operationalizedAt": "2025-07-13T13:58:01Z",
     "lastActivityAt": "2025-08-18T10:56:21Z",
+    "users": [
+      {
+        "id": "65709b57-f2bb-464b-9492-3e0aee8b67ae",
+        "name": "Mei Nguyen",
+        "email": "mei.nguyen@cedarpharma.example",
+        "isAdmin": true,
+        "createdAt": "2024-10-06T18:33:13Z",
+        "lastLoginAt": "2025-08-17T04:16:32Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-8691-3618-1822",
     "name": "Brightwave Solutions",
+    "operationsExternalId": "AGR-6955-8336-6870",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2024-10-20T22:53:29Z",
@@ -146,6 +266,32 @@
     "recommendationsAt": "2025-02-18T15:52:03Z",
     "operationalizedAt": "2025-08-05T21:29:43Z",
     "lastActivityAt": "2026-11-17T19:15:08Z",
+    "users": [
+      {
+        "id": "fc85b04e-e1ec-4007-ac32-f40484273de4",
+        "name": "Oscar Jansen",
+        "email": "oscar.jansen@brightwavesolutions.example",
+        "isAdmin": true,
+        "createdAt": "2024-10-20T22:53:29Z",
+        "lastLoginAt": "2026-11-17T01:35:41Z"
+      },
+      {
+        "id": "637f9393-ff87-443f-a4b5-36af12a4786b",
+        "name": "Fatima Yamamoto",
+        "email": "fatima.yamamoto@brightwavesolutions.example",
+        "isAdmin": true,
+        "createdAt": "2025-04-08T01:15:50Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "1f5aea96-f44f-4dc3-b60d-ecff12a5ac12",
+        "name": "Jonas Novak",
+        "email": "jonas.novak@brightwavesolutions.example",
+        "isAdmin": false,
+        "createdAt": "2025-05-18T21:21:12Z",
+        "lastLoginAt": "2026-08-18T19:53:19Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 1890, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 1850, "aws": 0, "gcp": 0 },
@@ -164,6 +310,7 @@
   {
     "id": "FORG-8341-2887-1392",
     "name": "Trey Research",
+    "operationsExternalId": "AGR-9106-7728-8908",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2024-10-25T21:47:53Z",
@@ -177,6 +324,64 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-09T00:51:26Z",
+    "users": [
+      {
+        "id": "d2f5a856-de54-47d6-a2da-9b718b7e4ea7",
+        "name": "Liam Kowalski",
+        "email": "liam.kowalski@treyresearch.example",
+        "isAdmin": true,
+        "createdAt": "2024-10-25T21:47:53Z",
+        "lastLoginAt": "2026-11-03T19:20:17Z"
+      },
+      {
+        "id": "b506bdec-9040-45c2-b7df-9bef0ebb73b1",
+        "name": "Noah Larsen",
+        "email": "noah.larsen@treyresearch.example",
+        "isAdmin": false,
+        "createdAt": "2025-03-15T01:20:06Z",
+        "lastLoginAt": "2026-11-08T11:40:19Z"
+      },
+      {
+        "id": "dc5bcd21-bbc4-4ad3-b101-f14dc5aaa0bb",
+        "name": "Viktor Lund",
+        "email": "viktor.lund@treyresearch.example",
+        "isAdmin": false,
+        "createdAt": "2025-06-27T17:36:37Z",
+        "lastLoginAt": "2026-02-13T12:22:30Z"
+      },
+      {
+        "id": "9ef54e75-34fe-4623-96b0-cf2a91e0cefe",
+        "name": "Jonas Lund",
+        "email": "jonas.lund@treyresearch.example",
+        "isAdmin": false,
+        "createdAt": "2025-02-27T22:05:59Z",
+        "lastLoginAt": "2026-11-08T16:00:40Z"
+      },
+      {
+        "id": "e4f2dba7-e80e-4692-806a-46778acb8539",
+        "name": "Emil Alvarez",
+        "email": "emil.alvarez@treyresearch.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-04T02:49:04Z",
+        "lastLoginAt": "2026-03-06T03:21:28Z"
+      },
+      {
+        "id": "599abd7e-fbb0-4ef2-a738-fed93ab8a079",
+        "name": "Priya Andersen",
+        "email": "priya.andersen@treyresearch.example",
+        "isAdmin": false,
+        "createdAt": "2025-03-29T09:23:16Z",
+        "lastLoginAt": "2026-04-30T16:52:46Z"
+      },
+      {
+        "id": "6320d212-f80c-47da-902a-7db6f994a6e3",
+        "name": "Arjun Bergstrom",
+        "email": "arjun.bergstrom@treyresearch.example",
+        "isAdmin": false,
+        "createdAt": "2025-01-27T21:12:04Z",
+        "lastLoginAt": "2026-03-10T02:21:32Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 4510, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 4030, "gcp": 0 },
@@ -195,6 +400,7 @@
   {
     "id": "FORG-1879-5128-4342",
     "name": "Fourth Coffee",
+    "operationsExternalId": "AGR-6825-1325-2470",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2024-11-09T07:50:31Z",
@@ -208,6 +414,32 @@
     "recommendationsAt": "2025-04-17T21:24:04Z",
     "operationalizedAt": "2025-07-20T17:12:05Z",
     "lastActivityAt": "2026-11-16T23:11:06Z",
+    "users": [
+      {
+        "id": "c6b487c6-cb6c-4925-8f8e-15196aded92b",
+        "name": "Fatima Kaya",
+        "email": "fatima.kaya@fourthcoffee.example",
+        "isAdmin": true,
+        "createdAt": "2024-11-09T07:50:31Z",
+        "lastLoginAt": "2026-08-09T21:26:40Z"
+      },
+      {
+        "id": "6423ac49-4f4b-4cba-94ed-af8eaf28087e",
+        "name": "Hana Alvarez",
+        "email": "hana.alvarez@fourthcoffee.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-27T13:35:11Z",
+        "lastLoginAt": "2026-11-16T10:45:03Z"
+      },
+      {
+        "id": "304a4d00-6cb6-4bf8-9c86-04490723f330",
+        "name": "Mei Fischer",
+        "email": "mei.fischer@fourthcoffee.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-06T20:39:24Z",
+        "lastLoginAt": "2026-11-10T23:38:14Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1610 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1560 },
@@ -226,6 +458,7 @@
   {
     "id": "FORG-8114-9077-3133",
     "name": "Falcon Systems",
+    "operationsExternalId": "AGR-6446-6227-0793",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2024-11-29T05:06:23Z",
@@ -239,6 +472,32 @@
     "recommendationsAt": "2025-06-08T04:31:18Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-09T03:01:56Z",
+    "users": [
+      {
+        "id": "fa02dae7-1b6a-40ca-b842-92e8f6f4c36a",
+        "name": "Nina Costa",
+        "email": "nina.costa@falconsystems.example",
+        "isAdmin": true,
+        "createdAt": "2024-11-29T05:06:23Z",
+        "lastLoginAt": "2026-08-30T01:52:54Z"
+      },
+      {
+        "id": "ca8719b4-f708-4c83-9504-ec2415135c92",
+        "name": "Greta Marino",
+        "email": "greta.marino@falconsystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-10T01:45:15Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "4b36669a-ed1e-43a5-bb36-389813234ae1",
+        "name": "Elena Larsen",
+        "email": "elena.larsen@falconsystems.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-27T03:29:40Z",
+        "lastLoginAt": "2026-11-08T19:23:19Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 2170, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 2470, "gcp": 0 },
@@ -257,6 +516,7 @@
   {
     "id": "FORG-6147-1232-7002",
     "name": "Pioneer Robotics",
+    "operationsExternalId": "AGR-8903-0114-5675",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-01-26T01:31:20Z",
@@ -270,11 +530,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-02-01T10:33:23Z",
+    "users": [
+      {
+        "id": "f4105a0f-984b-4152-8817-8f29bf515cce",
+        "name": "Anika Brandt",
+        "email": "anika.brandt@pioneerrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2025-01-26T01:31:20Z",
+        "lastLoginAt": "2025-01-31T17:20:42Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2819-3047-5095",
     "name": "Redwood Foods",
+    "operationsExternalId": "AGR-4992-2497-9389",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-02-06T14:59:11Z",
@@ -293,11 +564,46 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-03-21T23:24:43Z",
+    "users": [
+      {
+        "id": "a7f2e7cb-e62e-418d-91d4-1f800a5446bd",
+        "name": "Chloe Mensah",
+        "email": "chloe.mensah@redwoodfoods.example",
+        "isAdmin": true,
+        "createdAt": "2025-02-06T14:59:11Z",
+        "lastLoginAt": "2026-03-14T05:10:15Z"
+      },
+      {
+        "id": "28e54fad-dd30-40d0-a3fe-49f9d864b75c",
+        "name": "Priya Reyes",
+        "email": "priya.reyes@redwoodfoods.example",
+        "isAdmin": false,
+        "createdAt": "2025-05-12T01:40:04Z",
+        "lastLoginAt": "2026-03-21T02:17:53Z"
+      },
+      {
+        "id": "e773b817-5033-45c8-bb23-f594fd1a4d43",
+        "name": "Daniel Keller",
+        "email": "daniel.keller@redwoodfoods.example",
+        "isAdmin": false,
+        "createdAt": "2025-04-05T17:42:22Z",
+        "lastLoginAt": "2025-12-08T23:41:58Z"
+      },
+      {
+        "id": "dce3a5f5-90a5-4fcc-b810-ce1c2057fd8e",
+        "name": "Marek Fischer",
+        "email": "marek.fischer@redwoodfoods.example",
+        "isAdmin": false,
+        "createdAt": "2025-04-01T15:02:55Z",
+        "lastLoginAt": "2025-06-09T05:13:33Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-3844-8386-9770",
     "name": "Coho Winery",
+    "operationsExternalId": "AGR-0147-7208-6850",
     "status": "deleted",
     "billingStatus": "trial",
     "createdAt": "2025-02-19T03:39:26Z",
@@ -311,11 +617,13 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-23T13:30:56Z",
+    "users": [],
     "spend": []
   },
   {
     "id": "FORG-8371-1298-4272",
     "name": "Alpine Ski House",
+    "operationsExternalId": "AGR-4163-0218-8727",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-03-03T16:57:36Z",
@@ -333,6 +641,24 @@
     "recommendationsAt": "2025-07-05T18:22:14Z",
     "operationalizedAt": "2025-11-24T08:59:29Z",
     "lastActivityAt": "2026-11-26T14:03:17Z",
+    "users": [
+      {
+        "id": "4c717198-2996-4fbc-a573-0f1874c05799",
+        "name": "Naomi Andersen",
+        "email": "naomi.andersen@alpineskihouse.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-03T16:57:36Z",
+        "lastLoginAt": "2026-11-26T05:35:50Z"
+      },
+      {
+        "id": "5139c212-d05c-45f9-81c7-ce2a6aacd02c",
+        "name": "Sofia Horvat",
+        "email": "sofia.horvat@alpineskihouse.example",
+        "isAdmin": true,
+        "createdAt": "2025-09-15T14:37:40Z",
+        "lastLoginAt": "2025-09-24T01:18:35Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 3250, "aws": 2270, "gcp": 7670 },
       { "month": "2026-01-01T00:00:00Z", "azure": 3350, "aws": 2510, "gcp": 8330 },
@@ -351,6 +677,7 @@
   {
     "id": "FORG-2202-7221-1006",
     "name": "Fabrikam",
+    "operationsExternalId": "AGR-3452-0160-1817",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2025-03-04T01:36:41Z",
@@ -369,6 +696,16 @@
     "recommendationsAt": "2025-05-30T04:14:47Z",
     "operationalizedAt": "2025-08-03T16:33:05Z",
     "lastActivityAt": "2026-11-29T15:56:08Z",
+    "users": [
+      {
+        "id": "8db89f38-3cc3-4a14-b37a-1d2a57479ca3",
+        "name": "Greta Horvat",
+        "email": "greta.horvat@fabrikam.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-04T01:36:41Z",
+        "lastLoginAt": "2026-11-28T16:17:19Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 4400, "aws": 10950, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 3960, "aws": 10970, "gcp": 0 },
@@ -387,6 +724,7 @@
   {
     "id": "FORG-9679-4939-5162",
     "name": "City Power & Light",
+    "operationsExternalId": "AGR-0329-1181-1483",
     "status": "deleted",
     "billingStatus": "trial",
     "createdAt": "2025-03-11T07:41:50Z",
@@ -403,11 +741,13 @@
     "recommendationsAt": "2025-07-27T01:41:02Z",
     "operationalizedAt": null,
     "lastActivityAt": "2025-08-09T19:10:22Z",
+    "users": [],
     "spend": []
   },
   {
     "id": "FORG-7216-8738-3866",
     "name": "Vantage Capital",
+    "operationsExternalId": "AGR-6481-5481-7462",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2025-03-12T16:53:05Z",
@@ -421,11 +761,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-03-29T05:14:17Z",
+    "users": [
+      {
+        "id": "f77f4075-173f-43bd-9889-c13546599406",
+        "name": "Rosa Becker",
+        "email": "rosa.becker@vantagecapital.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-12T16:53:05Z",
+        "lastLoginAt": "2025-03-29T00:47:10Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-9303-6675-3248",
     "name": "Cedar Shipping",
+    "operationsExternalId": "AGR-4693-3412-7843",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-03-16T15:36:18Z",
@@ -439,6 +790,64 @@
     "recommendationsAt": "2025-07-08T21:55:43Z",
     "operationalizedAt": "2026-01-08T14:39:09Z",
     "lastActivityAt": "2026-11-30T12:28:05Z",
+    "users": [
+      {
+        "id": "a3897ee0-3a93-4364-91be-998285e294da",
+        "name": "Lucas Okafor",
+        "email": "lucas.okafor@cedarshipping.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-16T15:36:18Z",
+        "lastLoginAt": "2026-11-29T03:15:10Z"
+      },
+      {
+        "id": "d876d076-965b-47d0-af52-636d02a05a62",
+        "name": "Priya Ferrari",
+        "email": "priya.ferrari@cedarshipping.example",
+        "isAdmin": true,
+        "createdAt": "2025-12-25T13:08:24Z",
+        "lastLoginAt": "2026-11-26T20:25:15Z"
+      },
+      {
+        "id": "1f4a9348-d28d-4d2b-8131-eebed58eaab0",
+        "name": "Noah Okafor",
+        "email": "noah.okafor@cedarshipping.example",
+        "isAdmin": false,
+        "createdAt": "2025-09-29T18:16:15Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "d9c81cd3-6686-4ba0-bdb1-2d951216a416",
+        "name": "Greta Kaya",
+        "email": "greta.kaya@cedarshipping.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-19T14:45:30Z",
+        "lastLoginAt": "2026-11-29T05:55:04Z"
+      },
+      {
+        "id": "6b6f15f2-67a7-4462-86f9-6bf34d6d8a52",
+        "name": "Tomasz Yamamoto",
+        "email": "tomasz.yamamoto@cedarshipping.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-03T21:24:37Z",
+        "lastLoginAt": "2026-10-27T00:09:00Z"
+      },
+      {
+        "id": "cec92986-f26c-451d-bf9b-59cc2d71bbe6",
+        "name": "Marek Haddad",
+        "email": "marek.haddad@cedarshipping.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-09T22:09:26Z",
+        "lastLoginAt": "2026-11-16T15:34:46Z"
+      },
+      {
+        "id": "ef7f5486-fb14-49de-82d3-c2573d534bac",
+        "name": "Elena Jansen",
+        "email": "elena.jansen@cedarshipping.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-30T02:01:09Z",
+        "lastLoginAt": "2025-12-19T11:31:45Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 1250, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 1390, "aws": 0, "gcp": 0 },
@@ -457,6 +866,7 @@
   {
     "id": "FORG-1515-2957-6669",
     "name": "Cobalt Solutions",
+    "operationsExternalId": "AGR-6045-9305-4247",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-03-31T18:14:51Z",
@@ -470,11 +880,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-06-02T08:23:36Z",
+    "users": [
+      {
+        "id": "2a7a51dd-b0f9-4694-8762-6bda6cb818c2",
+        "name": "Daniel Ferrari",
+        "email": "daniel.ferrari@cobaltsolutions.example",
+        "isAdmin": true,
+        "createdAt": "2025-03-31T18:14:51Z",
+        "lastLoginAt": "2025-06-01T07:48:59Z"
+      },
+      {
+        "id": "711a516c-7770-4f1c-89ba-aae6308c617a",
+        "name": "Ravi Sato",
+        "email": "ravi.sato@cobaltsolutions.example",
+        "isAdmin": false,
+        "createdAt": "2025-04-11T19:30:21Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "9bb05d4d-fa2c-41cb-b4d8-c8647a1df67a",
+        "name": "Zofia Larsen",
+        "email": "zofia.larsen@cobaltsolutions.example",
+        "isAdmin": false,
+        "createdAt": "2025-04-06T05:06:42Z",
+        "lastLoginAt": "2025-05-31T00:54:09Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2741-6431-8850",
     "name": "Redwood Media",
+    "operationsExternalId": "AGR-8688-9327-0916",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2025-04-07T02:58:39Z",
@@ -488,6 +925,56 @@
     "recommendationsAt": "2025-09-21T18:11:40Z",
     "operationalizedAt": "2026-02-01T14:22:23Z",
     "lastActivityAt": "2026-04-12T08:22:04Z",
+    "users": [
+      {
+        "id": "03302422-b10e-4e65-8339-4d772fea2f4f",
+        "name": "Chloe Zielinski",
+        "email": "chloe.zielinski@redwoodmedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-04-07T02:58:39Z",
+        "lastLoginAt": "2025-07-04T21:06:00Z"
+      },
+      {
+        "id": "2e1ef665-65ba-4ddd-afe1-7ad81feb52c5",
+        "name": "Anika Haddad",
+        "email": "anika.haddad@redwoodmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-05-16T23:58:39Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "dc5988e8-aec2-4865-b0a2-8c85d328ee1e",
+        "name": "Anika Ferrari",
+        "email": "anika.ferrari@redwoodmedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-09-26T22:50:03Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "5605f7cf-0b7b-4493-b19a-c9ef2af5b16d",
+        "name": "Elena Okafor",
+        "email": "elena.okafor@redwoodmedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-08T18:10:26Z",
+        "lastLoginAt": "2026-04-11T01:42:55Z"
+      },
+      {
+        "id": "755c5dec-88bd-4144-a1af-b1433f98c644",
+        "name": "Leila Alvarez",
+        "email": "leila.alvarez@redwoodmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-04-26T18:53:19Z",
+        "lastLoginAt": "2025-11-09T09:45:57Z"
+      },
+      {
+        "id": "cc4692bf-18fd-4c99-97b1-ea668477e46f",
+        "name": "Yara Romano",
+        "email": "yara.romano@redwoodmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-21T01:19:20Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 8200, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 9490, "aws": 0, "gcp": 0 },
@@ -500,6 +987,7 @@
   {
     "id": "FORG-4163-7074-4749",
     "name": "Nimbus Media",
+    "operationsExternalId": "AGR-2254-5234-8309",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-04-23T17:08:48Z",
@@ -513,6 +1001,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-06-03T15:19:12Z",
+    "users": [
+      {
+        "id": "7e8e4942-04dd-48a4-8982-4975bf938850",
+        "name": "Nina Mensah",
+        "email": "nina.mensah@nimbusmedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-04-23T17:08:48Z",
+        "lastLoginAt": "2025-05-29T03:39:27Z"
+      },
+      {
+        "id": "7e63e8d0-1f25-48e6-88a4-432c0ae0f575",
+        "name": "Oscar Petrov",
+        "email": "oscar.petrov@nimbusmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-05-01T12:47:39Z",
+        "lastLoginAt": "2025-06-02T20:37:45Z"
+      },
+      {
+        "id": "db622231-9c0e-4345-99c2-45707180a6eb",
+        "name": "Ingrid Larsen",
+        "email": "ingrid.larsen@nimbusmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-04-26T15:28:37Z",
+        "lastLoginAt": "2025-05-29T19:38:33Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 830, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 960, "aws": 0, "gcp": 0 },
@@ -531,6 +1045,7 @@
   {
     "id": "FORG-5821-9164-6759",
     "name": "Granite Pharma",
+    "operationsExternalId": "AGR-9635-0845-3699",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-05-06T05:34:24Z",
@@ -544,6 +1059,64 @@
     "recommendationsAt": "2025-10-07T19:59:59Z",
     "operationalizedAt": "2026-02-10T04:44:29Z",
     "lastActivityAt": "2026-11-22T23:17:02Z",
+    "users": [
+      {
+        "id": "152e5c62-1737-4a6b-b481-3c6fd75fd639",
+        "name": "Anika Tanaka",
+        "email": "anika.tanaka@granitepharma.example",
+        "isAdmin": true,
+        "createdAt": "2025-05-06T05:34:24Z",
+        "lastLoginAt": "2026-11-22T10:06:31Z"
+      },
+      {
+        "id": "bca28712-8318-4328-9fac-fa80549ebd15",
+        "name": "Kenji Mensah",
+        "email": "kenji.mensah@granitepharma.example",
+        "isAdmin": false,
+        "createdAt": "2025-09-28T09:31:39Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "9555710f-8457-4f37-94b1-129cda7d727c",
+        "name": "Liam Wojcik",
+        "email": "liam.wojcik@granitepharma.example",
+        "isAdmin": false,
+        "createdAt": "2025-08-18T07:37:49Z",
+        "lastLoginAt": "2026-11-21T19:18:36Z"
+      },
+      {
+        "id": "50ff6c88-b914-4634-bfb7-809fe7cacb97",
+        "name": "Chloe Keller",
+        "email": "chloe.keller@granitepharma.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-18T19:55:13Z",
+        "lastLoginAt": "2026-08-11T09:39:12Z"
+      },
+      {
+        "id": "ed70123d-887a-414b-a5da-e555df215a25",
+        "name": "Henrik Jansen",
+        "email": "henrik.jansen@granitepharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-06T23:26:01Z",
+        "lastLoginAt": "2026-10-06T02:35:25Z"
+      },
+      {
+        "id": "74bdfb41-6fea-42ec-a372-ec7a58ab85f5",
+        "name": "Aisha Koch",
+        "email": "aisha.koch@granitepharma.example",
+        "isAdmin": false,
+        "createdAt": "2025-06-10T01:41:16Z",
+        "lastLoginAt": "2025-11-09T06:43:16Z"
+      },
+      {
+        "id": "718ab8b4-b8be-4e08-b226-7f4be630adf0",
+        "name": "Jonas Tanaka",
+        "email": "jonas.tanaka@granitepharma.example",
+        "isAdmin": false,
+        "createdAt": "2025-08-28T15:08:45Z",
+        "lastLoginAt": "2026-02-28T13:08:48Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 4320, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 4440, "aws": 0, "gcp": 0 },
@@ -562,6 +1135,7 @@
   {
     "id": "FORG-2790-4711-8087",
     "name": "Vantage Media",
+    "operationsExternalId": "AGR-2173-7338-3601",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-05-08T23:45:38Z",
@@ -578,6 +1152,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-09-23T09:23:29Z",
+    "users": [
+      {
+        "id": "09e7de46-08ec-4909-9af0-4d21f1b9bff9",
+        "name": "Fatima Alvarez",
+        "email": "fatima.alvarez@vantagemedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-05-08T23:45:38Z",
+        "lastLoginAt": "2025-09-17T17:17:00Z"
+      },
+      {
+        "id": "7488c732-c571-47a6-9712-4662139bfa31",
+        "name": "Lucas Ivanov",
+        "email": "lucas.ivanov@vantagemedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-22T01:13:41Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "a4ef37ad-42ec-407a-a0d4-c72ada98a6f6",
+        "name": "Ravi Alvarez",
+        "email": "ravi.alvarez@vantagemedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-14T08:55:33Z",
+        "lastLoginAt": "2025-09-23T04:25:22Z"
+      },
+      {
+        "id": "506346c2-f705-48d0-9164-8c7e1051798c",
+        "name": "Oluwaseun Ivanov",
+        "email": "oluwaseun.ivanov@vantagemedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-05-31T21:23:26Z",
+        "lastLoginAt": "2025-09-22T04:26:22Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 5680, "aws": 0, "gcp": 2440 },
       { "month": "2026-01-01T00:00:00Z", "azure": 6030, "aws": 0, "gcp": 2580 },
@@ -596,6 +1204,7 @@
   {
     "id": "FORG-4138-2478-2096",
     "name": "The Phone Company",
+    "operationsExternalId": "AGR-3692-7639-6192",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2025-05-14T12:01:27Z",
@@ -612,6 +1221,32 @@
     "recommendationsAt": "2025-08-13T16:20:55Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-03-21T13:56:12Z",
+    "users": [
+      {
+        "id": "12aec0b9-ac27-4a44-941b-153457062559",
+        "name": "Fatima Schmidt",
+        "email": "fatima.schmidt@thephonecompany.example",
+        "isAdmin": true,
+        "createdAt": "2025-05-14T12:01:27Z",
+        "lastLoginAt": "2026-03-14T02:54:40Z"
+      },
+      {
+        "id": "88f9c59a-17e4-400b-b813-6237877e72d4",
+        "name": "Isabel Moreau",
+        "email": "isabel.moreau@thephonecompany.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-26T07:14:59Z",
+        "lastLoginAt": "2026-03-19T04:19:42Z"
+      },
+      {
+        "id": "3ec342b4-4a32-48e2-91e1-d58cc11888e3",
+        "name": "Diego Keller",
+        "email": "diego.keller@thephonecompany.example",
+        "isAdmin": false,
+        "createdAt": "2025-08-30T07:02:26Z",
+        "lastLoginAt": "2026-03-20T14:53:19Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 840, "aws": 0, "gcp": 2050 },
       { "month": "2026-01-01T00:00:00Z", "azure": 960, "aws": 0, "gcp": 2160 },
@@ -623,6 +1258,7 @@
   {
     "id": "FORG-9216-9622-5361",
     "name": "Harbor Logistics",
+    "operationsExternalId": "AGR-5540-0867-8179",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-05-16T19:34:57Z",
@@ -639,6 +1275,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-20T22:17:10Z",
+    "users": [
+      {
+        "id": "86be9325-b4e6-4a14-bba2-989de8662d61",
+        "name": "Liam Reyes",
+        "email": "liam.reyes@harborlogistics.example",
+        "isAdmin": true,
+        "createdAt": "2025-05-16T19:34:57Z",
+        "lastLoginAt": "2026-11-20T06:36:26Z"
+      },
+      {
+        "id": "a0eeab3f-ceea-4b13-b43c-1c45b2ede66c",
+        "name": "Mei Jansen",
+        "email": "mei.jansen@harborlogistics.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-05T17:30:02Z",
+        "lastLoginAt": "2026-11-16T03:34:06Z"
+      },
+      {
+        "id": "5bf4857b-141e-4574-8ed7-999270cc3a12",
+        "name": "Zofia Reyes",
+        "email": "zofia.reyes@harborlogistics.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-17T18:58:32Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "1cb99fa5-21ee-4b40-939c-5aa7a556b31b",
+        "name": "Greta Lindqvist",
+        "email": "greta.lindqvist@harborlogistics.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-17T05:48:56Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 9680, "aws": 1290, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 10910, "aws": 1560, "gcp": 0 },
@@ -657,6 +1327,7 @@
   {
     "id": "FORG-3566-7374-6629",
     "name": "Meridian Labs",
+    "operationsExternalId": "AGR-9522-6032-9094",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2025-05-21T19:28:56Z",
@@ -670,6 +1341,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-06-22T11:14:14Z",
+    "users": [
+      {
+        "id": "372ffcf3-7816-448c-9cb1-af814e5ae7dd",
+        "name": "Ingrid Koch",
+        "email": "ingrid.koch@meridianlabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-05-21T19:28:56Z",
+        "lastLoginAt": "2025-06-17T18:45:46Z"
+      },
+      {
+        "id": "c5d13f8f-a147-4100-9f06-8b67013725ee",
+        "name": "Chloe Ivanov",
+        "email": "chloe.ivanov@meridianlabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-06-03T14:21:07Z",
+        "lastLoginAt": "2025-06-04T02:55:49Z"
+      },
+      {
+        "id": "45afcdc0-dca3-45d2-b82d-ea0d4df640f8",
+        "name": "Viktor Alvarez",
+        "email": "viktor.alvarez@meridianlabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-06-01T13:28:36Z",
+        "lastLoginAt": "2025-06-22T03:03:15Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 2120, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 1910, "aws": 0, "gcp": 0 },
@@ -688,6 +1385,7 @@
   {
     "id": "FORG-1139-9786-6101",
     "name": "GreenLeaf Robotics",
+    "operationsExternalId": "AGR-7132-5462-9051",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2025-06-05T06:56:14Z",
@@ -701,6 +1399,56 @@
     "recommendationsAt": "2025-10-16T22:47:41Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-13T10:22:44Z",
+    "users": [
+      {
+        "id": "6acaf57b-f331-42f7-b890-294d3d0fdb5a",
+        "name": "Felix Ferrari",
+        "email": "felix.ferrari@greenleafrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2025-06-05T06:56:14Z",
+        "lastLoginAt": "2025-06-24T22:19:50Z"
+      },
+      {
+        "id": "9c507a5c-ad77-47e7-8a29-7c4e9695d0fa",
+        "name": "Amara Becker",
+        "email": "amara.becker@greenleafrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-19T19:48:13Z",
+        "lastLoginAt": "2026-08-19T12:01:50Z"
+      },
+      {
+        "id": "7e2d966b-9867-4ab1-93ec-e7c91b04b522",
+        "name": "Rosa Becker",
+        "email": "rosa.becker@greenleafrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-13T09:07:27Z",
+        "lastLoginAt": "2026-06-28T00:12:24Z"
+      },
+      {
+        "id": "58180bcf-c74d-4ee7-9cfc-1729722d4ef7",
+        "name": "Anika Jansen",
+        "email": "anika.jansen@greenleafrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-02T18:19:10Z",
+        "lastLoginAt": "2026-09-22T21:23:36Z"
+      },
+      {
+        "id": "a70dac90-3b40-4c4b-bece-e058221ba72e",
+        "name": "Kasia Rossi",
+        "email": "kasia.rossi@greenleafrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-05T12:05:36Z",
+        "lastLoginAt": "2026-09-10T07:53:15Z"
+      },
+      {
+        "id": "720ab0ac-9250-4d42-838e-3961615cfe78",
+        "name": "Diego Tanaka",
+        "email": "diego.tanaka@greenleafrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-09-21T18:38:10Z",
+        "lastLoginAt": "2026-11-12T09:06:28Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1780 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1740 },
@@ -719,6 +1467,7 @@
   {
     "id": "FORG-6969-3887-1643",
     "name": "Blue Yonder Airlines",
+    "operationsExternalId": "AGR-7591-9505-5844",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-06-17T16:27:14Z",
@@ -732,6 +1481,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-07-19T19:52:38Z",
+    "users": [
+      {
+        "id": "0f1238fd-7370-4361-91d4-86ce51448d0c",
+        "name": "Kasia Reyes",
+        "email": "kasia.reyes@blueyonderairlines.example",
+        "isAdmin": true,
+        "createdAt": "2025-06-17T16:27:14Z",
+        "lastLoginAt": "2025-07-10T12:26:41Z"
+      },
+      {
+        "id": "7b99f8c5-f77a-4aa3-a209-44491b14b854",
+        "name": "Daniel Nowak",
+        "email": "daniel.nowak@blueyonderairlines.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-01T11:50:05Z",
+        "lastLoginAt": "2025-07-18T16:36:31Z"
+      },
+      {
+        "id": "998156f6-d908-42c6-8d80-b9e1bfee511a",
+        "name": "Rosa Sato",
+        "email": "rosa.sato@blueyonderairlines.example",
+        "isAdmin": false,
+        "createdAt": "2025-06-19T00:58:18Z",
+        "lastLoginAt": "2025-06-29T19:41:31Z"
+      },
+      {
+        "id": "3a313fc1-6373-44c6-8c28-717a75cd8787",
+        "name": "Tomasz Keller",
+        "email": "tomasz.keller@blueyonderairlines.example",
+        "isAdmin": false,
+        "createdAt": "2025-06-22T08:51:35Z",
+        "lastLoginAt": "2025-07-18T11:15:33Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 2410, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 2390, "aws": 0, "gcp": 0 },
@@ -750,6 +1533,7 @@
   {
     "id": "FORG-8990-3250-8578",
     "name": "Silverline Health",
+    "operationsExternalId": "AGR-6589-2622-5396",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-07-03T08:20:19Z",
@@ -766,6 +1550,64 @@
     "recommendationsAt": "2025-10-21T19:44:53Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-12T13:22:45Z",
+    "users": [
+      {
+        "id": "c110eb18-d238-427d-9a40-360e307d3b78",
+        "name": "Priya Reyes",
+        "email": "priya.reyes@silverlinehealth.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-03T08:20:19Z",
+        "lastLoginAt": "2026-09-22T05:27:44Z"
+      },
+      {
+        "id": "cca4ff7b-3836-460b-8522-f4867db9939a",
+        "name": "Rosa Larsen",
+        "email": "rosa.larsen@silverlinehealth.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-02T21:34:16Z",
+        "lastLoginAt": "2026-08-07T01:59:40Z"
+      },
+      {
+        "id": "49c5976d-a5ac-456d-97c7-6c7c576f2023",
+        "name": "Felix Zielinski",
+        "email": "felix.zielinski@silverlinehealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-27T12:50:18Z",
+        "lastLoginAt": "2026-02-17T10:52:53Z"
+      },
+      {
+        "id": "7f93e5e6-cd92-4424-9d3e-78b4128ea425",
+        "name": "Fatima Costa",
+        "email": "fatima.costa@silverlinehealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-03-23T17:33:08Z",
+        "lastLoginAt": "2026-11-12T02:50:02Z"
+      },
+      {
+        "id": "4fc1354f-38c5-4d39-99ae-90fc5fe7a046",
+        "name": "Leila Kaya",
+        "email": "leila.kaya@silverlinehealth.example",
+        "isAdmin": false,
+        "createdAt": "2025-09-16T06:24:00Z",
+        "lastLoginAt": "2026-11-01T02:13:18Z"
+      },
+      {
+        "id": "ebf29210-3fbb-47bd-8aa2-61bf4672cd2d",
+        "name": "Henrik Tanaka",
+        "email": "henrik.tanaka@silverlinehealth.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-08T19:47:05Z",
+        "lastLoginAt": "2026-11-02T01:12:34Z"
+      },
+      {
+        "id": "7b801013-93b9-4788-9b48-76aecd687da8",
+        "name": "Elena Bergstrom",
+        "email": "elena.bergstrom@silverlinehealth.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-18T01:52:09Z",
+        "lastLoginAt": "2026-11-11T21:28:44Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 980, "gcp": 2700 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 1140, "gcp": 2800 },
@@ -784,6 +1626,7 @@
   {
     "id": "FORG-2001-1140-3197",
     "name": "Nimbus Energy",
+    "operationsExternalId": "AGR-9689-1367-7885",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-07-04T05:38:05Z",
@@ -797,6 +1640,32 @@
     "recommendationsAt": "2025-09-26T19:26:11Z",
     "operationalizedAt": "2026-02-10T19:51:19Z",
     "lastActivityAt": "2026-11-08T00:31:55Z",
+    "users": [
+      {
+        "id": "205c4048-5f90-4d16-a389-9a146cacc589",
+        "name": "Kenji Kaya",
+        "email": "kenji.kaya@nimbusenergy.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-04T05:38:05Z",
+        "lastLoginAt": "2026-11-08T00:18:26Z"
+      },
+      {
+        "id": "3c70d98f-59fb-4505-8ad7-e3e3cc2155cc",
+        "name": "Priya Silva",
+        "email": "priya.silva@nimbusenergy.example",
+        "isAdmin": true,
+        "createdAt": "2025-10-13T14:06:09Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "a4a4065b-72be-4cc0-8c7a-7860a8f4179d",
+        "name": "Zofia Kaya",
+        "email": "zofia.kaya@nimbusenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-23T02:49:53Z",
+        "lastLoginAt": "2026-09-25T00:14:26Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 3390, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 3090, "gcp": 0 },
@@ -815,6 +1684,7 @@
   {
     "id": "FORG-4675-4036-3179",
     "name": "Vantage Robotics",
+    "operationsExternalId": "AGR-6049-9901-3498",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-07-10T18:20:48Z",
@@ -828,11 +1698,46 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-08-03T14:34:44Z",
+    "users": [
+      {
+        "id": "ba6cd04c-e60b-47b9-ac9e-60eb32becb9b",
+        "name": "Felix Haddad",
+        "email": "felix.haddad@vantagerobotics.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-10T18:20:48Z",
+        "lastLoginAt": "2025-08-02T19:47:31Z"
+      },
+      {
+        "id": "a2111946-a373-4996-8dac-6f8bfcdd9ec9",
+        "name": "Leila Alvarez",
+        "email": "leila.alvarez@vantagerobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-18T00:06:30Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "b101630c-9ee6-41f6-a054-0c12d9a205d5",
+        "name": "Samuel Petrov",
+        "email": "samuel.petrov@vantagerobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-14T10:04:58Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "718f68df-e619-41f7-8140-1da948b06a1c",
+        "name": "Henrik Tanaka",
+        "email": "henrik.tanaka@vantagerobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-15T19:10:29Z",
+        "lastLoginAt": "2025-07-17T04:24:50Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2135-9776-3800",
     "name": "Sterling Capital",
+    "operationsExternalId": "AGR-9844-9820-1010",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-07-14T09:43:10Z",
@@ -846,11 +1751,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-08-17T23:58:34Z",
+    "users": [
+      {
+        "id": "714480d5-c432-4c32-a53d-e5990bb5c78c",
+        "name": "Jonas Horvat",
+        "email": "jonas.horvat@sterlingcapital.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-14T09:43:10Z",
+        "lastLoginAt": "2025-08-17T02:55:55Z"
+      },
+      {
+        "id": "59db8cd1-ea6a-4082-b152-85ba082d5d0a",
+        "name": "Jonas Dubois",
+        "email": "jonas.dubois@sterlingcapital.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-28T20:08:40Z",
+        "lastLoginAt": "2025-08-16T16:00:48Z"
+      },
+      {
+        "id": "c395025b-715b-47cc-84b2-852cee8c6e4a",
+        "name": "Jonas Novak",
+        "email": "jonas.novak@sterlingcapital.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-29T09:44:32Z",
+        "lastLoginAt": "2025-08-16T13:23:25Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2468-1234-2365",
     "name": "Willow Solutions",
+    "operationsExternalId": "AGR-6364-1915-6115",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2025-07-22T20:37:38Z",
@@ -864,11 +1796,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-07-26T21:41:24Z",
+    "users": [
+      {
+        "id": "709de3c8-3d32-4dee-b67f-0f4aa3f62d63",
+        "name": "Henrik Keller",
+        "email": "henrik.keller@willowsolutions.example",
+        "isAdmin": true,
+        "createdAt": "2025-07-22T20:37:38Z",
+        "lastLoginAt": "2025-07-26T12:55:28Z"
+      },
+      {
+        "id": "95955489-07eb-4531-9763-228fe490cb6c",
+        "name": "Samuel Ferrari",
+        "email": "samuel.ferrari@willowsolutions.example",
+        "isAdmin": false,
+        "createdAt": "2025-07-23T12:24:12Z",
+        "lastLoginAt": "2025-07-23T12:24:12Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-4266-2655-7759",
     "name": "Quarry Robotics",
+    "operationsExternalId": "AGR-4995-5684-3550",
     "status": "deleted",
     "billingStatus": "paid",
     "createdAt": "2025-08-18T15:40:36Z",
@@ -882,6 +1833,7 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-05T15:00:07Z",
+    "users": [],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 1960, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 2150, "aws": 0, "gcp": 0 },
@@ -900,6 +1852,7 @@
   {
     "id": "FORG-1542-8690-7850",
     "name": "Sterling Systems",
+    "operationsExternalId": "AGR-1317-7862-1202",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-08-19T15:18:09Z",
@@ -913,11 +1866,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-11-08T21:16:04Z",
+    "users": [
+      {
+        "id": "7d8e3b94-1a97-46dd-8f6d-4d54ea4d8764",
+        "name": "Piotr Lindqvist",
+        "email": "piotr.lindqvist@sterlingsystems.example",
+        "isAdmin": true,
+        "createdAt": "2025-08-19T15:18:09Z",
+        "lastLoginAt": "2025-11-08T16:08:47Z"
+      },
+      {
+        "id": "0a255593-8be2-470a-b798-a3e6051ed443",
+        "name": "Elena Nguyen",
+        "email": "elena.nguyen@sterlingsystems.example",
+        "isAdmin": false,
+        "createdAt": "2025-09-15T19:32:02Z",
+        "lastLoginAt": "2025-10-29T08:31:11Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-8591-1114-7928",
     "name": "Atlas Labs",
+    "operationsExternalId": "AGR-8889-9140-9805",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-08-28T18:33:01Z",
@@ -936,6 +1908,64 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-21T07:00:47Z",
+    "users": [
+      {
+        "id": "2699c1c8-6302-4a3e-a185-8fef4d4e2b2b",
+        "name": "Rosa Nguyen",
+        "email": "rosa.nguyen@atlaslabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-08-28T18:33:01Z",
+        "lastLoginAt": "2026-09-03T23:46:01Z"
+      },
+      {
+        "id": "9ee79475-0731-44df-893d-aa4ee1bad4ff",
+        "name": "Jonas Rossi",
+        "email": "jonas.rossi@atlaslabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-08T04:13:28Z",
+        "lastLoginAt": "2026-11-19T20:03:48Z"
+      },
+      {
+        "id": "465eba89-578c-46e8-b615-3b6336c37a52",
+        "name": "Liam Jansen",
+        "email": "liam.jansen@atlaslabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-07T15:08:25Z",
+        "lastLoginAt": "2026-09-19T08:33:13Z"
+      },
+      {
+        "id": "9ab732e2-b8af-49a2-8391-fd38504c5ce4",
+        "name": "Mei Marino",
+        "email": "mei.marino@atlaslabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-15T18:26:32Z",
+        "lastLoginAt": "2026-11-20T18:45:05Z"
+      },
+      {
+        "id": "913d02c3-093f-456e-afa2-54c158b2e626",
+        "name": "Daniel Costa",
+        "email": "daniel.costa@atlaslabs.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-19T19:35:44Z",
+        "lastLoginAt": "2026-11-20T00:21:58Z"
+      },
+      {
+        "id": "ceec5f0a-8b62-4f27-b94c-e61e97eb1cfa",
+        "name": "Hana Moreau",
+        "email": "hana.moreau@atlaslabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-02T04:37:19Z",
+        "lastLoginAt": "2026-08-28T09:55:01Z"
+      },
+      {
+        "id": "b37102c8-fec6-4a66-a52b-92ab6a75606a",
+        "name": "Anika Keller",
+        "email": "anika.keller@atlaslabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-03T15:58:24Z",
+        "lastLoginAt": "2026-11-13T14:29:55Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 3850, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 3830, "gcp": 0 },
@@ -954,6 +1984,7 @@
   {
     "id": "FORG-5100-3928-4015",
     "name": "Lamna Healthcare",
+    "operationsExternalId": "AGR-6429-5519-8202",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2025-10-09T23:39:16Z",
@@ -967,11 +1998,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-08T06:24:56Z",
+    "users": [
+      {
+        "id": "01190b4e-ee74-4a53-b9e9-8af6d3c0e04c",
+        "name": "Noah Yamamoto",
+        "email": "noah.yamamoto@lamnahealthcare.example",
+        "isAdmin": true,
+        "createdAt": "2025-10-09T23:39:16Z",
+        "lastLoginAt": "2026-10-07T11:26:06Z"
+      },
+      {
+        "id": "fa7f802b-1131-4b22-9756-8738cb3d94ff",
+        "name": "Zofia Brandt",
+        "email": "zofia.brandt@lamnahealthcare.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-16T17:45:52Z",
+        "lastLoginAt": "2026-10-05T10:58:24Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7181-4766-4481",
     "name": "Munson's Pickles",
+    "operationsExternalId": "AGR-0301-4242-4682",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2025-10-14T04:23:16Z",
@@ -989,6 +2039,48 @@
     "recommendationsAt": "2026-03-24T11:26:27Z",
     "operationalizedAt": "2026-07-27T07:31:12Z",
     "lastActivityAt": "2026-11-07T12:06:55Z",
+    "users": [
+      {
+        "id": "c3affcbb-9bd3-4400-a5c1-ef92d913efe5",
+        "name": "Kasia Lindqvist",
+        "email": "kasia.lindqvist@munsonspickles.example",
+        "isAdmin": true,
+        "createdAt": "2025-10-14T04:23:16Z",
+        "lastLoginAt": "2026-10-10T05:06:50Z"
+      },
+      {
+        "id": "921b51ed-002f-443d-a00b-1dd0721190b1",
+        "name": "Hana Nowak",
+        "email": "hana.nowak@munsonspickles.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-16T18:01:23Z",
+        "lastLoginAt": "2026-08-28T20:46:50Z"
+      },
+      {
+        "id": "fc66c084-3026-4efe-a9ad-76e3f01d41be",
+        "name": "Felix Costa",
+        "email": "felix.costa@munsonspickles.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-24T22:07:43Z",
+        "lastLoginAt": "2026-09-13T02:51:34Z"
+      },
+      {
+        "id": "ab29ce14-66d2-4bde-8e61-3de4cd1ad45f",
+        "name": "Noah Kowalski",
+        "email": "noah.kowalski@munsonspickles.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-17T07:46:00Z",
+        "lastLoginAt": "2026-11-06T02:21:15Z"
+      },
+      {
+        "id": "97aedf1f-bdad-4d8c-8466-eb5271112086",
+        "name": "Leila Zielinski",
+        "email": "leila.zielinski@munsonspickles.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-16T20:07:44Z",
+        "lastLoginAt": "2026-11-02T21:22:07Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 730, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 690, "gcp": 0 },
@@ -1007,6 +2099,7 @@
   {
     "id": "FORG-5905-5031-9136",
     "name": "Nod Publishers",
+    "operationsExternalId": "AGR-1484-3121-6176",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-10-21T20:30:18Z",
@@ -1020,6 +2113,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-12-15T13:41:58Z",
+    "users": [
+      {
+        "id": "746ca9ed-40bd-4a79-bd00-a13bbb9d1078",
+        "name": "Rosa Zielinski",
+        "email": "rosa.zielinski@nodpublishers.example",
+        "isAdmin": true,
+        "createdAt": "2025-10-21T20:30:18Z",
+        "lastLoginAt": "2025-12-13T08:54:53Z"
+      },
+      {
+        "id": "be6b53dd-e26b-4ea5-a7ff-eb62b0a6ffd5",
+        "name": "Chloe Wojcik",
+        "email": "chloe.wojcik@nodpublishers.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-02T14:58:17Z",
+        "lastLoginAt": "2025-12-06T21:10:38Z"
+      },
+      {
+        "id": "fc02182d-302f-4ba8-9de0-6cab7cb8d37b",
+        "name": "Elena Lindqvist",
+        "email": "elena.lindqvist@nodpublishers.example",
+        "isAdmin": false,
+        "createdAt": "2025-10-23T03:34:36Z",
+        "lastLoginAt": "2025-11-30T17:04:47Z"
+      },
+      {
+        "id": "24dc43c4-749d-4f8e-ba65-fe3ec361f510",
+        "name": "Anika Koch",
+        "email": "anika.koch@nodpublishers.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-02T19:02:46Z",
+        "lastLoginAt": "2025-12-15T00:17:06Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 6630, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 7030, "aws": 0, "gcp": 0 },
@@ -1038,6 +2165,7 @@
   {
     "id": "FORG-6282-3593-2531",
     "name": "Margie's Travel",
+    "operationsExternalId": "AGR-5267-9081-7301",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-10-23T23:32:00Z",
@@ -1051,11 +2179,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-12-15T01:13:07Z",
+    "users": [
+      {
+        "id": "ef63755f-28d0-473b-9b30-4f3efc9cf3a0",
+        "name": "Marek Ferrari",
+        "email": "marek.ferrari@margiestravel.example",
+        "isAdmin": true,
+        "createdAt": "2025-10-23T23:32:00Z",
+        "lastLoginAt": "2025-12-14T01:40:11Z"
+      },
+      {
+        "id": "fca01619-f501-459a-892b-4bc0680aeb68",
+        "name": "Anika Ortega",
+        "email": "anika.ortega@margiestravel.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-10T23:26:05Z",
+        "lastLoginAt": "2025-12-13T20:57:05Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-9077-1502-9956",
     "name": "First Up Consultants",
+    "operationsExternalId": "AGR-4143-2201-4952",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-11-03T02:11:20Z",
@@ -1073,6 +2220,40 @@
     "recommendationsAt": "2026-01-21T15:38:46Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-14T06:06:00Z",
+    "users": [
+      {
+        "id": "6c817c40-f532-4c3c-963d-b934f90d46d0",
+        "name": "Samuel Haddad",
+        "email": "samuel.haddad@firstupconsultants.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-03T02:11:20Z",
+        "lastLoginAt": "2026-11-13T08:35:54Z"
+      },
+      {
+        "id": "d6d42f7d-22a1-4d8b-94e4-01e00e41c07d",
+        "name": "Leila Larsen",
+        "email": "leila.larsen@firstupconsultants.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-27T04:15:13Z",
+        "lastLoginAt": "2026-06-21T20:28:27Z"
+      },
+      {
+        "id": "d967f114-bda8-4f1a-8082-a5b0cdd6fbfc",
+        "name": "Mateo Lund",
+        "email": "mateo.lund@firstupconsultants.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-12T05:27:14Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "ce00f64b-75b6-4a1e-b9a1-5d11e4a91850",
+        "name": "Yara Patel",
+        "email": "yara.patel@firstupconsultants.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-07T11:29:43Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 3220, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 3160, "gcp": 0 },
@@ -1091,6 +2272,7 @@
   {
     "id": "FORG-1061-5399-2088",
     "name": "Kestrel Labs",
+    "operationsExternalId": "AGR-2797-2369-3130",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-11-10T19:10:09Z",
@@ -1104,6 +2286,64 @@
     "recommendationsAt": "2026-02-01T08:55:58Z",
     "operationalizedAt": "2026-03-31T06:44:48Z",
     "lastActivityAt": "2026-11-19T19:32:54Z",
+    "users": [
+      {
+        "id": "72dcf1d6-4620-419a-a64e-b3fd613966ac",
+        "name": "Sofia Brandt",
+        "email": "sofia.brandt@kestrellabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-10T19:10:09Z",
+        "lastLoginAt": "2026-08-18T21:53:10Z"
+      },
+      {
+        "id": "5491ce31-11ef-4f1b-8ece-1782526bed52",
+        "name": "Kenji Fischer",
+        "email": "kenji.fischer@kestrellabs.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-02T16:48:19Z",
+        "lastLoginAt": "2026-11-19T09:46:22Z"
+      },
+      {
+        "id": "56557159-14dc-4ed1-9958-dcf45cefb878",
+        "name": "Ingrid Nguyen",
+        "email": "ingrid.nguyen@kestrellabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-08T21:04:53Z",
+        "lastLoginAt": "2026-11-19T01:43:54Z"
+      },
+      {
+        "id": "f5afb527-3169-4c20-95b6-36893918d1b8",
+        "name": "Fatima Moreau",
+        "email": "fatima.moreau@kestrellabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-18T21:18:06Z",
+        "lastLoginAt": "2026-02-10T18:27:00Z"
+      },
+      {
+        "id": "2d271431-e66a-4efe-8dbd-aa769f41a167",
+        "name": "Samuel Okafor",
+        "email": "samuel.okafor@kestrellabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-21T07:10:05Z",
+        "lastLoginAt": "2026-11-02T14:09:21Z"
+      },
+      {
+        "id": "ff8f4426-d693-4d2d-b8bc-82a99e5d5e9f",
+        "name": "Rosa Haddad",
+        "email": "rosa.haddad@kestrellabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-03-29T04:42:54Z",
+        "lastLoginAt": "2026-05-09T11:52:28Z"
+      },
+      {
+        "id": "a430c685-a0a8-44b1-9ba9-81f9d4ccc248",
+        "name": "Aisha Ortega",
+        "email": "aisha.ortega@kestrellabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-13T03:46:44Z",
+        "lastLoginAt": "2026-09-03T12:57:37Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 680, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 720, "aws": 0, "gcp": 0 },
@@ -1122,6 +2362,7 @@
   {
     "id": "FORG-3999-7760-4477",
     "name": "Lucerne Publishing",
+    "operationsExternalId": "AGR-2386-7551-2059",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-11-13T11:14:59Z",
@@ -1135,6 +2376,48 @@
     "recommendationsAt": "2026-03-13T22:10:09Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-08T01:12:41Z",
+    "users": [
+      {
+        "id": "e98cd2c4-e966-4360-a3b0-c0fba95173b6",
+        "name": "Leila Lindqvist",
+        "email": "leila.lindqvist@lucernepublishing.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-13T11:14:59Z",
+        "lastLoginAt": "2026-11-01T17:15:19Z"
+      },
+      {
+        "id": "a4c56321-4ceb-44a0-882d-b7901fcba679",
+        "name": "Greta Patel",
+        "email": "greta.patel@lucernepublishing.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-04T07:38:00Z",
+        "lastLoginAt": "2026-09-22T02:48:09Z"
+      },
+      {
+        "id": "72e89c2c-09d4-415e-a860-a4df82bc7965",
+        "name": "Fatima Novak",
+        "email": "fatima.novak@lucernepublishing.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-27T05:56:55Z",
+        "lastLoginAt": "2026-03-29T00:40:29Z"
+      },
+      {
+        "id": "3bb9b4e8-c7e9-4237-9bbb-7e13e052563e",
+        "name": "Piotr Romano",
+        "email": "piotr.romano@lucernepublishing.example",
+        "isAdmin": false,
+        "createdAt": "2026-05-18T07:40:21Z",
+        "lastLoginAt": "2026-11-06T13:21:22Z"
+      },
+      {
+        "id": "b273d83b-b305-4b9a-96fb-bbd95e77fdd4",
+        "name": "Priya Horvat",
+        "email": "priya.horvat@lucernepublishing.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-17T01:44:44Z",
+        "lastLoginAt": "2026-08-20T05:36:56Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 2070, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 1990, "gcp": 0 },
@@ -1153,6 +2436,7 @@
   {
     "id": "FORG-7593-8124-6903",
     "name": "Ember Robotics",
+    "operationsExternalId": "AGR-9447-1413-5388",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-11-13T20:56:31Z",
@@ -1166,6 +2450,64 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-29T12:20:29Z",
+    "users": [
+      {
+        "id": "9b80405e-b449-41fb-9c90-aa47a536dcc9",
+        "name": "Naomi Marino",
+        "email": "naomi.marino@emberrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-13T20:56:31Z",
+        "lastLoginAt": "2026-10-25T00:43:06Z"
+      },
+      {
+        "id": "ea9e8985-6c49-404d-a4f1-e30ee9ef54eb",
+        "name": "Rosa Yamamoto",
+        "email": "rosa.yamamoto@emberrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-03-06T01:44:25Z",
+        "lastLoginAt": "2026-10-22T02:02:43Z"
+      },
+      {
+        "id": "04118939-8091-4168-82a7-58894c76f555",
+        "name": "Viktor Ortega",
+        "email": "viktor.ortega@emberrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2025-11-17T16:57:33Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "7f97f583-2e33-4f81-a421-ace566251ef5",
+        "name": "Emil Schmidt",
+        "email": "emil.schmidt@emberrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2025-12-28T05:20:18Z",
+        "lastLoginAt": "2026-11-27T06:03:52Z"
+      },
+      {
+        "id": "2a8905bc-9cc7-4672-ad98-4bf382abc45c",
+        "name": "Priya Ivanov",
+        "email": "priya.ivanov@emberrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-01T03:12:50Z",
+        "lastLoginAt": "2026-09-17T03:35:34Z"
+      },
+      {
+        "id": "138c5e58-9481-4ec1-9aef-c85e3457bc96",
+        "name": "Kasia Alvarez",
+        "email": "kasia.alvarez@emberrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-26T08:40:56Z",
+        "lastLoginAt": "2026-11-28T07:24:05Z"
+      },
+      {
+        "id": "bbfad2bc-133a-4b9a-b029-e64d8d595bfa",
+        "name": "Zofia Novak",
+        "email": "zofia.novak@emberrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-09T21:34:13Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 1660, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 1890, "gcp": 0 },
@@ -1184,6 +2526,7 @@
   {
     "id": "FORG-3508-7993-6553",
     "name": "Orchard Media",
+    "operationsExternalId": "AGR-3299-2051-2142",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2025-11-16T22:20:20Z",
@@ -1200,6 +2543,48 @@
     "recommendationsAt": "2026-03-14T16:56:02Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-03-06T07:48:49Z",
+    "users": [
+      {
+        "id": "5c765232-ac5d-48c4-bbac-1a58f1f50500",
+        "name": "Aisha Wojcik",
+        "email": "aisha.wojcik@orchardmedia.example",
+        "isAdmin": true,
+        "createdAt": "2025-11-16T22:20:20Z",
+        "lastLoginAt": "2026-03-05T10:47:09Z"
+      },
+      {
+        "id": "f35485ad-f0e8-41fe-91ec-89f4a5e141c2",
+        "name": "Piotr Schmidt",
+        "email": "piotr.schmidt@orchardmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-08T21:37:53Z",
+        "lastLoginAt": "2026-03-05T00:31:06Z"
+      },
+      {
+        "id": "c9751a0b-6e1d-42c5-a460-05c96b028ef4",
+        "name": "Daniel Andersen",
+        "email": "daniel.andersen@orchardmedia.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-18T09:51:10Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "27b119a0-bbbb-43ac-b82b-f4f9b1c04562",
+        "name": "Rosa Jansen",
+        "email": "rosa.jansen@orchardmedia.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-02T07:11:19Z",
+        "lastLoginAt": "2026-01-10T02:33:47Z"
+      },
+      {
+        "id": "71121de1-a73d-40e6-9fbc-8b4acb73eaa4",
+        "name": "Leila Ivanov",
+        "email": "leila.ivanov@orchardmedia.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-10T12:57:55Z",
+        "lastLoginAt": "2026-02-09T01:43:29Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 2940, "aws": 0, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 2940, "aws": 5120, "gcp": 0 },
@@ -1210,6 +2595,7 @@
   {
     "id": "FORG-5293-8503-5462",
     "name": "Falcon Labs",
+    "operationsExternalId": "AGR-9371-3676-2576",
     "status": "deleted",
     "billingStatus": "paid",
     "createdAt": "2025-11-19T12:41:34Z",
@@ -1223,6 +2609,7 @@
     "recommendationsAt": "2026-03-01T04:01:05Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-05-05T19:39:01Z",
+    "users": [],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 2030 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 2090 },
@@ -1235,6 +2622,7 @@
   {
     "id": "FORG-6350-9476-9429",
     "name": "Summit Labs",
+    "operationsExternalId": "AGR-2256-3755-5265",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2025-12-02T20:51:11Z",
@@ -1251,6 +2639,72 @@
     "recommendationsAt": "2026-03-11T04:34:17Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-04-01T06:41:53Z",
+    "users": [
+      {
+        "id": "9c19bb01-af30-47af-8ef6-b1903e316052",
+        "name": "Elena Dubois",
+        "email": "elena.dubois@summitlabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-12-02T20:51:11Z",
+        "lastLoginAt": "2026-02-08T23:59:48Z"
+      },
+      {
+        "id": "52e6a122-85e3-4433-a8df-6a2013f198fe",
+        "name": "Hana Marino",
+        "email": "hana.marino@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-05T10:05:41Z",
+        "lastLoginAt": "2026-03-16T06:30:12Z"
+      },
+      {
+        "id": "1f564cb3-1ec2-4be5-8330-c3b922c4d0c3",
+        "name": "Sofia Okafor",
+        "email": "sofia.okafor@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-23T21:26:22Z",
+        "lastLoginAt": "2026-02-23T16:25:42Z"
+      },
+      {
+        "id": "22f8347a-3163-44ea-8845-42851c8765f5",
+        "name": "Piotr Romano",
+        "email": "piotr.romano@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-25T09:29:43Z",
+        "lastLoginAt": "2026-03-16T06:05:45Z"
+      },
+      {
+        "id": "a655cb3d-70f4-494d-9bde-bc70f5af5113",
+        "name": "Nina Kaya",
+        "email": "nina.kaya@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-05T14:56:24Z",
+        "lastLoginAt": "2026-03-22T22:58:01Z"
+      },
+      {
+        "id": "2f1e037f-feef-431c-a55a-6ebd33d0b406",
+        "name": "Fatima Patel",
+        "email": "fatima.patel@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-06T22:26:46Z",
+        "lastLoginAt": "2026-02-15T00:43:15Z"
+      },
+      {
+        "id": "0df08907-4e0b-44b1-9db9-a72e8ad16884",
+        "name": "Kasia Ferrari",
+        "email": "kasia.ferrari@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-30T22:58:19Z",
+        "lastLoginAt": "2026-02-26T15:42:48Z"
+      },
+      {
+        "id": "5f28a93f-18de-4743-ad4a-d8f93ba0c9bd",
+        "name": "Diego Keller",
+        "email": "diego.keller@summitlabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-08T13:54:03Z",
+        "lastLoginAt": "2026-04-01T03:46:02Z"
+      }
+    ],
     "spend": [
       { "month": "2025-12-01T00:00:00Z", "azure": 0, "aws": 7870, "gcp": 0 },
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 8190, "gcp": 0 },
@@ -1262,6 +2716,7 @@
   {
     "id": "FORG-5026-1322-1685",
     "name": "Proseware",
+    "operationsExternalId": "AGR-4334-0481-3396",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-12-02T22:42:19Z",
@@ -1278,11 +2733,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-04-14T23:45:49Z",
+    "users": [
+      {
+        "id": "2d06dd9c-c1af-4695-9e29-9fa7495dc3ea",
+        "name": "Sofia Rossi",
+        "email": "sofia.rossi@proseware.example",
+        "isAdmin": true,
+        "createdAt": "2025-12-02T22:42:19Z",
+        "lastLoginAt": "2026-04-14T09:41:32Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-1699-3973-6649",
     "name": "Nimbus Labs",
+    "operationsExternalId": "AGR-2388-4141-6614",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2025-12-04T02:06:23Z",
@@ -1296,6 +2762,48 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-03-21T21:56:55Z",
+    "users": [
+      {
+        "id": "6693d0a9-254e-4027-80f6-9e324ccca2a1",
+        "name": "Felix Petrov",
+        "email": "felix.petrov@nimbuslabs.example",
+        "isAdmin": true,
+        "createdAt": "2025-12-04T02:06:23Z",
+        "lastLoginAt": "2026-02-06T00:35:38Z"
+      },
+      {
+        "id": "1a6ac442-5a39-4126-a24d-1e856a054a27",
+        "name": "Liam Haddad",
+        "email": "liam.haddad@nimbuslabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-26T15:49:24Z",
+        "lastLoginAt": "2026-03-13T10:07:43Z"
+      },
+      {
+        "id": "464fac7a-ab5e-4c3e-bc0e-af05afce8a52",
+        "name": "Chloe Kaya",
+        "email": "chloe.kaya@nimbuslabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-08T21:35:15Z",
+        "lastLoginAt": "2026-03-21T02:38:42Z"
+      },
+      {
+        "id": "406f9381-61e9-4c82-84fe-5074d535296c",
+        "name": "Sofia Costa",
+        "email": "sofia.costa@nimbuslabs.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-26T15:53:34Z",
+        "lastLoginAt": "2026-03-20T22:10:31Z"
+      },
+      {
+        "id": "e4f6fd6b-af3f-4128-8dcd-718e67a31a59",
+        "name": "Ravi Okafor",
+        "email": "ravi.okafor@nimbuslabs.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-26T11:53:04Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2026-01-01T00:00:00Z", "azure": 1650, "aws": 0, "gcp": 0 },
       { "month": "2026-02-01T00:00:00Z", "azure": 1870, "aws": 0, "gcp": 0 },
@@ -1305,6 +2813,7 @@
   {
     "id": "FORG-9540-1839-9052",
     "name": "Woodgrove Bank",
+    "operationsExternalId": "AGR-8350-7711-0869",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2025-12-17T17:54:02Z",
@@ -1318,11 +2827,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2025-12-18T05:07:06Z",
+    "users": [
+      {
+        "id": "c6bec0d4-f4a6-40a8-b054-3f3d4b5a93d4",
+        "name": "Viktor Larsen",
+        "email": "viktor.larsen@woodgrovebank.example",
+        "isAdmin": true,
+        "createdAt": "2025-12-17T17:54:02Z",
+        "lastLoginAt": "2025-12-17T17:54:02Z"
+      },
+      {
+        "id": "f6c3532b-1e28-416b-aa16-78699be528ff",
+        "name": "Oscar Nowak",
+        "email": "oscar.nowak@woodgrovebank.example",
+        "isAdmin": false,
+        "createdAt": "2025-12-18T00:17:58Z",
+        "lastLoginAt": "2025-12-18T00:17:58Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7320-5527-7418",
     "name": "Meridian Solutions",
+    "operationsExternalId": "AGR-0618-8436-1254",
     "status": "deleted",
     "billingStatus": "paid",
     "createdAt": "2025-12-29T03:16:56Z",
@@ -1340,6 +2868,7 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-02T16:50:32Z",
+    "users": [],
     "spend": [
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 4150, "gcp": 0 },
       { "month": "2026-02-01T00:00:00Z", "azure": 0, "aws": 4010, "gcp": 0 },
@@ -1357,6 +2886,7 @@
   {
     "id": "FORG-5508-7814-2445",
     "name": "Fincher Architects",
+    "operationsExternalId": "AGR-6998-0004-0288",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-01-03T15:00:25Z",
@@ -1370,11 +2900,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-01-03T17:29:36Z",
+    "users": [
+      {
+        "id": "9fb0096e-bb5d-4ac4-a86c-63cfa7ad37b0",
+        "name": "Felix Costa",
+        "email": "felix.costa@fincherarchitects.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-03T15:00:25Z",
+        "lastLoginAt": "2026-01-03T15:00:25Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7094-9780-1078",
     "name": "Cobalt Capital",
+    "operationsExternalId": "AGR-6522-3237-7221",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-01-05T22:51:59Z",
@@ -1392,6 +2933,24 @@
     "recommendationsAt": "2026-06-01T21:04:12Z",
     "operationalizedAt": "2026-11-01T16:55:59Z",
     "lastActivityAt": "2026-11-21T14:17:37Z",
+    "users": [
+      {
+        "id": "8a334654-3234-46ef-b1fe-c7958f745f22",
+        "name": "Henrik Okafor",
+        "email": "henrik.okafor@cobaltcapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-05T22:51:59Z",
+        "lastLoginAt": "2026-07-22T05:54:44Z"
+      },
+      {
+        "id": "fe40b46f-c69b-41b6-bf12-d2f0bca76906",
+        "name": "Rosa Reyes",
+        "email": "rosa.reyes@cobaltcapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-03T13:42:00Z",
+        "lastLoginAt": "2026-11-20T11:37:19Z"
+      }
+    ],
     "spend": [
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 460, "gcp": 0 },
       { "month": "2026-02-01T00:00:00Z", "azure": 0, "aws": 470, "gcp": 0 },
@@ -1409,6 +2968,7 @@
   {
     "id": "FORG-1738-3034-6597",
     "name": "Ironclad Solutions",
+    "operationsExternalId": "AGR-9484-4148-5440",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-01-06T03:06:06Z",
@@ -1425,6 +2985,24 @@
     "recommendationsAt": "2026-04-15T23:37:09Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-26T17:13:38Z",
+    "users": [
+      {
+        "id": "aa2796e2-8855-4dda-a103-d4e909290257",
+        "name": "Greta Horvat",
+        "email": "greta.horvat@ironcladsolutions.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-06T03:06:06Z",
+        "lastLoginAt": "2026-11-26T08:29:00Z"
+      },
+      {
+        "id": "3db38ae0-c953-4671-b310-f4cc9fd01d59",
+        "name": "Elena Keller",
+        "email": "elena.keller@ironcladsolutions.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-23T06:10:24Z",
+        "lastLoginAt": "2026-07-22T18:37:52Z"
+      }
+    ],
     "spend": [
       { "month": "2026-01-01T00:00:00Z", "azure": 0, "aws": 2010, "gcp": 0 },
       { "month": "2026-02-01T00:00:00Z", "azure": 0, "aws": 1950, "gcp": 0 },
@@ -1442,6 +3020,7 @@
   {
     "id": "FORG-3023-1985-2605",
     "name": "Silverline Energy",
+    "operationsExternalId": "AGR-9424-5057-4284",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-01-15T15:59:29Z",
@@ -1455,11 +3034,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-01-28T04:53:56Z",
+    "users": [
+      {
+        "id": "939abc10-b07b-4bb1-8dbd-a600a3342eae",
+        "name": "Jonas Zielinski",
+        "email": "jonas.zielinski@silverlineenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-15T15:59:29Z",
+        "lastLoginAt": "2026-01-25T11:37:13Z"
+      },
+      {
+        "id": "620499c5-1646-4c7f-84c2-e600928a0e73",
+        "name": "Hana Lindqvist",
+        "email": "hana.lindqvist@silverlineenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-16T10:05:47Z",
+        "lastLoginAt": "2026-01-24T16:33:28Z"
+      },
+      {
+        "id": "74ad3f46-be14-455b-a0ce-4ada5668b794",
+        "name": "Liam Nowak",
+        "email": "liam.nowak@silverlineenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-01-20T21:14:46Z",
+        "lastLoginAt": "2026-01-26T22:00:10Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-3082-5394-7127",
     "name": "Quarry Capital",
+    "operationsExternalId": "AGR-2015-2257-5265",
     "status": "terminated",
     "billingStatus": "trial",
     "createdAt": "2026-01-21T23:09:13Z",
@@ -1473,11 +3079,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-09-04T09:26:05Z",
+    "users": [
+      {
+        "id": "9ba786b3-966a-4012-9ae9-3e2bcf643bb8",
+        "name": "Diego Horvat",
+        "email": "diego.horvat@quarrycapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-21T23:09:13Z",
+        "lastLoginAt": "2026-09-03T06:00:45Z"
+      },
+      {
+        "id": "8f1f9dd5-4c56-42e5-8731-46373309a259",
+        "name": "Jonas Petrov",
+        "email": "jonas.petrov@quarrycapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-05-14T16:37:36Z",
+        "lastLoginAt": "2026-08-14T23:30:51Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7979-1513-5083",
     "name": "Relecloud",
+    "operationsExternalId": "AGR-7058-9279-5524",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2026-01-24T16:33:34Z",
@@ -1491,11 +3116,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-25T22:10:30Z",
+    "users": [
+      {
+        "id": "2d16fd09-ed38-4bcc-bcaf-119cf8745c3d",
+        "name": "Rosa Sato",
+        "email": "rosa.sato@relecloud.example",
+        "isAdmin": true,
+        "createdAt": "2026-01-24T16:33:34Z",
+        "lastLoginAt": "2026-10-05T04:15:03Z"
+      },
+      {
+        "id": "4f976441-718d-41f4-bd9c-110ebe16d15f",
+        "name": "Oluwaseun Okafor",
+        "email": "oluwaseun.okafor@relecloud.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-05T11:40:54Z",
+        "lastLoginAt": "2026-10-25T12:25:19Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2481-9475-4999",
     "name": "Litware",
+    "operationsExternalId": "AGR-5877-7844-3884",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-02-01T21:26:15Z",
@@ -1509,6 +3153,32 @@
     "recommendationsAt": "2026-08-09T18:02:04Z",
     "operationalizedAt": "2026-11-28T03:13:42Z",
     "lastActivityAt": "2026-11-10T23:34:23Z",
+    "users": [
+      {
+        "id": "1fe8fade-ada7-4bc6-aca8-8845226421a7",
+        "name": "Piotr Jansen",
+        "email": "piotr.jansen@litware.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-01T21:26:15Z",
+        "lastLoginAt": "2026-04-04T17:19:14Z"
+      },
+      {
+        "id": "983afdfd-cc63-4c6a-97a4-fb2a9e865208",
+        "name": "Tomasz Ivanov",
+        "email": "tomasz.ivanov@litware.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-07T23:47:23Z",
+        "lastLoginAt": "2026-10-07T23:19:53Z"
+      },
+      {
+        "id": "62fe3484-6bc0-497f-b3f0-a084e8fd3d3c",
+        "name": "Arjun Tanaka",
+        "email": "arjun.tanaka@litware.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-19T12:23:07Z",
+        "lastLoginAt": "2026-11-09T11:49:57Z"
+      }
+    ],
     "spend": [
       { "month": "2026-03-01T00:00:00Z", "azure": 1800, "aws": 0, "gcp": 0 },
       { "month": "2026-04-01T00:00:00Z", "azure": 2090, "aws": 0, "gcp": 0 },
@@ -1524,6 +3194,7 @@
   {
     "id": "FORG-7346-6484-6700",
     "name": "Tidewater Energy",
+    "operationsExternalId": "AGR-7255-6790-4357",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-02-07T03:01:17Z",
@@ -1541,6 +3212,56 @@
     "recommendationsAt": "2026-05-23T15:45:51Z",
     "operationalizedAt": "2026-10-25T01:12:47Z",
     "lastActivityAt": "2026-11-29T12:20:11Z",
+    "users": [
+      {
+        "id": "b61a7af9-136b-4b45-8b45-213af2a843d1",
+        "name": "Nina Fischer",
+        "email": "nina.fischer@tidewaterenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-07T03:01:17Z",
+        "lastLoginAt": "2026-11-28T16:54:46Z"
+      },
+      {
+        "id": "e3b0af28-8b00-4f8c-8c66-fef2530c12b5",
+        "name": "Mateo Reyes",
+        "email": "mateo.reyes@tidewaterenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-10T14:55:39Z",
+        "lastLoginAt": "2026-11-11T05:02:33Z"
+      },
+      {
+        "id": "2fbe9393-5a5f-432d-96c8-28fb3ea22b47",
+        "name": "Samuel Yamamoto",
+        "email": "samuel.yamamoto@tidewaterenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-18T22:53:09Z",
+        "lastLoginAt": "2026-06-11T05:00:23Z"
+      },
+      {
+        "id": "48d9d175-ec94-439a-85ec-89ab2921d44e",
+        "name": "Liam Okafor",
+        "email": "liam.okafor@tidewaterenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-05-09T19:55:41Z",
+        "lastLoginAt": "2026-11-20T10:26:10Z"
+      },
+      {
+        "id": "c8c39f54-eddf-4cc8-a4b0-d00590dbd8e4",
+        "name": "Sofia Nowak",
+        "email": "sofia.nowak@tidewaterenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-28T10:35:57Z",
+        "lastLoginAt": "2026-11-27T20:42:53Z"
+      },
+      {
+        "id": "e54bf93f-4fa1-47a3-bd38-440dca889218",
+        "name": "Anika Tanaka",
+        "email": "anika.tanaka@tidewaterenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-10T22:59:28Z",
+        "lastLoginAt": "2026-11-28T21:03:54Z"
+      }
+    ],
     "spend": [
       { "month": "2026-02-01T00:00:00Z", "azure": 1550, "aws": 0, "gcp": 0 },
       { "month": "2026-03-01T00:00:00Z", "azure": 1720, "aws": 0, "gcp": 0 },
@@ -1557,6 +3278,7 @@
   {
     "id": "FORG-9064-3396-1092",
     "name": "Harbor Capital",
+    "operationsExternalId": "AGR-4926-3138-6510",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-02-23T12:11:55Z",
@@ -1573,6 +3295,48 @@
     "recommendationsAt": "2026-06-24T17:05:38Z",
     "operationalizedAt": "2026-10-01T03:10:56Z",
     "lastActivityAt": "2026-11-19T07:46:20Z",
+    "users": [
+      {
+        "id": "d2c5c86f-e0fc-4b74-9d38-6e67dab896c1",
+        "name": "Rosa Lindqvist",
+        "email": "rosa.lindqvist@harborcapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-23T12:11:55Z",
+        "lastLoginAt": "2026-11-06T18:42:21Z"
+      },
+      {
+        "id": "bffd9ff5-bad4-4db2-a08d-0c1151d9649b",
+        "name": "Kasia Moreau",
+        "email": "kasia.moreau@harborcapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-10T20:39:49Z",
+        "lastLoginAt": "2026-11-17T23:48:31Z"
+      },
+      {
+        "id": "a9bd8434-5562-4be8-8a34-a3b8cab6a207",
+        "name": "Elena Novak",
+        "email": "elena.novak@harborcapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-02-25T03:44:51Z",
+        "lastLoginAt": "2026-11-18T19:11:10Z"
+      },
+      {
+        "id": "a2c0570d-4772-4989-8397-cd072df2ea55",
+        "name": "Fatima Haddad",
+        "email": "fatima.haddad@harborcapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-03-21T17:06:14Z",
+        "lastLoginAt": "2026-07-08T09:42:23Z"
+      },
+      {
+        "id": "1b6834a0-221d-49a6-9a6a-a32290b8e0bc",
+        "name": "Marek Becker",
+        "email": "marek.becker@harborcapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-04T19:05:55Z",
+        "lastLoginAt": "2026-11-18T20:26:06Z"
+      }
+    ],
     "spend": [
       { "month": "2026-03-01T00:00:00Z", "azure": 1090, "aws": 0, "gcp": 0 },
       { "month": "2026-04-01T00:00:00Z", "azure": 1180, "aws": 0, "gcp": 0 },
@@ -1588,6 +3352,7 @@
   {
     "id": "FORG-5769-1900-2976",
     "name": "Meridian Pharma",
+    "operationsExternalId": "AGR-0301-6676-3921",
     "status": "terminated",
     "billingStatus": "trial",
     "createdAt": "2026-02-27T09:40:06Z",
@@ -1601,11 +3366,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-05-19T22:12:14Z",
+    "users": [
+      {
+        "id": "421786e1-2141-49b1-81fe-acb806235b90",
+        "name": "Viktor Horvat",
+        "email": "viktor.horvat@meridianpharma.example",
+        "isAdmin": true,
+        "createdAt": "2026-02-27T09:40:06Z",
+        "lastLoginAt": "2026-05-18T14:27:06Z"
+      },
+      {
+        "id": "d38aee4e-6ce2-430c-bbb7-73298a3d1c60",
+        "name": "Lucas Haddad",
+        "email": "lucas.haddad@meridianpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-08T06:03:22Z",
+        "lastLoginAt": "2026-05-17T21:47:08Z"
+      },
+      {
+        "id": "056a7f31-5512-48ef-a9d1-02fbe01b3bce",
+        "name": "Kenji Rossi",
+        "email": "kenji.rossi@meridianpharma.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-12T06:28:15Z",
+        "lastLoginAt": "2026-05-15T18:12:41Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-3958-5726-7840",
     "name": "Consolidated Messenger",
+    "operationsExternalId": "AGR-8318-0873-0309",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-03-03T10:39:20Z",
@@ -1622,6 +3414,24 @@
     "recommendationsAt": "2026-08-28T18:21:16Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-10T06:56:49Z",
+    "users": [
+      {
+        "id": "732c6cf6-4e1d-4f03-a339-9c83f4c7c17c",
+        "name": "Leila Becker",
+        "email": "leila.becker@consolidatedmessenger.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-03T10:39:20Z",
+        "lastLoginAt": "2026-11-09T04:16:38Z"
+      },
+      {
+        "id": "843f600a-ff47-4746-9e92-dad24ade0d8e",
+        "name": "Marek Nguyen",
+        "email": "marek.nguyen@consolidatedmessenger.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-29T06:40:36Z",
+        "lastLoginAt": "2026-08-29T18:15:37Z"
+      }
+    ],
     "spend": [
       { "month": "2026-03-01T00:00:00Z", "azure": 0, "aws": 5610, "gcp": 0 },
       { "month": "2026-04-01T00:00:00Z", "azure": 0, "aws": 5820, "gcp": 0 },
@@ -1637,6 +3447,7 @@
   {
     "id": "FORG-4919-5847-4770",
     "name": "Summit Robotics",
+    "operationsExternalId": "AGR-1649-7635-3654",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-03-03T23:28:53Z",
@@ -1650,6 +3461,16 @@
     "recommendationsAt": "2026-08-25T10:59:48Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-06T10:26:56Z",
+    "users": [
+      {
+        "id": "ef3aaaf3-ab0a-4a0f-9073-8453dcb72ebe",
+        "name": "Mateo Okafor",
+        "email": "mateo.okafor@summitrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-03T23:28:53Z",
+        "lastLoginAt": "2026-11-05T01:24:42Z"
+      }
+    ],
     "spend": [
       { "month": "2026-03-01T00:00:00Z", "azure": 0, "aws": 4920, "gcp": 0 },
       { "month": "2026-04-01T00:00:00Z", "azure": 0, "aws": 5630, "gcp": 0 },
@@ -1665,6 +3486,7 @@
   {
     "id": "FORG-2753-2675-4249",
     "name": "Tidewater Pharma",
+    "operationsExternalId": "AGR-6035-7964-5796",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-03-07T05:13:11Z",
@@ -1678,11 +3500,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-03-18T19:19:13Z",
+    "users": [
+      {
+        "id": "5e63b3e2-e46d-4c4d-a562-df160a2f7f72",
+        "name": "Nina Sato",
+        "email": "nina.sato@tidewaterpharma.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-07T05:13:11Z",
+        "lastLoginAt": "2026-03-17T23:17:49Z"
+      },
+      {
+        "id": "78df4941-f0a2-4dce-857d-269069455405",
+        "name": "Noah Jansen",
+        "email": "noah.jansen@tidewaterpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-03-07T16:49:23Z",
+        "lastLoginAt": "2026-03-14T06:20:12Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2947-7958-7164",
     "name": "Summit Foods",
+    "operationsExternalId": "AGR-6857-9714-1838",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-03-08T13:19:18Z",
@@ -1699,6 +3540,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-16T01:46:20Z",
+    "users": [
+      {
+        "id": "a2df9fb9-6204-42ef-8a3d-710ecffff706",
+        "name": "Rosa Silva",
+        "email": "rosa.silva@summitfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-08T13:19:18Z",
+        "lastLoginAt": "2026-10-14T06:12:10Z"
+      },
+      {
+        "id": "6902ee2c-7d52-4563-82e0-ae3b384ba08a",
+        "name": "Tomasz Sato",
+        "email": "tomasz.sato@summitfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-11T11:04:59Z",
+        "lastLoginAt": "2026-10-15T03:29:49Z"
+      },
+      {
+        "id": "f09433b2-2db3-4b35-b31b-1de021a5883d",
+        "name": "Leila Costa",
+        "email": "leila.costa@summitfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-24T04:29:48Z",
+        "lastLoginAt": "2026-10-14T02:35:01Z"
+      }
+    ],
     "spend": [
       { "month": "2026-04-01T00:00:00Z", "azure": 0, "aws": 2400, "gcp": 0 },
       { "month": "2026-05-01T00:00:00Z", "azure": 0, "aws": 2310, "gcp": 0 },
@@ -1713,6 +3580,7 @@
   {
     "id": "FORG-6996-7234-3206",
     "name": "Meridian Foods",
+    "operationsExternalId": "AGR-9104-3534-4145",
     "status": "terminated",
     "billingStatus": "trial",
     "createdAt": "2026-03-20T02:58:27Z",
@@ -1726,11 +3594,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-06-11T10:34:33Z",
+    "users": [
+      {
+        "id": "39be9afa-b64e-429a-9fbe-880357f13931",
+        "name": "Mateo Costa",
+        "email": "mateo.costa@meridianfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-20T02:58:27Z",
+        "lastLoginAt": "2026-06-08T03:08:15Z"
+      },
+      {
+        "id": "36c5a8b3-c014-469c-bceb-0d13d7346bad",
+        "name": "Chloe Silva",
+        "email": "chloe.silva@meridianfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-03-27T10:44:48Z",
+        "lastLoginAt": "2026-06-10T01:08:33Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-5234-7452-2099",
     "name": "School of Fine Art",
+    "operationsExternalId": "AGR-9134-8169-4162",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-03-26T06:10:51Z",
@@ -1748,6 +3635,24 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-14T02:01:35Z",
+    "users": [
+      {
+        "id": "43298151-e610-4fe3-a09b-dd21f1560608",
+        "name": "Emil Keller",
+        "email": "emil.keller@schooloffineart.example",
+        "isAdmin": true,
+        "createdAt": "2026-03-26T06:10:51Z",
+        "lastLoginAt": "2026-11-10T18:10:44Z"
+      },
+      {
+        "id": "6ed0ead6-ec06-412f-862e-9604ce1c3559",
+        "name": "Samuel Mensah",
+        "email": "samuel.mensah@schooloffineart.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-12T10:43:03Z",
+        "lastLoginAt": "2026-11-12T21:40:36Z"
+      }
+    ],
     "spend": [
       { "month": "2026-04-01T00:00:00Z", "azure": 0, "aws": 7190, "gcp": 0 },
       { "month": "2026-05-01T00:00:00Z", "azure": 0, "aws": 7490, "gcp": 0 },
@@ -1762,6 +3667,7 @@
   {
     "id": "FORG-5317-3629-1826",
     "name": "Evergreen Logistics",
+    "operationsExternalId": "AGR-8917-5115-9710",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-04-02T02:38:57Z",
@@ -1775,11 +3681,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-04-08T16:14:37Z",
+    "users": [
+      {
+        "id": "a1968d13-331d-4d5b-8adb-b273e4f13d21",
+        "name": "Mateo Reyes",
+        "email": "mateo.reyes@evergreenlogistics.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-02T02:38:57Z",
+        "lastLoginAt": "2026-04-08T02:19:26Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-4650-2867-6461",
     "name": "Orchard Energy",
+    "operationsExternalId": "AGR-7766-9637-9486",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-04-05T09:56:10Z",
@@ -1796,6 +3713,48 @@
     "recommendationsAt": "2026-06-15T19:11:07Z",
     "operationalizedAt": "2026-08-03T04:03:41Z",
     "lastActivityAt": "2026-11-30T11:15:09Z",
+    "users": [
+      {
+        "id": "633acc98-29c9-4db0-a5ce-5a51b1495e80",
+        "name": "Marek Okafor",
+        "email": "marek.okafor@orchardenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-05T09:56:10Z",
+        "lastLoginAt": "2026-10-31T18:41:16Z"
+      },
+      {
+        "id": "ebbcdb81-f026-4a79-91cf-9b2493711023",
+        "name": "Elena Marino",
+        "email": "elena.marino@orchardenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-07-05T08:30:53Z",
+        "lastLoginAt": "2026-11-29T19:45:32Z"
+      },
+      {
+        "id": "e64cb343-d78b-4c9f-8a93-faf3335f0273",
+        "name": "Oscar Bergstrom",
+        "email": "oscar.bergstrom@orchardenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-23T10:37:13Z",
+        "lastLoginAt": "2026-10-01T06:17:10Z"
+      },
+      {
+        "id": "37690bc4-399d-40e1-bbfa-3cdb357e830e",
+        "name": "Chloe Zielinski",
+        "email": "chloe.zielinski@orchardenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-04-23T06:27:12Z",
+        "lastLoginAt": "2026-07-13T06:11:55Z"
+      },
+      {
+        "id": "c7cc3880-580d-435d-81e1-a51639c10799",
+        "name": "Isabel Fischer",
+        "email": "isabel.fischer@orchardenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-11T10:28:25Z",
+        "lastLoginAt": "2026-11-28T15:51:03Z"
+      }
+    ],
     "spend": [
       { "month": "2026-04-01T00:00:00Z", "azure": 0, "aws": 4930, "gcp": 0 },
       { "month": "2026-05-01T00:00:00Z", "azure": 0, "aws": 5820, "gcp": 0 },
@@ -1810,6 +3769,7 @@
   {
     "id": "FORG-2248-9885-9499",
     "name": "Sterling Health",
+    "operationsExternalId": "AGR-6656-6488-7637",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-04-05T23:51:06Z",
@@ -1826,6 +3786,32 @@
     "recommendationsAt": "2026-07-01T05:53:46Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-18T14:30:51Z",
+    "users": [
+      {
+        "id": "1bffc1c0-080b-4cc0-a662-68804f9a1528",
+        "name": "Tomasz Brandt",
+        "email": "tomasz.brandt@sterlinghealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-05T23:51:06Z",
+        "lastLoginAt": "2026-05-25T17:37:02Z"
+      },
+      {
+        "id": "d556f895-90aa-485a-8481-ef19c9306088",
+        "name": "Liam Alvarez",
+        "email": "liam.alvarez@sterlinghealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-21T13:01:34Z",
+        "lastLoginAt": "2026-11-17T04:54:04Z"
+      },
+      {
+        "id": "b3bb712c-4e10-4b1d-a896-78b97470398c",
+        "name": "Arjun Patel",
+        "email": "arjun.patel@sterlinghealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-07-28T07:13:35Z",
+        "lastLoginAt": "2026-11-18T09:52:13Z"
+      }
+    ],
     "spend": [
       { "month": "2026-05-01T00:00:00Z", "azure": 900, "aws": 0, "gcp": 0 },
       { "month": "2026-06-01T00:00:00Z", "azure": 950, "aws": 0, "gcp": 0 },
@@ -1839,6 +3825,7 @@
   {
     "id": "FORG-5400-5657-1810",
     "name": "Graphic Design Institute",
+    "operationsExternalId": "AGR-3225-5182-4983",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-04-20T02:17:54Z",
@@ -1852,11 +3839,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-04-23T20:51:47Z",
+    "users": [
+      {
+        "id": "022ae905-afd2-4df8-94b6-e06b148dee79",
+        "name": "Viktor Lindqvist",
+        "email": "viktor.lindqvist@graphicdesigninstitute.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-20T02:17:54Z",
+        "lastLoginAt": "2026-04-22T17:53:40Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-5771-9993-6956",
     "name": "Tailspin Toys",
+    "operationsExternalId": "AGR-1973-1774-3755",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-04-21T05:54:51Z",
@@ -1874,6 +3872,24 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-12-02T16:00:00Z",
+    "users": [
+      {
+        "id": "3be238c5-f2e5-4416-a2f3-84c4181be714",
+        "name": "Lucas Romano",
+        "email": "lucas.romano@tailspintoys.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-21T05:54:51Z",
+        "lastLoginAt": "2026-09-27T15:45:14Z"
+      },
+      {
+        "id": "737083dc-aa95-4dbe-a6ce-db27edfe083c",
+        "name": "Piotr Wojcik",
+        "email": "piotr.wojcik@tailspintoys.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-31T06:19:03Z",
+        "lastLoginAt": "2026-11-30T18:27:12Z"
+      }
+    ],
     "spend": [
       { "month": "2026-05-01T00:00:00Z", "azure": 0, "aws": 6930, "gcp": 0 },
       { "month": "2026-06-01T00:00:00Z", "azure": 0, "aws": 8210, "gcp": 0 },
@@ -1887,6 +3903,7 @@
   {
     "id": "FORG-3045-3284-3869",
     "name": "Quarry Systems",
+    "operationsExternalId": "AGR-8161-8974-4521",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-04-27T05:56:07Z",
@@ -1900,6 +3917,56 @@
     "recommendationsAt": "2026-06-29T05:25:00Z",
     "operationalizedAt": "2026-09-14T22:55:43Z",
     "lastActivityAt": "2026-11-17T23:17:40Z",
+    "users": [
+      {
+        "id": "1380ce98-1d64-40b6-a1fd-6d696a31c2b6",
+        "name": "Naomi Bergstrom",
+        "email": "naomi.bergstrom@quarrysystems.example",
+        "isAdmin": true,
+        "createdAt": "2026-04-27T05:56:07Z",
+        "lastLoginAt": "2026-11-17T01:41:20Z"
+      },
+      {
+        "id": "ae57e3e6-db97-4a4d-8532-ebc326cbbe75",
+        "name": "Leila Petrov",
+        "email": "leila.petrov@quarrysystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-04T06:20:06Z",
+        "lastLoginAt": "2026-11-12T04:34:58Z"
+      },
+      {
+        "id": "1efdb00c-ad36-4004-8aae-3220d9dfc65d",
+        "name": "Piotr Yamamoto",
+        "email": "piotr.yamamoto@quarrysystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-02T10:42:36Z",
+        "lastLoginAt": "2026-08-30T05:18:53Z"
+      },
+      {
+        "id": "1bf13c61-a8d1-47e1-821f-b3e7d6b2bdf9",
+        "name": "Greta Haddad",
+        "email": "greta.haddad@quarrysystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-18T14:30:13Z",
+        "lastLoginAt": "2026-11-10T10:20:42Z"
+      },
+      {
+        "id": "6a6ffb33-8683-41fc-ad90-8bd6f1773675",
+        "name": "Oluwaseun Schmidt",
+        "email": "oluwaseun.schmidt@quarrysystems.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-03T04:12:27Z",
+        "lastLoginAt": "2026-11-15T03:29:41Z"
+      },
+      {
+        "id": "a640b8e8-d907-4d26-a7f4-42860d85800e",
+        "name": "Amara Ferrari",
+        "email": "amara.ferrari@quarrysystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-27T01:50:41Z",
+        "lastLoginAt": "2026-11-16T04:39:42Z"
+      }
+    ],
     "spend": [
       { "month": "2026-05-01T00:00:00Z", "azure": 5680, "aws": 0, "gcp": 0 },
       { "month": "2026-06-01T00:00:00Z", "azure": 5440, "aws": 0, "gcp": 0 },
@@ -1913,6 +3980,7 @@
   {
     "id": "FORG-6044-2638-8495",
     "name": "Monarch Solutions",
+    "operationsExternalId": "AGR-3910-9985-5487",
     "status": "deleted",
     "billingStatus": "trial",
     "createdAt": "2026-05-03T17:06:12Z",
@@ -1929,11 +3997,13 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-17T02:11:00Z",
+    "users": [],
     "spend": []
   },
   {
     "id": "FORG-1680-4463-2950",
     "name": "GreenLeaf Energy",
+    "operationsExternalId": "AGR-0343-9921-4784",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-05-08T07:11:15Z",
@@ -1947,6 +4017,16 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-06-14T07:55:35Z",
+    "users": [
+      {
+        "id": "0acfccc3-043a-4667-87f0-7dd45bd2b345",
+        "name": "Rosa Keller",
+        "email": "rosa.keller@greenleafenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-08T07:11:15Z",
+        "lastLoginAt": "2026-06-14T07:24:54Z"
+      }
+    ],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 13080, "aws": 0, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 12270, "aws": 0, "gcp": 0 },
@@ -1959,6 +4039,7 @@
   {
     "id": "FORG-8431-1115-9820",
     "name": "Lantern Capital",
+    "operationsExternalId": "AGR-7366-0741-7613",
     "status": "deleted",
     "billingStatus": "paid",
     "createdAt": "2026-05-08T12:48:55Z",
@@ -1975,6 +4056,7 @@
     "recommendationsAt": "2026-09-16T14:44:27Z",
     "operationalizedAt": "2026-11-21T01:53:53Z",
     "lastActivityAt": "2026-11-18T17:25:03Z",
+    "users": [],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 150 },
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 140 },
@@ -1987,6 +4069,7 @@
   {
     "id": "FORG-4953-1782-7075",
     "name": "Tidewater Health",
+    "operationsExternalId": "AGR-7241-1909-5192",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-05-12T04:54:40Z",
@@ -2000,6 +4083,56 @@
     "recommendationsAt": "2026-08-13T03:01:19Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-08T11:31:20Z",
+    "users": [
+      {
+        "id": "b3b861ca-3566-4257-9846-cdae88b69ddf",
+        "name": "Hana Jansen",
+        "email": "hana.jansen@tidewaterhealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-12T04:54:40Z",
+        "lastLoginAt": "2026-11-07T04:01:55Z"
+      },
+      {
+        "id": "264be870-2454-4311-bf8f-d7510a511e2d",
+        "name": "Samuel Larsen",
+        "email": "samuel.larsen@tidewaterhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-05-24T19:36:09Z",
+        "lastLoginAt": "2026-11-07T12:17:29Z"
+      },
+      {
+        "id": "0e3388aa-3667-4597-b802-cf45b1f88cb8",
+        "name": "Fatima Horvat",
+        "email": "fatima.horvat@tidewaterhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-27T21:36:11Z",
+        "lastLoginAt": "2026-11-05T20:29:29Z"
+      },
+      {
+        "id": "40b1a672-a1d9-4c96-a288-172cb3804bfd",
+        "name": "Emil Brandt",
+        "email": "emil.brandt@tidewaterhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-26T18:09:07Z",
+        "lastLoginAt": "2026-08-28T21:33:21Z"
+      },
+      {
+        "id": "75d5bfde-73a2-439c-b03f-293a76c2ad87",
+        "name": "Fatima Andersen",
+        "email": "fatima.andersen@tidewaterhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-17T04:40:23Z",
+        "lastLoginAt": "2026-10-14T03:38:17Z"
+      },
+      {
+        "id": "7a9e6f18-b092-4e32-a7cc-a845dfe4ee16",
+        "name": "Priya Dubois",
+        "email": "priya.dubois@tidewaterhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-12T14:53:51Z",
+        "lastLoginAt": "2026-10-20T06:26:07Z"
+      }
+    ],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 510, "aws": 0, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 570, "aws": 0, "gcp": 0 },
@@ -2012,6 +4145,7 @@
   {
     "id": "FORG-8818-5323-9352",
     "name": "Monarch Media",
+    "operationsExternalId": "AGR-0682-7980-5788",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-05-19T20:46:00Z",
@@ -2025,6 +4159,16 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-07-15T19:30:24Z",
+    "users": [
+      {
+        "id": "b574f20f-091d-4747-ad76-d7cc965303f4",
+        "name": "Kasia Silva",
+        "email": "kasia.silva@monarchmedia.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-19T20:46:00Z",
+        "lastLoginAt": "2026-07-15T11:00:26Z"
+      }
+    ],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 0, "aws": 1040, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 1130, "gcp": 0 },
@@ -2037,6 +4181,7 @@
   {
     "id": "FORG-7372-4166-2442",
     "name": "Nimbus Foods",
+    "operationsExternalId": "AGR-3129-4263-9084",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-05-20T21:46:17Z",
@@ -2050,6 +4195,48 @@
     "recommendationsAt": "2026-11-09T23:36:47Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-23T23:14:12Z",
+    "users": [
+      {
+        "id": "06412f7a-2e0a-4a8d-b9e0-60c6fe6ec803",
+        "name": "Anika Schmidt",
+        "email": "anika.schmidt@nimbusfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-20T21:46:17Z",
+        "lastLoginAt": "2026-07-10T23:07:41Z"
+      },
+      {
+        "id": "6b66aef0-38b5-4983-b051-9addda29553f",
+        "name": "Arjun Horvat",
+        "email": "arjun.horvat@nimbusfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-11T04:15:08Z",
+        "lastLoginAt": "2026-10-04T11:52:18Z"
+      },
+      {
+        "id": "de4a1673-9520-45c4-9453-0a940409ba1a",
+        "name": "Amara Haddad",
+        "email": "amara.haddad@nimbusfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-24T07:30:52Z",
+        "lastLoginAt": "2026-11-23T09:17:28Z"
+      },
+      {
+        "id": "9b24c2d5-85c4-44c0-8d6f-fd23b80ecd87",
+        "name": "Kasia Becker",
+        "email": "kasia.becker@nimbusfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-10T10:41:49Z",
+        "lastLoginAt": "2026-11-19T16:12:34Z"
+      },
+      {
+        "id": "6e61b66c-ce43-4276-8e66-7091baf92c88",
+        "name": "Noah Rossi",
+        "email": "noah.rossi@nimbusfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-07T19:10:31Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 0, "aws": 870, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 820, "gcp": 0 },
@@ -2062,6 +4249,7 @@
   {
     "id": "FORG-4225-8033-9873",
     "name": "Atlas Solutions",
+    "operationsExternalId": "AGR-2229-3753-6172",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-05-23T02:23:22Z",
@@ -2075,6 +4263,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-18T23:29:32Z",
+    "users": [
+      {
+        "id": "f9274448-43e7-498e-9cdf-125d5c0ebe79",
+        "name": "Noah Mensah",
+        "email": "noah.mensah@atlassolutions.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-23T02:23:22Z",
+        "lastLoginAt": "2026-11-18T03:03:10Z"
+      },
+      {
+        "id": "951c0b1c-ae76-4b32-a934-f41ddc40aec3",
+        "name": "Kenji Patel",
+        "email": "kenji.patel@atlassolutions.example",
+        "isAdmin": false,
+        "createdAt": "2026-05-31T08:22:04Z",
+        "lastLoginAt": "2026-11-17T19:29:36Z"
+      },
+      {
+        "id": "8232c36a-dfc7-45de-b52e-e5d828a5b743",
+        "name": "Diego Petrov",
+        "email": "diego.petrov@atlassolutions.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-28T00:27:04Z",
+        "lastLoginAt": "2026-11-16T06:35:16Z"
+      }
+    ],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 0, "aws": 1590, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 1570, "gcp": 0 },
@@ -2087,6 +4301,7 @@
   {
     "id": "FORG-1083-3242-7707",
     "name": "Halcyon Health",
+    "operationsExternalId": "AGR-9868-8133-6231",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-05-23T19:31:00Z",
@@ -2103,6 +4318,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-07-15T01:27:43Z",
+    "users": [
+      {
+        "id": "650e5ebd-2fc2-4089-93e8-91726f314984",
+        "name": "Lucas Nguyen",
+        "email": "lucas.nguyen@halcyonhealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-05-23T19:31:00Z",
+        "lastLoginAt": "2026-07-13T17:04:37Z"
+      },
+      {
+        "id": "f78ec607-24bf-4ff2-9876-319c01a737a8",
+        "name": "Nina Alvarez",
+        "email": "nina.alvarez@halcyonhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-05-28T10:30:30Z",
+        "lastLoginAt": "2026-07-14T15:37:20Z"
+      },
+      {
+        "id": "40879b1d-f61e-4ed6-83f6-0f739610024b",
+        "name": "Arjun Lund",
+        "email": "arjun.lund@halcyonhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-03T16:21:24Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 0, "aws": 3440, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 3740, "gcp": 3670 },
@@ -2115,6 +4356,7 @@
   {
     "id": "FORG-6079-2267-4374",
     "name": "Granite Media",
+    "operationsExternalId": "AGR-3896-0223-7110",
     "status": "deleted",
     "billingStatus": "paid",
     "createdAt": "2026-05-24T06:47:29Z",
@@ -2132,6 +4374,7 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-08-22T13:02:22Z",
+    "users": [],
     "spend": [
       { "month": "2026-07-01T00:00:00Z", "azure": 4640, "aws": 15140, "gcp": 0 },
       { "month": "2026-08-01T00:00:00Z", "azure": 5350, "aws": 13860, "gcp": 0 },
@@ -2141,6 +4384,7 @@
   {
     "id": "FORG-5619-3135-7686",
     "name": "Cobalt Shipping",
+    "operationsExternalId": "AGR-1293-8000-1894",
     "status": "deleted",
     "billingStatus": "trial",
     "createdAt": "2026-05-26T18:58:31Z",
@@ -2154,6 +4398,7 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-08-03T14:23:19Z",
+    "users": [],
     "spend": [
       { "month": "2026-06-01T00:00:00Z", "azure": 6720, "aws": 0, "gcp": 0 },
       { "month": "2026-07-01T00:00:00Z", "azure": 7070, "aws": 0, "gcp": 0 },
@@ -2163,6 +4408,7 @@
   {
     "id": "FORG-9789-6659-6928",
     "name": "Monarch Systems",
+    "operationsExternalId": "AGR-7212-0003-0116",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-06-02T12:21:25Z",
@@ -2179,11 +4425,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-07-17T20:17:35Z",
+    "users": [
+      {
+        "id": "f98daee2-2694-46f0-8a82-290cd111ad6c",
+        "name": "Ravi Lindqvist",
+        "email": "ravi.lindqvist@monarchsystems.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-02T12:21:25Z",
+        "lastLoginAt": "2026-07-14T13:10:10Z"
+      },
+      {
+        "id": "27b31778-1c28-4c8b-afcf-3f788561e488",
+        "name": "Ingrid Sato",
+        "email": "ingrid.sato@monarchsystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-14T16:23:21Z",
+        "lastLoginAt": "2026-07-16T15:12:02Z"
+      },
+      {
+        "id": "2ac7feb2-60a5-4d62-a852-3340e4420772",
+        "name": "Ravi Schmidt",
+        "email": "ravi.schmidt@monarchsystems.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-16T16:10:41Z",
+        "lastLoginAt": "2026-06-24T13:08:21Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-3513-3309-5774",
     "name": "Willow Energy",
+    "operationsExternalId": "AGR-1852-9287-2920",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-06-14T04:46:57Z",
@@ -2197,6 +4470,64 @@
     "recommendationsAt": "2026-09-20T01:05:09Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-28T09:34:32Z",
+    "users": [
+      {
+        "id": "83170e1d-1344-4157-a0c1-94471774cab8",
+        "name": "Sofia Zielinski",
+        "email": "sofia.zielinski@willowenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-14T04:46:57Z",
+        "lastLoginAt": "2026-11-26T23:25:37Z"
+      },
+      {
+        "id": "b134b5f7-42dc-4ade-8c91-2551b2e96b3c",
+        "name": "Piotr Sato",
+        "email": "piotr.sato@willowenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-18T07:11:53Z",
+        "lastLoginAt": "2026-11-27T12:40:53Z"
+      },
+      {
+        "id": "5de475b9-d2d8-4073-b866-3bc75c897f4a",
+        "name": "Amara Ferrari",
+        "email": "amara.ferrari@willowenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-21T15:45:45Z",
+        "lastLoginAt": "2026-11-23T13:14:48Z"
+      },
+      {
+        "id": "cab984d2-a911-449a-9e27-22fb5cd0822a",
+        "name": "Sofia Schmidt",
+        "email": "sofia.schmidt@willowenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-17T07:02:42Z",
+        "lastLoginAt": "2026-11-27T07:38:16Z"
+      },
+      {
+        "id": "1c9f7939-3742-46df-930a-c166af77eac1",
+        "name": "Viktor Costa",
+        "email": "viktor.costa@willowenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-25T08:45:47Z",
+        "lastLoginAt": "2026-11-21T11:34:15Z"
+      },
+      {
+        "id": "327ccfe1-a296-4fdc-aad9-d677cd642c7b",
+        "name": "Priya Kowalski",
+        "email": "priya.kowalski@willowenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-14T00:26:24Z",
+        "lastLoginAt": "2026-11-09T02:56:50Z"
+      },
+      {
+        "id": "b3c8ca50-5132-476f-8ac6-74d5949c256b",
+        "name": "Samuel Rossi",
+        "email": "samuel.rossi@willowenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-01T12:18:43Z",
+        "lastLoginAt": "2026-11-26T08:16:56Z"
+      }
+    ],
     "spend": [
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 350 },
       { "month": "2026-08-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 380 },
@@ -2208,6 +4539,7 @@
   {
     "id": "FORG-1823-3738-7210",
     "name": "Evergreen Media",
+    "operationsExternalId": "AGR-4638-0695-0055",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-06-14T15:35:05Z",
@@ -2225,6 +4557,48 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-12T12:13:11Z",
+    "users": [
+      {
+        "id": "9ec7d67e-1645-477b-bf6b-0e53d2d0669d",
+        "name": "Aisha Nguyen",
+        "email": "aisha.nguyen@evergreenmedia.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-14T15:35:05Z",
+        "lastLoginAt": "2026-11-12T02:20:56Z"
+      },
+      {
+        "id": "978543f8-36a5-4553-9cde-c7e3e34f690a",
+        "name": "Elena Moreau",
+        "email": "elena.moreau@evergreenmedia.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-01T03:21:58Z",
+        "lastLoginAt": "2026-09-11T21:55:22Z"
+      },
+      {
+        "id": "883a0e4b-cefa-4dbc-a3c0-35403c18c49a",
+        "name": "Felix Lindqvist",
+        "email": "felix.lindqvist@evergreenmedia.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-29T18:58:44Z",
+        "lastLoginAt": "2026-11-11T20:46:16Z"
+      },
+      {
+        "id": "efd39ceb-e341-495b-a44e-68c3dd81ebc8",
+        "name": "Hana Wojcik",
+        "email": "hana.wojcik@evergreenmedia.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-21T18:43:24Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "f52f9b0c-3638-4b45-885a-51b2db91f9c1",
+        "name": "Mei Brandt",
+        "email": "mei.brandt@evergreenmedia.example",
+        "isAdmin": false,
+        "createdAt": "2026-06-17T07:29:30Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2026-07-01T00:00:00Z", "azure": 1350, "aws": 1910, "gcp": 0 },
       { "month": "2026-08-01T00:00:00Z", "azure": 1280, "aws": 1980, "gcp": 0 },
@@ -2236,6 +4610,7 @@
   {
     "id": "FORG-4772-2495-8711",
     "name": "Monarch Foods",
+    "operationsExternalId": "AGR-8523-9462-1658",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-06-19T15:46:26Z",
@@ -2249,6 +4624,32 @@
     "recommendationsAt": "2026-10-26T09:15:35Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-10T14:06:08Z",
+    "users": [
+      {
+        "id": "42b92976-cb38-40a7-b6b2-98ff11c71d4c",
+        "name": "Amara Andersen",
+        "email": "amara.andersen@monarchfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-19T15:46:26Z",
+        "lastLoginAt": "2026-11-09T16:39:02Z"
+      },
+      {
+        "id": "9affdc2c-7689-4139-91d1-22563d8198cc",
+        "name": "Marek Ortega",
+        "email": "marek.ortega@monarchfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-18T17:36:20Z",
+        "lastLoginAt": "2026-11-08T07:27:50Z"
+      },
+      {
+        "id": "27bf84d1-104b-401e-93d3-a84ac92a2ff5",
+        "name": "Leila Marino",
+        "email": "leila.marino@monarchfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-18T11:17:21Z",
+        "lastLoginAt": "2026-11-01T13:16:20Z"
+      }
+    ],
     "spend": [
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 2320, "gcp": 0 },
       { "month": "2026-08-01T00:00:00Z", "azure": 0, "aws": 2580, "gcp": 0 },
@@ -2260,6 +4661,7 @@
   {
     "id": "FORG-2093-1790-7130",
     "name": "Bellows College",
+    "operationsExternalId": "AGR-8350-6887-5070",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-06-21T03:46:14Z",
@@ -2273,11 +4675,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-07-19T16:37:49Z",
+    "users": [
+      {
+        "id": "1b5284b3-dc01-4dc1-b5c4-7fb3c3d39b51",
+        "name": "Elena Schmidt",
+        "email": "elena.schmidt@bellowscollege.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-21T03:46:14Z",
+        "lastLoginAt": "2026-07-16T11:11:44Z"
+      },
+      {
+        "id": "c5dd2c21-5b9e-4ff8-ab5a-57efe92fb6f7",
+        "name": "Kenji Wojcik",
+        "email": "kenji.wojcik@bellowscollege.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-23T15:52:56Z",
+        "lastLoginAt": "2026-07-17T13:06:00Z"
+      },
+      {
+        "id": "4325d1ac-831f-4aea-8071-62b22d09d9d1",
+        "name": "Daniel Nguyen",
+        "email": "daniel.nguyen@bellowscollege.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-02T13:13:13Z",
+        "lastLoginAt": "2026-07-18T05:48:18Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-8175-8691-5808",
     "name": "Monarch Labs",
+    "operationsExternalId": "AGR-4499-6336-5950",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-06-25T16:42:38Z",
@@ -2294,6 +4723,16 @@
     "recommendationsAt": "2026-09-28T13:06:59Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-21T19:03:15Z",
+    "users": [
+      {
+        "id": "bb55e927-5a0f-4838-a45f-d97a0712e662",
+        "name": "Fatima Sato",
+        "email": "fatima.sato@monarchlabs.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-25T16:42:38Z",
+        "lastLoginAt": "2026-11-21T03:39:03Z"
+      }
+    ],
     "spend": [
       { "month": "2026-07-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1660 },
       { "month": "2026-08-01T00:00:00Z", "azure": 4440, "aws": 0, "gcp": 1620 },
@@ -2305,6 +4744,7 @@
   {
     "id": "FORG-7656-1878-5623",
     "name": "Summit Health",
+    "operationsExternalId": "AGR-9649-0052-5475",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2026-06-26T05:04:32Z",
@@ -2321,6 +4761,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-05T01:27:55Z",
+    "users": [
+      {
+        "id": "2e010a55-2d8f-4884-b5ef-8a64df53841a",
+        "name": "Tomasz Costa",
+        "email": "tomasz.costa@summithealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-06-26T05:04:32Z",
+        "lastLoginAt": "2026-09-13T08:35:13Z"
+      },
+      {
+        "id": "2df22b89-f11f-4c50-a814-457d9e7ae1d5",
+        "name": "Priya Lindqvist",
+        "email": "priya.lindqvist@summithealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-09T04:05:03Z",
+        "lastLoginAt": "2026-10-02T20:56:20Z"
+      },
+      {
+        "id": "de3a8638-e936-41c4-99e0-79eb184b9a6a",
+        "name": "Zofia Silva",
+        "email": "zofia.silva@summithealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-07-14T14:29:34Z",
+        "lastLoginAt": "2026-09-11T12:21:31Z"
+      },
+      {
+        "id": "f516554d-ac01-45d3-8c62-4d5ac3a8fc11",
+        "name": "Priya Schmidt",
+        "email": "priya.schmidt@summithealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-19T04:19:24Z",
+        "lastLoginAt": "2026-10-04T18:38:16Z"
+      }
+    ],
     "spend": [
       { "month": "2026-08-01T00:00:00Z", "azure": 240, "aws": 4310, "gcp": 0 },
       { "month": "2026-09-01T00:00:00Z", "azure": 260, "aws": 4190, "gcp": 0 },
@@ -2330,6 +4804,7 @@
   {
     "id": "FORG-7513-5375-5662",
     "name": "Adventure Works",
+    "operationsExternalId": "AGR-5330-3786-7889",
     "status": "terminated",
     "billingStatus": "paid",
     "createdAt": "2026-07-19T01:15:21Z",
@@ -2343,6 +4818,64 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-15T08:12:46Z",
+    "users": [
+      {
+        "id": "04ab27d8-3270-4fcd-afe5-c8e2f09b9bdf",
+        "name": "Oluwaseun Novak",
+        "email": "oluwaseun.novak@adventureworks.example",
+        "isAdmin": true,
+        "createdAt": "2026-07-19T01:15:21Z",
+        "lastLoginAt": "2026-11-15T08:12:36Z"
+      },
+      {
+        "id": "316080b2-c9e7-4e3c-a955-049d0702fde4",
+        "name": "Oluwaseun Ferrari",
+        "email": "oluwaseun.ferrari@adventureworks.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-19T06:56:00Z",
+        "lastLoginAt": "2026-11-14T21:48:33Z"
+      },
+      {
+        "id": "043e3933-946a-42bf-8eb0-ad373cd0dac1",
+        "name": "Naomi Reyes",
+        "email": "naomi.reyes@adventureworks.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-04T11:34:26Z",
+        "lastLoginAt": "2026-10-19T14:18:20Z"
+      },
+      {
+        "id": "e56b1683-5ed5-4c55-8b73-b7dff5e40fab",
+        "name": "Liam Wojcik",
+        "email": "liam.wojcik@adventureworks.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-24T10:50:51Z",
+        "lastLoginAt": "2026-11-08T18:25:24Z"
+      },
+      {
+        "id": "144bea76-43d5-426f-bcbb-30809b2ac548",
+        "name": "Samuel Keller",
+        "email": "samuel.keller@adventureworks.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-16T18:49:04Z",
+        "lastLoginAt": "2026-08-22T19:32:04Z"
+      },
+      {
+        "id": "88ca9fce-6c60-4581-a8a8-c2f75b04713e",
+        "name": "Rosa Alvarez",
+        "email": "rosa.alvarez@adventureworks.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-02T22:38:22Z",
+        "lastLoginAt": "2026-11-13T16:02:05Z"
+      },
+      {
+        "id": "7d6b557a-59ec-46c4-8647-f50145f61d93",
+        "name": "Naomi Mensah",
+        "email": "naomi.mensah@adventureworks.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-24T01:02:46Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2026-08-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1190 },
       { "month": "2026-09-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1160 },
@@ -2353,6 +4886,7 @@
   {
     "id": "FORG-3047-4486-4411",
     "name": "Southridge Video",
+    "operationsExternalId": "AGR-5102-4055-5146",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-07-26T03:50:33Z",
@@ -2366,6 +4900,16 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-08-27T20:14:46Z",
+    "users": [
+      {
+        "id": "31c593a6-f859-471d-8257-18a5a7d1dce5",
+        "name": "Oluwaseun Bergstrom",
+        "email": "oluwaseun.bergstrom@southridgevideo.example",
+        "isAdmin": true,
+        "createdAt": "2026-07-26T03:50:33Z",
+        "lastLoginAt": "2026-08-26T12:14:21Z"
+      }
+    ],
     "spend": [
       { "month": "2026-08-01T00:00:00Z", "azure": 0, "aws": 2880, "gcp": 0 },
       { "month": "2026-09-01T00:00:00Z", "azure": 0, "aws": 2680, "gcp": 0 },
@@ -2376,6 +4920,7 @@
   {
     "id": "FORG-9763-6718-3793",
     "name": "Northwind Traders",
+    "operationsExternalId": "AGR-4441-0117-0842",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-08-07T03:37:36Z",
@@ -2389,6 +4934,56 @@
     "recommendationsAt": "2026-11-14T22:05:00Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-17T23:13:58Z",
+    "users": [
+      {
+        "id": "771ae7ff-cb33-4613-a7d5-88f99a275f2b",
+        "name": "Tomasz Jansen",
+        "email": "tomasz.jansen@northwindtraders.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-07T03:37:36Z",
+        "lastLoginAt": "2026-11-17T12:29:00Z"
+      },
+      {
+        "id": "ce159935-002f-41ef-84e5-dbeda90c9e5b",
+        "name": "Nina Nowak",
+        "email": "nina.nowak@northwindtraders.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-31T15:28:33Z",
+        "lastLoginAt": "2026-11-15T19:19:26Z"
+      },
+      {
+        "id": "b3fdfdc6-6fb1-4641-9930-138c7007c64f",
+        "name": "Felix Kowalski",
+        "email": "felix.kowalski@northwindtraders.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-20T03:52:31Z",
+        "lastLoginAt": "2026-11-11T15:50:52Z"
+      },
+      {
+        "id": "a83af0a5-84d9-4ee5-b0fb-1027d1deee2c",
+        "name": "Samuel Nowak",
+        "email": "samuel.nowak@northwindtraders.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-12T20:09:12Z",
+        "lastLoginAt": "2026-08-23T04:21:42Z"
+      },
+      {
+        "id": "8034fd9c-ca42-4a3d-8a4a-9af917128984",
+        "name": "Nina Costa",
+        "email": "nina.costa@northwindtraders.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-25T06:55:51Z",
+        "lastLoginAt": "2026-11-17T17:09:21Z"
+      },
+      {
+        "id": "f11e9e91-deeb-4960-9c77-9c3420547892",
+        "name": "Kenji Patel",
+        "email": "kenji.patel@northwindtraders.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-07T11:38:37Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [
       { "month": "2026-08-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1050 },
       { "month": "2026-09-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1120 },
@@ -2399,6 +4994,7 @@
   {
     "id": "FORG-4218-5300-4765",
     "name": "Ember Capital",
+    "operationsExternalId": "AGR-7442-1549-4629",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-08-11T08:15:46Z",
@@ -2412,6 +5008,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-11T11:21:51Z",
+    "users": [
+      {
+        "id": "2f25bd86-900a-488a-80fb-32c12a95420a",
+        "name": "Arjun Silva",
+        "email": "arjun.silva@embercapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-11T08:15:46Z",
+        "lastLoginAt": "2026-11-09T14:23:05Z"
+      },
+      {
+        "id": "f8fb1e5b-c217-4f67-8d7d-a59a825f00c7",
+        "name": "Anika Alvarez",
+        "email": "anika.alvarez@embercapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-20T21:57:33Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "5e81bef8-2ffe-4315-b1f6-f1a8edf66e8f",
+        "name": "Mateo Schmidt",
+        "email": "mateo.schmidt@embercapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-12T21:43:52Z",
+        "lastLoginAt": "2026-10-17T09:04:25Z"
+      },
+      {
+        "id": "501fd66a-7ed1-4b97-b505-9a72e5b8a176",
+        "name": "Kenji Mensah",
+        "email": "kenji.mensah@embercapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-08T17:34:50Z",
+        "lastLoginAt": "2026-11-11T08:36:54Z"
+      }
+    ],
     "spend": [
       { "month": "2026-08-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1030 },
       { "month": "2026-09-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 990 },
@@ -2422,6 +5052,7 @@
   {
     "id": "FORG-7853-8671-6529",
     "name": "Falcon Pharma",
+    "operationsExternalId": "AGR-4010-1424-0530",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-08-15T00:50:05Z",
@@ -2435,6 +5066,56 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-20T14:41:19Z",
+    "users": [
+      {
+        "id": "1a88b1f0-cdd3-48aa-a723-064d5ff64476",
+        "name": "Marek Novak",
+        "email": "marek.novak@falconpharma.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-15T00:50:05Z",
+        "lastLoginAt": "2026-10-27T17:04:16Z"
+      },
+      {
+        "id": "d2589934-e1cd-4945-98c6-15d4ed3c2bea",
+        "name": "Anika Andersen",
+        "email": "anika.andersen@falconpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-19T23:26:45Z",
+        "lastLoginAt": "2026-11-05T20:42:37Z"
+      },
+      {
+        "id": "975b68d1-4d53-424c-aa10-5eafa97d907d",
+        "name": "Yara Sato",
+        "email": "yara.sato@falconpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-17T21:08:04Z",
+        "lastLoginAt": "2026-11-20T05:22:57Z"
+      },
+      {
+        "id": "2dd33598-0feb-45cb-bde3-69b3ada65ff7",
+        "name": "Hana Petrov",
+        "email": "hana.petrov@falconpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-31T03:41:54Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "fcc560d7-c4da-48ea-9b72-52b3118e20a6",
+        "name": "Liam Lund",
+        "email": "liam.lund@falconpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-26T05:34:30Z",
+        "lastLoginAt": "2026-11-13T04:30:50Z"
+      },
+      {
+        "id": "efe408f6-332e-48aa-a72f-8c3ee94a7132",
+        "name": "Marek Rossi",
+        "email": "marek.rossi@falconpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-17T08:48:29Z",
+        "lastLoginAt": "2026-11-19T02:43:28Z"
+      }
+    ],
     "spend": [
       { "month": "2026-08-01T00:00:00Z", "azure": 750, "aws": 0, "gcp": 0 },
       { "month": "2026-09-01T00:00:00Z", "azure": 720, "aws": 0, "gcp": 0 },
@@ -2445,6 +5126,7 @@
   {
     "id": "FORG-3618-7914-5055",
     "name": "Ironclad Pharma",
+    "operationsExternalId": "AGR-5806-3398-5998",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-08-15T01:36:42Z",
@@ -2458,6 +5140,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-21T19:07:38Z",
+    "users": [
+      {
+        "id": "3b0c6862-84f7-486a-af8a-98df7c43ce90",
+        "name": "Isabel Lund",
+        "email": "isabel.lund@ironcladpharma.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-15T01:36:42Z",
+        "lastLoginAt": "2026-11-20T19:01:33Z"
+      },
+      {
+        "id": "c5180b33-68fc-4860-a83b-99e5ac1859c7",
+        "name": "Priya Keller",
+        "email": "priya.keller@ironcladpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-17T07:38:34Z",
+        "lastLoginAt": "2026-11-21T04:59:22Z"
+      },
+      {
+        "id": "5bd48636-7749-4400-9995-d9daf9fb4e22",
+        "name": "Emil Becker",
+        "email": "emil.becker@ironcladpharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-07T14:15:50Z",
+        "lastLoginAt": "2026-11-12T10:01:48Z"
+      }
+    ],
     "spend": [
       { "month": "2026-09-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 3970 },
       { "month": "2026-10-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 3870 },
@@ -2467,6 +5175,7 @@
   {
     "id": "FORG-6197-6657-9105",
     "name": "Juniper Media",
+    "operationsExternalId": "AGR-0688-0209-9835",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-08-17T05:28:07Z",
@@ -2480,6 +5189,16 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-20T17:09:45Z",
+    "users": [
+      {
+        "id": "fbfd2ad6-e9f9-499a-93eb-089b256dea49",
+        "name": "Fatima Becker",
+        "email": "fatima.becker@junipermedia.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-17T05:28:07Z",
+        "lastLoginAt": "2026-11-19T17:16:48Z"
+      }
+    ],
     "spend": [
       { "month": "2026-09-01T00:00:00Z", "azure": 0, "aws": 2210, "gcp": 0 },
       { "month": "2026-10-01T00:00:00Z", "azure": 0, "aws": 2500, "gcp": 0 },
@@ -2489,6 +5208,7 @@
   {
     "id": "FORG-3865-9611-9067",
     "name": "Cedar Energy",
+    "operationsExternalId": "AGR-4016-2461-4188",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-08-24T01:29:00Z",
@@ -2502,11 +5222,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-09-09T05:31:05Z",
+    "users": [
+      {
+        "id": "99476a03-79d6-46bd-843f-bd1eb74a2147",
+        "name": "Daniel Ortega",
+        "email": "daniel.ortega@cedarenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-24T01:29:00Z",
+        "lastLoginAt": "2026-09-08T01:43:35Z"
+      },
+      {
+        "id": "94cc5978-9958-4c05-b0ad-7f1780033487",
+        "name": "Henrik Novak",
+        "email": "henrik.novak@cedarenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-28T20:20:34Z",
+        "lastLoginAt": "2026-09-07T12:40:57Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-2231-1578-1172",
     "name": "Halcyon Logistics",
+    "operationsExternalId": "AGR-0777-7873-3692",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-08-25T13:00:50Z",
@@ -2520,6 +5259,24 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-09-27T21:53:02Z",
+    "users": [
+      {
+        "id": "01602736-2d56-4aca-bb57-c26ab1e55308",
+        "name": "Aisha Sato",
+        "email": "aisha.sato@halcyonlogistics.example",
+        "isAdmin": true,
+        "createdAt": "2026-08-25T13:00:50Z",
+        "lastLoginAt": "2026-09-26T16:08:59Z"
+      },
+      {
+        "id": "d047c752-cfff-4498-81f4-0ed2f09ad290",
+        "name": "Amara Nguyen",
+        "email": "amara.nguyen@halcyonlogistics.example",
+        "isAdmin": false,
+        "createdAt": "2026-08-28T19:02:06Z",
+        "lastLoginAt": "2026-09-27T04:01:31Z"
+      }
+    ],
     "spend": [
       { "month": "2026-09-01T00:00:00Z", "azure": 1780, "aws": 0, "gcp": 0 },
       { "month": "2026-10-01T00:00:00Z", "azure": 1920, "aws": 0, "gcp": 0 },
@@ -2529,6 +5286,7 @@
   {
     "id": "FORG-7399-8466-2972",
     "name": "Contoso",
+    "operationsExternalId": "AGR-6114-6292-7905",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-09-02T00:12:30Z",
@@ -2542,11 +5300,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-08T04:29:26Z",
+    "users": [
+      {
+        "id": "a5f92f88-7ae4-4192-81b2-d6f2b8995ba9",
+        "name": "Isabel Schmidt",
+        "email": "isabel.schmidt@contoso.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-02T00:12:30Z",
+        "lastLoginAt": "2026-11-08T01:32:15Z"
+      },
+      {
+        "id": "15b38c58-a562-42d9-968e-5656069fe37a",
+        "name": "Piotr Becker",
+        "email": "piotr.becker@contoso.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-25T11:20:10Z",
+        "lastLoginAt": "2026-11-05T20:14:58Z"
+      },
+      {
+        "id": "021fd44d-0fd4-4c55-9b14-5f332ddb3b02",
+        "name": "Isabel Tanaka",
+        "email": "isabel.tanaka@contoso.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-30T14:53:55Z",
+        "lastLoginAt": "2026-10-17T02:57:48Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-5694-4576-3927",
     "name": "Lantern Logistics",
+    "operationsExternalId": "AGR-8430-5507-0089",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-09-12T12:37:29Z",
@@ -2560,6 +5345,40 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-28T01:30:59Z",
+    "users": [
+      {
+        "id": "85ed8c97-bab0-4694-a10b-ad06d00bb509",
+        "name": "Marek Wojcik",
+        "email": "marek.wojcik@lanternlogistics.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-12T12:37:29Z",
+        "lastLoginAt": "2026-10-27T03:33:59Z"
+      },
+      {
+        "id": "86ef8899-91da-46f1-ac26-eb88d2ef70e2",
+        "name": "Diego Bergstrom",
+        "email": "diego.bergstrom@lanternlogistics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-01T17:30:33Z",
+        "lastLoginAt": "2026-10-27T19:37:20Z"
+      },
+      {
+        "id": "b68b5550-7e17-44d3-969e-3d8ea0fdca11",
+        "name": "Naomi Novak",
+        "email": "naomi.novak@lanternlogistics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-05T16:37:36Z",
+        "lastLoginAt": null
+      },
+      {
+        "id": "9ba1d4d2-48aa-4089-919e-1d5ecd8d050a",
+        "name": "Hana Keller",
+        "email": "hana.keller@lanternlogistics.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-22T02:24:49Z",
+        "lastLoginAt": "2026-10-11T12:27:34Z"
+      }
+    ],
     "spend": [
       { "month": "2026-10-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1110 },
       { "month": "2026-11-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 1290 }
@@ -2568,6 +5387,7 @@
   {
     "id": "FORG-1750-1328-1645",
     "name": "Beacon Shipping",
+    "operationsExternalId": "AGR-1282-6100-5785",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-09-17T22:32:42Z",
@@ -2581,11 +5401,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-15T18:34:18Z",
+    "users": [
+      {
+        "id": "33b931ec-cca8-409f-8d21-b6f1c9f06c87",
+        "name": "Noah Petrov",
+        "email": "noah.petrov@beaconshipping.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-17T22:32:42Z",
+        "lastLoginAt": "2026-10-07T02:47:58Z"
+      },
+      {
+        "id": "6f14a302-aa19-47fc-816b-96645a0c66ae",
+        "name": "Fatima Romano",
+        "email": "fatima.romano@beaconshipping.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-12T03:00:58Z",
+        "lastLoginAt": "2026-11-15T17:19:26Z"
+      },
+      {
+        "id": "aa11f9ea-4680-4559-a278-962976f26cfd",
+        "name": "Emil Jansen",
+        "email": "emil.jansen@beaconshipping.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-01T17:14:34Z",
+        "lastLoginAt": "2026-10-03T17:47:24Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-5421-5930-5508",
     "name": "Best For You Organics",
+    "operationsExternalId": "AGR-5865-7645-6273",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-09-25T07:00:01Z",
@@ -2599,11 +5446,46 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-03T10:40:17Z",
+    "users": [
+      {
+        "id": "9592296e-61a9-4717-92fd-58a65a658832",
+        "name": "Viktor Ivanov",
+        "email": "viktor.ivanov@bestforyouorganics.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-25T07:00:01Z",
+        "lastLoginAt": "2026-10-27T03:59:53Z"
+      },
+      {
+        "id": "6347b410-1f55-4977-a267-2905883faabe",
+        "name": "Elena Ferrari",
+        "email": "elena.ferrari@bestforyouorganics.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-29T10:14:25Z",
+        "lastLoginAt": "2026-11-01T23:20:14Z"
+      },
+      {
+        "id": "caffb122-5836-4e25-aaab-13c1707c0b06",
+        "name": "Lucas Lindqvist",
+        "email": "lucas.lindqvist@bestforyouorganics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-14T21:43:31Z",
+        "lastLoginAt": "2026-11-03T00:38:18Z"
+      },
+      {
+        "id": "e8311fed-8034-4e6e-a211-143f3104960d",
+        "name": "Chloe Mensah",
+        "email": "chloe.mensah@bestforyouorganics.example",
+        "isAdmin": false,
+        "createdAt": "2026-09-28T02:11:01Z",
+        "lastLoginAt": "2026-10-29T19:03:19Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-4739-7099-9175",
     "name": "Wingtip Toys",
+    "operationsExternalId": "AGR-8055-3411-0013",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-09-25T15:53:19Z",
@@ -2617,11 +5499,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-05T04:44:28Z",
+    "users": [
+      {
+        "id": "adda7934-fc38-4b59-8e26-ebd5a85cf2c3",
+        "name": "Leila Lund",
+        "email": "leila.lund@wingtiptoys.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-25T15:53:19Z",
+        "lastLoginAt": "2026-11-04T15:06:51Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-5982-5205-8603",
     "name": "Granite Energy",
+    "operationsExternalId": "AGR-7837-6266-8438",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-09-30T14:16:01Z",
@@ -2635,11 +5528,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-08T21:28:35Z",
+    "users": [
+      {
+        "id": "4acd01b9-7dde-44d4-9978-55b580d76088",
+        "name": "Arjun Ferrari",
+        "email": "arjun.ferrari@graniteenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-09-30T14:16:01Z",
+        "lastLoginAt": "2026-10-07T20:55:49Z"
+      },
+      {
+        "id": "9bb41484-b789-4235-9ce9-97fff2c3cc0d",
+        "name": "Chloe Sato",
+        "email": "chloe.sato@graniteenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-04T20:54:50Z",
+        "lastLoginAt": "2026-10-07T20:21:27Z"
+      },
+      {
+        "id": "4929aab6-020a-4922-9694-2c7710ef1616",
+        "name": "Mei Romano",
+        "email": "mei.romano@graniteenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-02T08:03:53Z",
+        "lastLoginAt": "2026-10-08T01:41:30Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-8761-9904-3126",
     "name": "VanArsdel",
+    "operationsExternalId": "AGR-3971-4480-3599",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-01T16:43:01Z",
@@ -2653,11 +5573,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-16T07:36:44Z",
+    "users": [
+      {
+        "id": "09b57a85-2a35-4b8e-bb3f-30878e9b3377",
+        "name": "Aisha Becker",
+        "email": "aisha.becker@vanarsdel.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-01T16:43:01Z",
+        "lastLoginAt": "2026-11-15T18:39:44Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-4301-9652-6255",
     "name": "Orchard Labs",
+    "operationsExternalId": "AGR-3182-7058-5553",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-02T00:15:31Z",
@@ -2671,6 +5602,32 @@
     "recommendationsAt": "2026-11-15T02:40:52Z",
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-17T12:58:43Z",
+    "users": [
+      {
+        "id": "67b6b44c-ccc8-4b2b-bba5-4161edb04faf",
+        "name": "Mateo Okafor",
+        "email": "mateo.okafor@orchardlabs.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-02T00:15:31Z",
+        "lastLoginAt": "2026-11-16T02:24:03Z"
+      },
+      {
+        "id": "d83eadc5-a6c9-4fd9-a12d-58cf451a3c51",
+        "name": "Nina Alvarez",
+        "email": "nina.alvarez@orchardlabs.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-28T17:26:58Z",
+        "lastLoginAt": "2026-11-15T17:47:01Z"
+      },
+      {
+        "id": "1ce919d2-4375-4dff-b28a-5edc9aebf6db",
+        "name": "Kenji Moreau",
+        "email": "kenji.moreau@orchardlabs.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-13T17:01:21Z",
+        "lastLoginAt": "2026-11-16T21:49:49Z"
+      }
+    ],
     "spend": [
       { "month": "2026-10-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 750 },
       { "month": "2026-11-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 720 }
@@ -2679,6 +5636,7 @@
   {
     "id": "FORG-4098-5968-6247",
     "name": "Harbor Robotics",
+    "operationsExternalId": "AGR-9131-7966-4035",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-07T09:52:42Z",
@@ -2692,6 +5650,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-12T03:56:54Z",
+    "users": [
+      {
+        "id": "7aebf59b-c1f5-44e3-9858-88247f5dad16",
+        "name": "Nina Marino",
+        "email": "nina.marino@harborrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-07T09:52:42Z",
+        "lastLoginAt": "2026-10-22T04:26:19Z"
+      },
+      {
+        "id": "ea311743-68e0-4734-8bad-aaf43d369d83",
+        "name": "Viktor Petrov",
+        "email": "viktor.petrov@harborrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-11T11:40:45Z",
+        "lastLoginAt": "2026-10-27T04:50:52Z"
+      },
+      {
+        "id": "3d7b2669-0b1a-407e-9c5b-d335d55cba90",
+        "name": "Oscar Patel",
+        "email": "oscar.patel@harborrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-21T08:57:25Z",
+        "lastLoginAt": "2026-11-11T18:19:34Z"
+      }
+    ],
     "spend": [
       { "month": "2026-10-01T00:00:00Z", "azure": 0, "aws": 800, "gcp": 0 },
       { "month": "2026-11-01T00:00:00Z", "azure": 0, "aws": 850, "gcp": 0 }
@@ -2700,6 +5684,7 @@
   {
     "id": "FORG-7695-4112-1523",
     "name": "Beacon Energy",
+    "operationsExternalId": "AGR-2425-7631-6198",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-07T15:01:57Z",
@@ -2713,6 +5698,32 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-14T05:50:48Z",
+    "users": [
+      {
+        "id": "c15caa5f-953b-4b46-b2fd-1e6a376dcdd9",
+        "name": "Isabel Brandt",
+        "email": "isabel.brandt@beaconenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-07T15:01:57Z",
+        "lastLoginAt": "2026-10-31T23:52:40Z"
+      },
+      {
+        "id": "bf744a4b-e8a1-4a23-b6be-aecb79c1b05f",
+        "name": "Henrik Keller",
+        "email": "henrik.keller@beaconenergy.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-10T08:43:47Z",
+        "lastLoginAt": "2026-11-11T15:41:35Z"
+      },
+      {
+        "id": "594dc293-abed-45b3-bddf-eadce9ede2d0",
+        "name": "Naomi Mensah",
+        "email": "naomi.mensah@beaconenergy.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-15T04:47:15Z",
+        "lastLoginAt": "2026-11-13T00:13:59Z"
+      }
+    ],
     "spend": [
       { "month": "2026-10-01T00:00:00Z", "azure": 0, "aws": 5960, "gcp": 0 },
       { "month": "2026-11-01T00:00:00Z", "azure": 0, "aws": 6410, "gcp": 0 }
@@ -2721,6 +5732,7 @@
   {
     "id": "FORG-4987-8916-2976",
     "name": "Sterling Solutions",
+    "operationsExternalId": "AGR-8405-8642-2562",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-08T01:35:04Z",
@@ -2734,11 +5746,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-10-25T08:37:10Z",
+    "users": [
+      {
+        "id": "139e2c57-8db4-4e00-8b8e-28677d172c74",
+        "name": "Yara Ortega",
+        "email": "yara.ortega@sterlingsolutions.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-08T01:35:04Z",
+        "lastLoginAt": "2026-10-08T11:51:04Z"
+      },
+      {
+        "id": "27aaba2b-1cf1-4e75-b630-50d5cebec9a6",
+        "name": "Henrik Ivanov",
+        "email": "henrik.ivanov@sterlingsolutions.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-12T02:56:59Z",
+        "lastLoginAt": "2026-10-24T13:14:32Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-6888-3611-7038",
     "name": "Juniper Robotics",
+    "operationsExternalId": "AGR-3527-4070-4406",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-10-10T02:50:35Z",
@@ -2752,11 +5783,62 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-27T12:13:44Z",
+    "users": [
+      {
+        "id": "ce7d64bd-a7e0-4de6-8656-ab974bb7da76",
+        "name": "Zofia Nguyen",
+        "email": "zofia.nguyen@juniperrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-10T02:50:35Z",
+        "lastLoginAt": "2026-11-11T06:05:34Z"
+      },
+      {
+        "id": "c0a6b123-940f-48ea-abda-b8e276069d5d",
+        "name": "Zofia Ortega",
+        "email": "zofia.ortega@juniperrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-12T00:30:09Z",
+        "lastLoginAt": "2026-10-28T22:13:44Z"
+      },
+      {
+        "id": "8c62b5ec-5c17-4ba0-aefb-c671445b1ae7",
+        "name": "Zofia Horvat",
+        "email": "zofia.horvat@juniperrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-19T19:38:06Z",
+        "lastLoginAt": "2026-11-10T02:51:03Z"
+      },
+      {
+        "id": "9d4f9852-5285-4f28-877a-3a092d6dbdf9",
+        "name": "Arjun Ferrari",
+        "email": "arjun.ferrari@juniperrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-03T14:30:32Z",
+        "lastLoginAt": "2026-11-09T23:04:51Z"
+      },
+      {
+        "id": "c4bd7d42-05a9-44e4-a4ab-05f59a76bf54",
+        "name": "Tomasz Ivanov",
+        "email": "tomasz.ivanov@juniperrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-24T03:54:52Z",
+        "lastLoginAt": "2026-11-26T20:41:37Z"
+      },
+      {
+        "id": "4b967eb8-63b1-4666-8610-38d757a58ffc",
+        "name": "Yara Lindqvist",
+        "email": "yara.lindqvist@juniperrobotics.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-31T01:06:28Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": [{ "month": "2026-11-01T00:00:00Z", "azure": 1710, "aws": 0, "gcp": 0 }]
   },
   {
     "id": "FORG-7122-5114-5644",
     "name": "Wide World Importers",
+    "operationsExternalId": "AGR-6982-9877-5580",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-24T06:39:25Z",
@@ -2770,11 +5852,46 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-12-02T16:00:00Z",
+    "users": [
+      {
+        "id": "04204acc-5269-4be9-b0e8-09b15fbbc9bf",
+        "name": "Nina Jansen",
+        "email": "nina.jansen@wideworldimporters.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-24T06:39:25Z",
+        "lastLoginAt": "2026-11-29T18:55:31Z"
+      },
+      {
+        "id": "7fcc0728-7300-4fc8-ab51-bebe2bdad576",
+        "name": "Piotr Tanaka",
+        "email": "piotr.tanaka@wideworldimporters.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-12T20:48:36Z",
+        "lastLoginAt": "2026-11-29T15:14:53Z"
+      },
+      {
+        "id": "c56e6ab4-43a0-4dc4-8c3b-eef66205b555",
+        "name": "Emil Kaya",
+        "email": "emil.kaya@wideworldimporters.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-16T21:25:05Z",
+        "lastLoginAt": "2026-11-29T03:32:47Z"
+      },
+      {
+        "id": "3d00a0ec-28a4-45e6-a26a-f83beede4e17",
+        "name": "Arjun Marino",
+        "email": "arjun.marino@wideworldimporters.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-08T12:49:41Z",
+        "lastLoginAt": "2026-11-13T01:25:06Z"
+      }
+    ],
     "spend": [{ "month": "2026-11-01T00:00:00Z", "azure": 0, "aws": 2190, "gcp": 0 }]
   },
   {
     "id": "FORG-9686-3624-1564",
     "name": "Silverline Pharma",
+    "operationsExternalId": "AGR-3163-1777-7527",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-10-28T01:07:03Z",
@@ -2788,11 +5905,46 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-07T06:11:45Z",
+    "users": [
+      {
+        "id": "1e4bfe57-5834-4700-820e-dcb4634c8597",
+        "name": "Leila Fischer",
+        "email": "leila.fischer@silverlinepharma.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-28T01:07:03Z",
+        "lastLoginAt": "2026-10-28T01:07:03Z"
+      },
+      {
+        "id": "e8f20320-414e-4b28-81aa-22b57d45b1ac",
+        "name": "Chloe Ferrari",
+        "email": "chloe.ferrari@silverlinepharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-31T17:22:00Z",
+        "lastLoginAt": "2026-11-06T17:03:51Z"
+      },
+      {
+        "id": "278b2776-1b81-4b69-aa78-bfe80f723189",
+        "name": "Chloe Koch",
+        "email": "chloe.koch@silverlinepharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-29T19:41:53Z",
+        "lastLoginAt": "2026-11-06T15:50:31Z"
+      },
+      {
+        "id": "d9499c22-d0c5-42d9-b5ba-0876622cd4bd",
+        "name": "Piotr Ortega",
+        "email": "piotr.ortega@silverlinepharma.example",
+        "isAdmin": false,
+        "createdAt": "2026-10-29T07:03:51Z",
+        "lastLoginAt": "2026-11-05T10:29:45Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-8164-2532-2055",
     "name": "Lantern Health",
+    "operationsExternalId": "AGR-9459-6473-9337",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-10-28T21:50:10Z",
@@ -2806,11 +5958,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-12-02T16:00:00Z",
+    "users": [
+      {
+        "id": "e6f28785-2461-4780-a33b-756fbc756e65",
+        "name": "Aisha Koch",
+        "email": "aisha.koch@lanternhealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-10-28T21:50:10Z",
+        "lastLoginAt": "2026-11-01T23:33:32Z"
+      },
+      {
+        "id": "a749735f-515f-4077-8d4a-50274cddcc04",
+        "name": "Isabel Dubois",
+        "email": "isabel.dubois@lanternhealth.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-06T03:47:07Z",
+        "lastLoginAt": "2026-11-30T11:53:40Z"
+      },
+      {
+        "id": "8399573d-8f17-4d34-8172-cd9afb111dd7",
+        "name": "Diego Marino",
+        "email": "diego.marino@lanternhealth.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-17T17:25:51Z",
+        "lastLoginAt": "2026-11-30T01:16:30Z"
+      }
+    ],
     "spend": [{ "month": "2026-11-01T00:00:00Z", "azure": 0, "aws": 0, "gcp": 8340 }]
   },
   {
     "id": "FORG-7621-6666-4607",
     "name": "Aurora Capital",
+    "operationsExternalId": "AGR-6198-5349-7675",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-11-01T05:09:43Z",
@@ -2824,11 +6003,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-11T15:39:10Z",
+    "users": [
+      {
+        "id": "866f3a5c-8173-459a-9682-9f51b8b2f07f",
+        "name": "Kenji Petrov",
+        "email": "kenji.petrov@auroracapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-01T05:09:43Z",
+        "lastLoginAt": "2026-11-10T13:34:22Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-3777-7801-9417",
     "name": "Beacon Foods",
+    "operationsExternalId": "AGR-2492-9408-3178",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-11-02T05:23:15Z",
@@ -2842,11 +6032,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-03T05:38:00Z",
+    "users": [
+      {
+        "id": "f6dac2db-6d91-453f-a009-210be47ff7e5",
+        "name": "Jonas Jansen",
+        "email": "jonas.jansen@beaconfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-02T05:23:15Z",
+        "lastLoginAt": "2026-11-02T11:01:07Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7223-6615-7064",
     "name": "Humongous Insurance",
+    "operationsExternalId": "AGR-6429-5986-7698",
     "status": "active",
     "billingStatus": "paid",
     "createdAt": "2026-11-05T22:25:07Z",
@@ -2860,11 +6061,30 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-15T02:37:59Z",
+    "users": [
+      {
+        "id": "8157a013-9822-46b4-906c-182069ce98b8",
+        "name": "Anika Jansen",
+        "email": "anika.jansen@humongousinsurance.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-05T22:25:07Z",
+        "lastLoginAt": "2026-11-13T09:16:52Z"
+      },
+      {
+        "id": "436a4468-3fb8-417a-9a24-a0be023891e1",
+        "name": "Arjun Romano",
+        "email": "arjun.romano@humongousinsurance.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-10T12:31:35Z",
+        "lastLoginAt": "2026-11-14T01:16:47Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-4816-1457-8994",
     "name": "Pioneer Capital",
+    "operationsExternalId": "AGR-6337-6522-3650",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-11-12T00:09:26Z",
@@ -2878,11 +6098,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-30T17:48:59Z",
+    "users": [
+      {
+        "id": "cd866024-d6df-4e00-8b7c-bc95bfb2c9d5",
+        "name": "Ravi Yamamoto",
+        "email": "ravi.yamamoto@pioneercapital.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-12T00:09:26Z",
+        "lastLoginAt": "2026-11-12T00:09:26Z"
+      },
+      {
+        "id": "2bbf8784-8f7a-476e-81f5-c10691879ef8",
+        "name": "Fatima Horvat",
+        "email": "fatima.horvat@pioneercapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-24T04:21:34Z",
+        "lastLoginAt": "2026-11-30T02:50:45Z"
+      },
+      {
+        "id": "31ac6257-69b6-4cec-8be0-2c61535f4449",
+        "name": "Greta Keller",
+        "email": "greta.keller@pioneercapital.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-22T16:58:37Z",
+        "lastLoginAt": "2026-11-30T17:20:22Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7254-8923-8113",
     "name": "Meridian Robotics",
+    "operationsExternalId": "AGR-5661-9171-3233",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-11-20T14:54:23Z",
@@ -2896,11 +6143,22 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-11-24T04:25:00Z",
+    "users": [
+      {
+        "id": "b70b6385-5dbc-4a04-8168-4f4beebe97fd",
+        "name": "Greta Costa",
+        "email": "greta.costa@meridianrobotics.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-20T14:54:23Z",
+        "lastLoginAt": "2026-11-23T13:27:08Z"
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-7857-8484-5140",
     "name": "Falcon Foods",
+    "operationsExternalId": "AGR-2095-7540-3165",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-11-22T02:34:46Z",
@@ -2914,11 +6172,38 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-12-02T16:00:00Z",
+    "users": [
+      {
+        "id": "18cd71c3-9fb4-4a05-986f-3a88c934c285",
+        "name": "Ingrid Alvarez",
+        "email": "ingrid.alvarez@falconfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-22T02:34:46Z",
+        "lastLoginAt": "2026-11-26T11:49:16Z"
+      },
+      {
+        "id": "9acf2dec-e881-4a15-b97c-c278023d6119",
+        "name": "Marek Horvat",
+        "email": "marek.horvat@falconfoods.example",
+        "isAdmin": false,
+        "createdAt": "2026-11-26T13:46:04Z",
+        "lastLoginAt": "2026-11-29T18:47:45Z"
+      },
+      {
+        "id": "ab4a656f-ef8b-4c41-bfc9-d815975359ce",
+        "name": "Mateo Silva",
+        "email": "mateo.silva@falconfoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-27T02:16:01Z",
+        "lastLoginAt": null
+      }
+    ],
     "spend": []
   },
   {
     "id": "FORG-6171-6302-4412",
     "name": "Granite Foods",
+    "operationsExternalId": "AGR-7866-0729-2382",
     "status": "active",
     "billingStatus": "trial",
     "createdAt": "2026-11-26T18:51:47Z",
@@ -2932,6 +6217,16 @@
     "recommendationsAt": null,
     "operationalizedAt": null,
     "lastActivityAt": "2026-12-02T16:00:00Z",
+    "users": [
+      {
+        "id": "821ac5a6-149e-4cc7-9408-9cd52e99a95b",
+        "name": "Hana Marino",
+        "email": "hana.marino@granitefoods.example",
+        "isAdmin": true,
+        "createdAt": "2026-11-26T18:51:47Z",
+        "lastLoginAt": "2026-11-30T11:40:48Z"
+      }
+    ],
     "spend": []
   }
 ]

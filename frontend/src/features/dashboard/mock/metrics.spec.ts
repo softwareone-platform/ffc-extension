@@ -1,3 +1,5 @@
+import { makeDashboardFilters } from "~test-utils";
+
 import {
   CLOUD_PROVIDERS,
   MATURITY_LEVEL_KEYS,
@@ -10,7 +12,7 @@ import { buildConsumptionMetrics } from "./consumptionMetrics";
 import { buildMaturityMetrics } from "./maturityMetrics";
 import { filterOrganizations, MONTHS, ORGANIZATIONS } from "./organizations";
 
-const NOTHING: DashboardFilters = { dates: {}, statuses: [], billingStatuses: [], providers: [] };
+const NOTHING = makeDashboardFilters();
 const YEAR_2026 = { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31) };
 const LONG_AGO = { from: new Date(2001, 0, 1), to: new Date(2001, 0, 31) };
 
@@ -24,6 +26,7 @@ const PICKS: [string, DashboardFilters][] = [
   [
     "a pick of every filter",
     {
+      ...NOTHING,
       dates: { created: YEAR_2026, updated: YEAR_2026 },
       statuses: ["active"],
       billingStatuses: ["trial"],

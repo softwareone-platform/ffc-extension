@@ -17,13 +17,13 @@ import { useFormatDate } from "~shared/hooks/useFormatDate";
 import { useGridInfoDialogConfiguration } from "~shared/hooks/useGridInfoDialogConfiguration";
 
 import { OrganizationWithoutDatasources } from "../api/model";
+import { BILLING_CHIP_COLORS } from "../chipColors";
 
 type Priority = "high" | "medium" | "low";
 
 type Row = OrganizationWithoutDatasources & { daysSinceCreation: number; priority: Priority };
 
 const PRIORITY_CHIP_COLORS = { high: "danger", medium: "warning", low: "gray" } as const;
-const BILLING_CHIP_COLORS = { paid: "success", trial: "warning" } as const;
 
 // Longest without a datasource first — the rows most in need of a follow-up.
 const INITIAL_SORT: GridFieldSortOperation[] = [{ field: "daysSinceCreation", direction: "desc" }];

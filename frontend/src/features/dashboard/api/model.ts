@@ -131,3 +131,64 @@ export type MaturityMetrics = {
   /** One row per organisation the filters leave. */
   rows: MaturityRow[];
 };
+
+/**
+ * An organization by its most recent login: `engaged` within 30 days, `idle` within 90,
+ * `dormant` longer ago or never.
+ */
+export const ENGAGEMENT_LEVELS = ["engaged", "idle", "dormant"] as const;
+
+export type EngagementLevel = (typeof ENGAGEMENT_LEVELS)[number];
+
+export const USER_TYPES = ["admin", "user"] as const;
+export type UserType = (typeof USER_TYPES)[number];
+
+export type AccessOrganizationRow = {
+  id: string;
+  organizationName: string;
+  /** The Marketplace agreement the organization was created for (`operations_external_id`). */
+  operationsExternalId: string;
+  status: OrganisationStatus;
+  billingStatus: BillingStatus;
+  engagement: EngagementLevel;
+  users: number;
+  admins: number;
+  /** Users who logged in within the last 30 days. */
+  activeUsers: number;
+  /** ISO 8601 UTC datetime of the most recent login of any user; `null` when nobody has. */
+  lastLogin: string | null;
+  /** The picked providers the organization has a datasource on, in `CLOUD_PROVIDERS` order. */
+  providers: CloudProvider[];
+  dataSources: number;
+};
+
+export type AccessUserRow = {
+  id: string;
+  name: string;
+  email: string;
+  organizationId: string;
+  organizationName: string;
+  isAdmin: boolean;
+  /** ISO 8601 UTC datetime the user was added to the organization. */
+  createdAt: string;
+  /** ISO 8601 UTC datetime; `null` for a user who has never logged in. */
+  lastLogin: string | null;
+};
+
+export type AccessMetrics = {
+  /** Organizations per engagement level and plan; the values sum to `organizationRows.length`. */
+  engagement: Record<EngagementLevel, Record<BillingStatus, number>>;
+  hyperscalers: {
+    /** Organizations with a datasource on each provider; one on two providers counts in both. */
+    organizations: Record<CloudProvider, number>;
+    /**
+     * Organizations by how many of the picked providers they use: index 0 holds those on
+     * none. The values sum to `organizationRows.length`.
+     */
+    byCount: number[];
+  };
+  /** One row per organization the filters leave. */
+  organizationRows: AccessOrganizationRow[];
+  /** One row per user of those organizations. */
+  userRows: AccessUserRow[];
+};

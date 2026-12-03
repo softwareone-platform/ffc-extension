@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
+import { makeDashboardFilters } from "~test-utils";
 import {
   mockDonutChart,
   mockDonutChartModule,
@@ -25,12 +26,7 @@ jest.mock("./MaturityGrid", () => ({
   MaturityGrid: ({ rows }: { rows: MaturityRow[] }) => <output>{`${rows.length} rows`}</output>,
 }));
 
-const METRICS = buildMaturityMetrics({
-  dates: {},
-  statuses: [],
-  billingStatuses: [],
-  providers: [],
-});
+const METRICS = buildMaturityMetrics(makeDashboardFilters());
 
 describe("MaturityTab", () => {
   it("shows nothing until the metrics arrive", () => {

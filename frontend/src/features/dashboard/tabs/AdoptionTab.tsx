@@ -18,6 +18,7 @@ import { useDashboardFilters } from "../components/DashboardFiltersContext";
 import { MetricPanel } from "../components/MetricPanel";
 import { PanelOrganizationsLink } from "../components/PanelOrganizationsLink";
 import { LinkedFilters } from "../components/PickedFilters";
+import { formatCount } from "../formatCount";
 import { NoDatasourcesGrid } from "./NoDatasourcesGrid";
 import { TopSpendGrid } from "./TopSpendGrid";
 
@@ -26,8 +27,6 @@ const ACTIVE_WITHOUT_DATASOURCES: Partial<LinkedFilters> = {
   statuses: ["active"],
   datasources: "none",
 };
-
-const formatCount = (n: number) => n.toLocaleString("en-US");
 
 export function AdoptionTab() {
   const tDashboard = useFixedT("dashboard");

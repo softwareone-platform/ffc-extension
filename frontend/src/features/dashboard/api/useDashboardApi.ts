@@ -14,16 +14,23 @@ import { mockResponse } from "~shared/utils/mockResponse";
 // filters; delete the `mock/` folder with the swap.
 
 import { DashboardFilters } from "../components/DashboardFiltersContext";
+import { buildAccessMetrics } from "../mock/accessMetrics";
 import { buildAdoptionMetrics } from "../mock/adoptionMetrics";
 import { buildConsumptionMetrics } from "../mock/consumptionMetrics";
 import { buildMaturityMetrics } from "../mock/maturityMetrics";
-import { AdoptionMetrics, ConsumptionMetrics, MaturityMetrics } from "./model";
+import { AccessMetrics, AdoptionMetrics, ConsumptionMetrics, MaturityMetrics } from "./model";
 
 // 600 ms is slow enough that the dashboard loading overlay is visibly present on filter
 // changes — demos the "fetching new data" affordance without feeling broken.
 const MOCK_DELAY_MS = 600;
 
 export function useDashboardApi() {
+  const getAccessMetrics = useCallback(
+    (filters: DashboardFilters): Promise<AxiosResponse<AccessMetrics>> =>
+      mockResponse(buildAccessMetrics(filters), MOCK_DELAY_MS),
+    [],
+  );
+
   const getAdoptionMetrics = useCallback(
     (filters: DashboardFilters): Promise<AxiosResponse<AdoptionMetrics>> =>
       mockResponse(buildAdoptionMetrics(filters), MOCK_DELAY_MS),
@@ -43,7 +50,7 @@ export function useDashboardApi() {
   );
 
   return useMemo(
-    () => ({ getAdoptionMetrics, getConsumptionMetrics, getMaturityMetrics }),
-    [getAdoptionMetrics, getConsumptionMetrics, getMaturityMetrics],
+    () => ({ getAccessMetrics, getAdoptionMetrics, getConsumptionMetrics, getMaturityMetrics }),
+    [getAccessMetrics, getAdoptionMetrics, getConsumptionMetrics, getMaturityMetrics],
   );
 }

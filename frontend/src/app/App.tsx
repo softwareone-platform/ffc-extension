@@ -11,6 +11,9 @@ const MainLayout = lazy(() => import("~app/layouts").then((m) => ({ default: m.M
 const Dashboard = lazy(() =>
   import("~features/dashboard/Dashboard").then((m) => ({ default: m.Dashboard })),
 );
+const AccessTab = lazy(() =>
+  import("~features/dashboard/tabs/AccessTab").then((m) => ({ default: m.AccessTab })),
+);
 const AdoptionTab = lazy(() =>
   import("~features/dashboard/tabs/AdoptionTab").then((m) => ({ default: m.AdoptionTab })),
 );
@@ -64,6 +67,7 @@ export function App() {
             <Route path={DASHBOARD_SEGMENTS.consumption} element={<ConsumptionTab />} />
             <Route path={DASHBOARD_SEGMENTS.health} element={<HealthTab />} />
             <Route path={DASHBOARD_SEGMENTS.maturity} element={<MaturityTab />} />
+            <Route path={DASHBOARD_SEGMENTS.access} element={<AccessTab />} />
           </Route>
         )}
         <Route path={"organizations/*"} element={<Organizations />} />
