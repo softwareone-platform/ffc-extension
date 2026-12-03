@@ -188,15 +188,17 @@ Each mock file exports a **spy** (`mockUseX`) and a **module shape**
 `frontend/src/features/organizations/details/data-sources/`. Coverage floor:
 85% (`docs/conventions/testing.md`).
 
-A spec whose imports reach the chart wrappers stubs the `@amcharts/amcharts5`
-modules with `jest.mock` (`features/dashboard/components/FilterSidebar.spec.tsx`);
-a second such spec moves the stubs into `jest.config.js` `moduleNameMapper`.
+`jest.config.js` maps `@amcharts/amcharts5` to an empty stub. A spec that
+renders `XyChart` or `DonutChart` mocks the wrapper file with
+`~test-utils/mocks/chartWrappers`, or the real one calls into the stub.
 
 ### Mocked API
 
 The dashboard has no backend yet. `features/dashboard/api/useDashboardApi.ts`
-answers from `features/dashboard/mock/*.json` through `mockResponse`; each
-getter is the one line to swap for `http<T>()`. The dashboard sits behind
+answers through `mockResponse`; each getter is the one line to swap for
+`http<T>()`. Every card is counted from one file,
+`features/dashboard/mock/organizations.json`, by the builders beside it — a
+new card adds a field to those records, never a second fixture. The dashboard sits behind
 `FEATURE_FLAGS.dashboard` (on by default); `localStorage` key
 `ffc.flag.dashboard` set to `false` hides it after a reload.
 
