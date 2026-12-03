@@ -1,11 +1,12 @@
 import { InlineNotification } from "@swo/design-system/notification";
-import { NO_VALUE, useFormatDate } from "@swo/design-system/utils";
+import { NO_VALUE } from "@swo/design-system/utils";
 
 import { Organization } from "~features/organizations/api/model";
 import { InlineErrorNotification } from "~shared/components/error/InlineErrorNotification";
 import { Modal } from "~shared/components/modal/Modal";
 import { ModalCloseResult } from "~shared/components/modal/types";
 import { useFixedT } from "~shared/hooks/useFixedT";
+import { useFormatDate } from "~shared/hooks/useFormatDate";
 
 import { useDeleteOrganizationController } from "./hooks/useDeleteOrganizationController";
 

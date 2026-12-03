@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { render, screen } from "@testing-library/react";
 
 import { makeOrganization, triggerModalCancel, triggerModalSubmit } from "~test-utils";
-import { mockDesignSystemUtils } from "~test-utils/mocks/designSystemUtils";
+import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 import {
   mockInlineErrorNotification,
   mockSharedInlineErrorNotification,
@@ -21,8 +21,6 @@ type MockInlineNotificationProps = ComponentProps<
 const mockUseDeleteController = jest.fn() as jest.MockedFunction<
   typeof useDeleteOrganizationController
 >;
-const mockFormatDate = jest.fn((v: unknown) => `date(${String(v)})`);
-const mockUseFormatDate = jest.fn(() => mockFormatDate);
 
 jest.mock("~shared/components/modal/Modal", () => mockSharedModal);
 
@@ -37,10 +35,7 @@ jest.mock("@swo/design-system/notification", () => ({
   ),
 }));
 
-jest.mock("@swo/design-system/utils", () => ({
-  ...mockDesignSystemUtils,
-  useFormatDate: () => mockUseFormatDate(),
-}));
+jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
 
 jest.mock("./hooks/useDeleteOrganizationController", () => ({
   useDeleteOrganizationController: (...args: Parameters<typeof useDeleteOrganizationController>) =>
