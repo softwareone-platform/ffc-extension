@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import { Button } from "@swo/design-system/button";
 import { Checkbox } from "@swo/design-system/checkbox";
-import { Divider } from "@swo/design-system/divider";
 import { Icon } from "@swo/design-system/icon";
 
 import { InlineTag } from "~shared/components/InlineTag";
@@ -214,8 +213,6 @@ export function FilterSidebar() {
           </div>
 
           <OrganizationsLink />
-
-          <Divider className={"ffc-filter-bar__divider"} />
 
           <Button
             type={"outline"}

@@ -202,16 +202,6 @@
       flex: 1 1 auto;
     }
   }
-
-  &__divider {
-    align-self: stretch;
-  }
-
-  // The DS Divider pads its line 24px top and bottom; on top of the 16px group gap that left
-  // ~65px around each divider. The extra class beats the DS module class on specificity.
-  & &__divider {
-    padding-block: 0;
-  }
 }
 
 // Multi-select pattern: labelled trigger button with a comma-separated summary; opens a
