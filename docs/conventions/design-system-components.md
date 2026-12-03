@@ -70,9 +70,9 @@ the figure or its link is mock data). It renders `InlineTag`
 `·`); put the same component inside any other label, legend or button that
 needs the note instead of writing "(mock)" into the translation.
 
-**`KpiTile` colour** — `trend` colours the label and value green or red;
-pass `color` (a CSS colour) to colour the value alone when the tile stands
-for a chart series and should match its swatch.
+**`KpiTile` colour** — only the value is ever coloured, the label stays
+muted. `trend` colours it green or red; pass `color` (a CSS colour) when the
+tile stands for a chart series and should match its swatch.
 
 ## Grid
 
