@@ -51,7 +51,7 @@ export type ConsumptionMetrics = {
 export type OrganizationWithoutDatasources = {
   id: string;
   organizationName: string;
-  /** ISO 8601 date the organization was created (e.g. `2026-10-02`). */
+  /** ISO 8601 UTC datetime the organization was created. */
   createdAt: string;
   billingStatus: BillingStatus;
 };
@@ -72,7 +72,10 @@ export type AdoptionMetrics = {
     terminated: number;
     deleted: number;
     statusDistribution: DistributionSlice[];
-    /** Organisations per status at each month's end; the tail row matches the counts above. */
+    /**
+     * Organisations per status at each month's end, by the status they had then; the tail row
+     * matches the counts above.
+     */
     byStatus: MetricPoint[];
   };
   datasources: {
@@ -93,13 +96,24 @@ export type AdoptionMetrics = {
     trial: number;
     paid: number;
     distribution: DistributionSlice[];
+    /** Organisations per plan at each month's end; the tail row matches `trial` and `paid`. */
     monthlyTrend: MetricPoint[];
   };
 };
 
+/** The FinOps maturity levels, lowest first; a level's number is its index here. */
+export const MATURITY_LEVEL_KEYS = [
+  "registered",
+  "connected",
+  "visible",
+  "optimizing",
+  "operationalized",
+] as const;
+
 export type MaturityRow = {
   id: string;
   organizationName: string;
+  /** Index into `MATURITY_LEVEL_KEYS`. */
   level: number;
   dataSources: number;
   hasConsumption: boolean;
@@ -110,9 +124,12 @@ export type MaturityRow = {
 };
 
 export type MaturityMetrics = {
-  /** Absolute org counts per maturity level — sum should match the latest total org population. */
+  /** Organisations per maturity level today; the values sum to `rows.length`. */
   distribution: DistributionSlice[];
+  /** The same counts split by the half-year the organisation was created in (`2026 H1`). */
   byLevel: MetricPoint[];
+  /** Organisations per level at each month's end; the tail row matches `distribution`. */
   progression: MetricPoint[];
+  /** One row per organisation the filters leave. */
   rows: MaturityRow[];
 };

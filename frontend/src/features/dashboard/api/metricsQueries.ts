@@ -11,14 +11,9 @@ function createMetricsQuery<T>(key: string, select: (api: DashboardApi) => Fetch
   return function useMetricsQuery() {
     const { filters } = useDashboardFilters();
     const fetcher = select(useDashboardApi());
-    // The numbers follow one date range only, Created before Updated. Keyed on both, a change
-    // to the other one would refetch the same numbers.
-    const { created, updated } = filters.dates;
-    const dates = created ? { created } : updated ? { updated } : {};
-    const queried = { ...filters, dates };
     return useQuery({
-      queryKey: ["Dashboard", key, queried] as const,
-      queryFn: async () => (await fetcher(queried)).data,
+      queryKey: ["Dashboard", key, filters] as const,
+      queryFn: async () => (await fetcher(filters)).data,
       // Keep the previous payload rendered while the next one is in flight — prevents the
       // `if (!data) return null` guard in each tab from unmounting the whole panel grid
       // (amCharts restarts its load animation on remount) every time a filter changes.
