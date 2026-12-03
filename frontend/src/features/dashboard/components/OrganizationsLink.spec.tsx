@@ -5,7 +5,6 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { mockDesignSystemButton } from "~test-utils/mocks/designSystemButton";
 
 import { DashboardFilters, DashboardFiltersContext } from "./DashboardFiltersContext";
-import { defaultDateRange } from "./dateRanges";
 import { OrganizationsLink } from "./OrganizationsLink";
 
 jest.mock("@swo/design-system/button", () => mockDesignSystemButton);
@@ -15,10 +14,11 @@ function LocationProbe() {
   return <output data-testid="location">{`${pathname}${search}`}</output>;
 }
 
+const YEAR = { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31) };
+
 function renderLink(picks: Partial<DashboardFilters> = {}) {
   const filters: DashboardFilters = {
-    ...defaultDateRange(),
-    dateFields: [],
+    dates: {},
     statuses: [],
     billingStatuses: [],
     providers: [],
@@ -66,18 +66,18 @@ describe("OrganizationsLink", () => {
     expect(url.search).toBe("");
   });
 
-  it("counts the picked options beside the button, the date range once when a date field is ticked", () => {
+  it("counts the picked options beside the button, each ticked date field once", () => {
     renderLink({
-      dateFields: ["created", "updated"],
+      dates: { created: YEAR, updated: YEAR },
       statuses: ["active", "terminated"],
       providers: ["azure"],
     });
 
-    expect(screen.getByRole("button", { name: "details" })).toHaveTextContent("4");
+    expect(screen.getByRole("button", { name: "details" })).toHaveTextContent("5");
   });
 
-  it("leaves the date range out of the count when no date field is ticked", () => {
-    renderLink({ statuses: ["active"] });
+  it("leaves a ticked date field out of the count until it has a range", () => {
+    renderLink({ dates: { created: null }, statuses: ["active"] });
 
     expect(screen.getByRole("button", { name: "details" })).toHaveTextContent("1");
   });
@@ -90,9 +90,7 @@ describe("OrganizationsLink", () => {
 
   it("lists each picked filter with its values once the details button is clicked", async () => {
     renderLink({
-      from: new Date(2026, 0, 1),
-      to: new Date(2026, 11, 31),
-      dateFields: ["created"],
+      dates: { created: YEAR, updated: { from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) } },
       billingStatuses: ["paid", "trial"],
     });
 
@@ -102,7 +100,8 @@ describe("OrganizationsLink", () => {
       .getAllByRole("term")
       .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
     expect(items).toEqual([
-      ["dateRange", "created: 01.01.26 - 31.12.26"],
+      ["created", "01.01.2026 - 31.12.2026"],
+      ["updated", "01.06.2026 - 30.06.2026"],
       ["billingStatus", "paid, trial"],
     ]);
   });

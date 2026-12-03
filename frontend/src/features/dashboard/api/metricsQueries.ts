@@ -11,9 +11,11 @@ function createMetricsQuery<T>(key: string, select: (api: DashboardApi) => Fetch
   return function useMetricsQuery() {
     const { filters } = useDashboardFilters();
     const fetcher = select(useDashboardApi());
-    // The date-field pick only shapes the Organizations link; out of the key, ticking it
-    // doesn't refetch the same numbers.
-    const queried = { ...filters, dateFields: [] };
+    // The numbers follow one date range only, Created before Updated. Keyed on both, a change
+    // to the other one would refetch the same numbers.
+    const { created, updated } = filters.dates;
+    const dates = created ? { created } : updated ? { updated } : {};
+    const queried = { ...filters, dates };
     return useQuery({
       queryKey: ["Dashboard", key, queried] as const,
       queryFn: async () => (await fetcher(queried)).data,
