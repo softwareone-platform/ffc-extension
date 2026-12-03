@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { format, subDays } from "date-fns";
 
 import { mockDesignSystemGrid, mockUseGridInMemory } from "~test-utils/mocks/designSystemGrid";
 
@@ -17,7 +18,13 @@ const ROWS: OrganizationWithoutDatasources[] = Array.from({ length: 12 }, (_, in
   billingStatus: "paid",
 }));
 
+const TODAY = new Date(2026, 11, 3, 12);
+
 describe("NoDatasourcesGrid", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("lists only the ten organizations longest without a datasource, oldest first", () => {
     render(<NoDatasourcesGrid rows={ROWS} />);
 
@@ -34,6 +41,21 @@ describe("NoDatasourcesGrid", () => {
       "org-3",
       "org-2",
     ]);
+  });
+
+  it.each([
+    [21, "high"],
+    [20, "medium"],
+    [7, "medium"],
+    [6, "low"],
+  ])("rates %i days without a datasource as %s priority", (days, priority) => {
+    jest.useFakeTimers().setSystemTime(TODAY);
+    const createdAt = format(subDays(TODAY, days), "yyyy-MM-dd");
+
+    render(<NoDatasourcesGrid rows={[{ ...ROWS[0], createdAt }]} />);
+
+    const [rows] = mockUseGridInMemory.mock.lastCall!;
+    expect(rows).toEqual([expect.objectContaining({ daysSinceCreation: days, priority })]);
   });
 
   it("hides the toolbar and the footer, as there is nothing to page through", () => {

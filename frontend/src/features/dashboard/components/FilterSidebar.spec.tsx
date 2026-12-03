@@ -12,11 +12,6 @@ type PickerProps = ComponentProps<typeof DateRangePicker>;
 
 const mockDateRangePicker = jest.fn() as jest.MockedFunction<(props: PickerProps) => void>;
 
-// `chartConfig.ts` reaches amCharts through the chart wrappers, and amCharts ships ESM only.
-jest.mock("@amcharts/amcharts5", () => ({}));
-jest.mock("@amcharts/amcharts5/themes/Animated", () => ({}));
-jest.mock("@amcharts/amcharts5/xy", () => ({}));
-jest.mock("@amcharts/amcharts5/percent", () => ({}));
 jest.mock("./DateRangePicker", () => ({
   DateRangePicker: (props: PickerProps) => {
     mockDateRangePicker(props);

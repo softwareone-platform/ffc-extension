@@ -75,6 +75,9 @@ Globally activated in [`frontend/jest.setup.js`](../../frontend/jest.setup.js):
 - `@mpt-extension/sdk` — `{ setup, http }` stubs (the package is ESM-only and
   cannot be resolved in the CJS jest runtime).
 - `~shared/hooks/useFixedT` — identity function; `t("key")` returns `"key"`.
+- `@amcharts/amcharts5` and its subpaths — mapped to an empty stub by
+  `moduleNameMapper` (the package is ESM-only). A spec that renders a chart mocks
+  the wrapper itself with `~test-utils/mocks/chartWrappers`.
 
 Also globally stubbed: `TextEncoder` / `TextDecoder` (needed at
 `react-router-dom` import time) and `ResizeObserver` (design-system expects
