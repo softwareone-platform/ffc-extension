@@ -25,27 +25,36 @@ export function MetricPanel({
   action,
   children,
 }: MetricPanelProps) {
+  const tiles = kpis && (
+    <div className={"ffc-kpi-row"}>
+      {kpis.map((kpi) => (
+        <KpiTile key={kpi.label} {...kpi} />
+      ))}
+    </div>
+  );
+
   return (
     <Panel title={title} className={className} action={action}>
       {description && <p className={"ffc-panel__description"}>{description}</p>}
-      {kpis && (
-        <div className={"ffc-kpi-row"}>
-          {kpis.map((kpi) => (
-            <KpiTile key={kpi.label} {...kpi} />
-          ))}
-        </div>
-      )}
-      {/* Without an aside the trend takes the panel's full width. */}
+      {/* An aside runs beside the tiles and the trend; without one they take the full width. */}
       {aside ? (
         <div className={"ffc-chart-split"}>
-          {trend && <div>{trend}</div>}
+          {(tiles || trend) && (
+            <div>
+              {tiles}
+              {trend}
+            </div>
+          )}
           <div className={"ffc-chart-split__aside"}>
             {asideLabel && <span className={"ffc-chart-split__aside-label"}>{asideLabel}</span>}
             {aside}
           </div>
         </div>
       ) : (
-        trend
+        <>
+          {tiles}
+          {trend}
+        </>
       )}
       {children}
     </Panel>

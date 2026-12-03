@@ -3,11 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import { mockDesignSystemButton } from "~test-utils/mocks/designSystemButton";
+import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 
 import { DashboardFilters, DashboardFiltersContext } from "./DashboardFiltersContext";
 import { PanelOrganizationsLink, PanelOrganizationsLinkProps } from "./PanelOrganizationsLink";
 
 jest.mock("@swo/design-system/button", () => mockDesignSystemButton);
+// The real icon sets state after it mounts, outside the render the spec waits for.
+jest.mock("@swo/design-system/icon", () => ({ Icon: () => null }));
+jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
 
 function LocationProbe() {
   const { pathname, search } = useLocation();
@@ -15,7 +19,7 @@ function LocationProbe() {
 }
 
 function renderLink(
-  picks: Partial<DashboardFilters>,
+  picks: Partial<DashboardFilters> = {},
   narrowTo?: PanelOrganizationsLinkProps["narrowTo"],
 ) {
   const filters: DashboardFilters = {
@@ -71,5 +75,35 @@ describe("PanelOrganizationsLink", () => {
       { operator: "eq", field: "billing_status", value: "trial" },
       { operator: "eq", field: "datasources", value: "none" },
     ]);
+  });
+
+  it("counts what the link carries before it, the panel's own filter included", () => {
+    renderLink(
+      { statuses: ["terminated", "deleted"], providers: ["azure"] },
+      { statuses: ["active"], datasources: "none" },
+    );
+
+    expect(screen.getByRole("button", { name: "carried" })).toHaveTextContent("3");
+  });
+
+  it("lists each carried filter with its values once the counter is clicked", async () => {
+    renderLink({ billingStatuses: ["trial"] }, { statuses: ["active"], datasources: "none" });
+
+    await userEvent.click(screen.getByRole("button", { name: "carried" }));
+
+    const items = screen
+      .getAllByRole("term")
+      .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
+    expect(items).toEqual([
+      ["organisationStatus", "active"],
+      ["billingStatus mockTag", "trial"],
+      ["datasources mockTag", "none"],
+    ]);
+  });
+
+  it("shows no counter when the link carries no filter", () => {
+    renderLink();
+
+    expect(screen.queryByRole("button", { name: "carried" })).not.toBeInTheDocument();
   });
 });

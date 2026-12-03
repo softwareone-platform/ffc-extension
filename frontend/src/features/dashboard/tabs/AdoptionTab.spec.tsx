@@ -9,6 +9,7 @@ import {
 } from "~test-utils/mocks/chartWrappers";
 import { mockDesignSystemButton } from "~test-utils/mocks/designSystemButton";
 import { mockDesignSystemCard } from "~test-utils/mocks/designSystemCard";
+import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 import { mockKpiTile, mockKpiTileModule } from "~test-utils/mocks/kpiTile";
 
 import type { useAdoptionMetricsApi } from "../api";
@@ -22,6 +23,9 @@ const mockUseAdoptionMetricsApi = jest.fn() as jest.MockedFunction<typeof useAdo
 
 jest.mock("@swo/design-system/button", () => mockDesignSystemButton);
 jest.mock("@swo/design-system/card", () => mockDesignSystemCard);
+// The real icon sets state after it mounts, outside the render the spec waits for.
+jest.mock("@swo/design-system/icon", () => ({ Icon: () => null }));
+jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
 jest.mock("~shared/components/charts/XyChart", () => mockXyChartModule);
 jest.mock("~shared/components/charts/DonutChart", () => mockDonutChartModule);
 jest.mock("~shared/components/panel/KpiTile", () => mockKpiTileModule);
@@ -126,6 +130,12 @@ describe("AdoptionTab", () => {
     expect(mockXyChart).toHaveBeenCalledWith(
       expect.objectContaining({ data: data.organizationsOverview.byStatus, stacked: true }),
     );
+  });
+
+  it("links only the spend table's header to the Organizations list, the tiles link the rest", () => {
+    renderTab();
+
+    expect(screen.getAllByRole("button", { name: "showInOrganizations" })).toHaveLength(1);
   });
 
   it("offers every organization without datasources when the table has rows", () => {

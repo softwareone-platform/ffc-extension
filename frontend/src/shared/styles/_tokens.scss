@@ -20,5 +20,8 @@ $space-xl: var(--spacing-4);
 // @swo/design-tokens ships no border-radius token; this matches the design system's cards.
 $radius-card: 8px;
 
+// Height of the DS `Navigation.HeaderBar`, which ships no token for it.
+$header-bar-height: 60px;
+
 // Breakpoint at which the two-column panel grid collapses to one.
 $panel-grid-breakpoint: 1100px;
