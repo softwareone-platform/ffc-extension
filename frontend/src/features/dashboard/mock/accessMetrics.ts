@@ -4,6 +4,7 @@ import {
   CLOUD_PROVIDERS,
   ENGAGEMENT_LEVELS,
   EngagementLevel,
+  HyperscalerCombination,
 } from "../api/model";
 import { DashboardFilters } from "../components/DashboardFiltersContext";
 import {
@@ -63,7 +64,7 @@ export function buildAccessMetrics(filters: DashboardFilters): AccessMetrics {
     ENGAGEMENT_LEVELS.map((level) => [level, zeroes(BILLING_STATUSES)]),
   ) as AccessMetrics["engagement"];
   const onProvider = zeroes(CLOUD_PROVIDERS);
-  const byCount = Array.from({ length: CLOUD_PROVIDERS.length + 1 }, () => 0);
+  const combinations = new Map<string, HyperscalerCombination>();
 
   const organizationRows = kept.map(({ organization, users, lastLogin, level }) => {
     const datasources = datasourcesOf(organization, providers);
@@ -72,7 +73,9 @@ export function buildAccessMetrics(filters: DashboardFilters): AccessMetrics {
     );
 
     engagement[level][organization.billingStatus] += 1;
-    byCount[used.length] += 1;
+    const combination = combinations.get(used.join()) ?? { providers: used, organizations: 0 };
+    combination.organizations += 1;
+    combinations.set(used.join(), combination);
     for (const provider of used) onProvider[provider] += 1;
 
     return {
@@ -93,7 +96,13 @@ export function buildAccessMetrics(filters: DashboardFilters): AccessMetrics {
 
   return {
     engagement,
-    hyperscalers: { organizations: onProvider, byCount },
+    hyperscalers: {
+      organizations: onProvider,
+      // Of two sets as large, the one on fewer providers comes first.
+      combinations: [...combinations.values()].sort(
+        (a, b) => b.organizations - a.organizations || a.providers.length - b.providers.length,
+      ),
+    },
     organizationRows,
     userRows: kept.flatMap(({ organization, users }) =>
       users.map((user) => ({

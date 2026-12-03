@@ -121,6 +121,6 @@ export const ENGAGEMENT_BY_PLAN_SERIES: XySeriesDef[] = [
   { field: "trial", name: "Trial", color: BILLING_COLOR.trial, kind: "column" },
 ];
 
-export const HYPERSCALER_COUNT_SERIES: XySeriesDef[] = [
+export const HYPERSCALER_COMBINATION_SERIES: XySeriesDef[] = [
   { field: "organizations", name: "Organizations", color: CHART_COLORS.blue, kind: "column" },
 ];

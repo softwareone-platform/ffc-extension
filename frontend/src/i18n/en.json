@@ -734,8 +734,7 @@
       "hyperscalers": {
         "title": "Hyperscalers Onboarded",
         "none": "None",
-        "count_one": "{{count}} hyperscaler",
-        "count_other": "{{count}} hyperscalers"
+        "only": "{{provider}} only"
       },
       "organizations": {
         "title": "Organizations: Access and Hyperscalers",

@@ -75,10 +75,31 @@ describe.each([...SHARED_PICKS, ...OWN_PICKS])(
       );
     });
 
-    it("counts every organization once by its number of hyperscalers", () => {
-      const { organizations: onProvider, byCount } = access.hyperscalers;
+    it("counts every organization once, under the set of hyperscalers its row names", () => {
+      const { combinations } = access.hyperscalers;
 
-      expect(total(byCount)).toBe(access.organizationRows.length);
+      expect(total(combinations.map(({ organizations }) => organizations))).toBe(
+        access.organizationRows.length,
+      );
+      expect(combinations.map(({ organizations }) => organizations)).toEqual(
+        combinations.map(
+          ({ providers }) =>
+            access.organizationRows.filter((row) => row.providers.join() === providers.join())
+              .length,
+        ),
+      );
+    });
+
+    it("lists only the sets of hyperscalers some organization is on, largest first", () => {
+      const counts = access.hyperscalers.combinations.map(({ organizations }) => organizations);
+
+      expect(counts.filter((count) => count === 0)).toEqual([]);
+      expect(counts).toEqual([...counts].sort((a, b) => b - a));
+    });
+
+    it("counts an organization under every hyperscaler its row names", () => {
+      const { organizations: onProvider } = access.hyperscalers;
+
       expect(CLOUD_PROVIDERS.map((provider) => onProvider[provider])).toEqual(
         CLOUD_PROVIDERS.map(
           (provider) =>
@@ -107,7 +128,9 @@ describe.each(SHARED_PICKS)("the Users & Access metrics with %s", (_name, filter
   });
 
   it("counts the datasources the Adoption tab counts", () => {
-    expect(access.hyperscalers.byCount[0]).toBe(adoption.datasources.orgsWithoutDatasources);
+    const onNone = access.hyperscalers.combinations.find(({ providers }) => providers.length === 0);
+
+    expect(onNone?.organizations ?? 0).toBe(adoption.datasources.orgsWithoutDatasources);
     expect(total(access.organizationRows.map((row) => row.dataSources))).toBe(
       adoption.datasources.datasourceCount,
     );
@@ -140,7 +163,9 @@ describe("the Users & Access metrics reacting to a pick", () => {
 
     expect(new Set(organizationRows.flatMap((row) => row.providers))).toEqual(new Set(["azure"]));
     expect(hyperscalers.organizations).toMatchObject({ aws: 0, gcp: 0 });
-    expect(hyperscalers.byCount).toEqual([0, organizationRows.length, 0, 0]);
+    expect(hyperscalers.combinations).toEqual([
+      { providers: ["azure"], organizations: organizationRows.length },
+    ]);
   });
 
   it("calls an organization dormant when nobody has logged in", () => {
@@ -204,6 +229,6 @@ describe("the Users & Access metrics reacting to a pick", () => {
 
     expect(access.organizationRows).toEqual([]);
     expect(access.userRows).toEqual([]);
-    expect(total(access.hyperscalers.byCount)).toBe(0);
+    expect(access.hyperscalers.combinations).toEqual([]);
   });
 });
