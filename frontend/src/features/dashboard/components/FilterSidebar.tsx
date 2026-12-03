@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { ReactNode, useId, useState } from "react";
 
+import { Button } from "@swo/design-system/button";
 import { Checkbox } from "@swo/design-system/checkbox";
 import { Divider } from "@swo/design-system/divider";
 import { Icon } from "@swo/design-system/icon";
@@ -70,21 +71,38 @@ function CheckboxGroup<T extends string>({
   );
 }
 
+// A titled set of filters; the title says which pages the filters in it reach.
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+
+  return (
+    <div role={"group"} aria-labelledby={titleId} className={"ffc-filter-bar__section"}>
+      <span id={titleId} className={"ffc-filter-bar__group-label"}>
+        {title}
+      </span>
+      {children}
+    </div>
+  );
+}
+
 /**
  * Persistent left-column filter panel for the dashboard, modelled on the SWO `Navigation.SideNav`
  * (250px expanded / 72px collapsed with a floating circular collapse button on the right edge).
  * The date range is a pair of SWO `DatePicker`s with preset buttons, and the
- * multi-value filters are DS `Checkbox` groups. Every change commits directly to `DashboardFiltersContext` so the
- * dashboard updates live; the previous payload stays visible via react-query's
- * `keepPreviousData` so there's no flash while the next fetch is in flight.
+ * multi-value filters are DS `Checkbox` groups. The filters sit in two groups: the ones only the
+ * dashboard reads, and the ones "Show in Organizations" carries to that list. Every change
+ * commits directly to `DashboardFiltersContext` so the dashboard updates live; the previous
+ * payload stays visible via react-query's `keepPreviousData` so there's no flash while the next
+ * fetch is in flight.
  */
 export function FilterSidebar() {
   const tFilters = useFixedT("dashboard:filters");
+  const tGroups = useFixedT("dashboard:filters:groups");
   const tStatus = useFixedT("dashboard:filters:status");
   const tBilling = useFixedT("dashboard:filters:billing");
   const tProvider = useFixedT("dashboard:filters:provider");
 
-  const { filters, setFilters } = useDashboardFilters();
+  const { filters, setFilters, resetFilters } = useDashboardFilters();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const statusOptions: FilterOption<OrganisationStatus>[] = ORGANISATION_STATUSES.map((status) => ({
@@ -143,49 +161,62 @@ export function FilterSidebar() {
 
       {!isCollapsed && (
         <div id={"ffc-filter-bar-body"} className={"ffc-filter-bar__body-inner"}>
-          <div className={"ffc-filter-bar__group"}>
-            {/* Remounts when the range returns to the default (e.g. Reset), so a "Custom date"
-                choice left over from before doesn't stay selected. */}
-            <DateRangePicker
-              key={describeRange(filters) === "default" ? "default" : "picked"}
-              label={tFilters("dateRange")}
-              value={{ from: filters.from, to: filters.to }}
-              onChange={(range) => setFilters({ ...filters, ...range })}
-            />
-          </div>
+          <FilterGroup title={tGroups("dashboardOnly")}>
+            <div className={"ffc-filter-bar__group"}>
+              {/* Remounts when the range returns to the default (e.g. Reset), so a "Custom date"
+                  choice left over from before doesn't stay selected. */}
+              <DateRangePicker
+                key={describeRange(filters) === "default" ? "default" : "picked"}
+                label={tFilters("dateRange")}
+                value={{ from: filters.from, to: filters.to }}
+                onChange={(range) => setFilters({ ...filters, ...range })}
+              />
+            </div>
+          </FilterGroup>
 
           <Divider className={"ffc-filter-bar__divider"} />
 
-          <div className={"ffc-filter-bar__group"}>
-            <CheckboxGroup
-              label={tFilters("organisationStatus")}
-              options={statusOptions}
-              value={filters.statuses}
-              onChange={(statuses) => setFilters({ ...filters, statuses })}
-            />
-          </div>
+          <FilterGroup title={tGroups("dashboardAndOrganizations")}>
+            <div className={"ffc-filter-bar__group"}>
+              <CheckboxGroup
+                label={tFilters("organisationStatus")}
+                options={statusOptions}
+                value={filters.statuses}
+                onChange={(statuses) => setFilters({ ...filters, statuses })}
+              />
+            </div>
 
-          <div className={"ffc-filter-bar__group"}>
-            <CheckboxGroup
-              label={tFilters("billingStatus")}
-              options={billingOptions}
-              value={filters.billingStatuses}
-              onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
-            />
-          </div>
+            <div className={"ffc-filter-bar__group"}>
+              <CheckboxGroup
+                label={tFilters("billingStatus")}
+                options={billingOptions}
+                value={filters.billingStatuses}
+                onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
+              />
+            </div>
 
-          <div className={"ffc-filter-bar__group"}>
-            <CheckboxGroup
-              label={tFilters("cloudProvider")}
-              options={providerOptions}
-              value={filters.providers}
-              onChange={(providers) => setFilters({ ...filters, providers })}
-            />
-          </div>
+            <div className={"ffc-filter-bar__group"}>
+              <CheckboxGroup
+                label={tFilters("cloudProvider")}
+                options={providerOptions}
+                value={filters.providers}
+                onChange={(providers) => setFilters({ ...filters, providers })}
+              />
+            </div>
+
+            <OrganizationsLink />
+          </FilterGroup>
 
           <Divider className={"ffc-filter-bar__divider"} />
 
-          <OrganizationsLink />
+          <Button
+            type={"outline"}
+            className={"ffc-filter-bar__action"}
+            onClick={resetFilters}
+            isDisabled={activeCount === 0}
+          >
+            {tFilters("reset")}
+          </Button>
         </div>
       )}
     </aside>
