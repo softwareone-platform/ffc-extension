@@ -132,6 +132,7 @@ a deployed environment — `e2e/CLAUDE.md` has its rules and `ENVIRONMENT`.
 | Entity events / timestamps | `~shared/components/events/EntityEvents`, `~shared/components/timestamps/EventTimestamps` | `EntityEvents`, `EventTimestamps`                                                                           |
 | CardSection                | `~shared/components/CardSection`                                                          | `CardSection` (layout wrapper around DS Card)                                                               |
 | EntityProperties           | `~shared/components/EntityProperties`                                                     | `EntityProperties` (two-column property list)                                                               |
+| InlineTag                  | `~shared/components/InlineTag`                                                            | `InlineTag` (italic "· note" after a label, e.g. the mock marker; styled by `.ffc-inline-tag`)              |
 
 Browse `frontend/src/shared/components/` for the rest (`error`,
 `entity-status-chip`, `custom-icons`, `RouteGuard`, `SelectAffiliateList`).
@@ -145,10 +146,11 @@ Shared presentation classes use `.ffc-*`, defined in
 — read it for modifiers. Per-component styling stays in CSS Modules
 (`<Component>.module.scss`).
 
-- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-4`, `--span-5`, `--span-7`, `--span-8`), `.ffc-empty-panel`
+- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-5`, `--span-7`), `.ffc-empty-panel`
 - **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi`
 - **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`)
 - **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-filter-bar__action`, `.ffc-filter-details` (`--wide`)
+- **Text:** `.ffc-inline-tag`
 
 ## Shared hooks (`~shared/hooks/*`)
 

@@ -46,7 +46,6 @@ describe.each(PICKS)("the dashboard metrics with %s", (_name, filters) => {
   const maturity = buildMaturityMetrics(filters);
 
   it("counts the same organizations on every tab", () => {
-    expect(adoption.organizationsOverview.total).toBe(organizations.length);
     expect(tail(adoption.adoptionFunnel).created).toBe(organizations.length);
     expect(total(valuesOf(consumption.coverageDistribution))).toBe(organizations.length);
     expect(total(valuesOf(consumption.usageDistribution))).toBe(organizations.length);
@@ -70,11 +69,9 @@ describe.each(PICKS)("the dashboard metrics with %s", (_name, filters) => {
   });
 
   it("ends the status bars on the status tiles", () => {
-    const { active, terminated, deleted, byStatus, statusDistribution } =
-      adoption.organizationsOverview;
+    const { active, terminated, deleted, byStatus } = adoption.organizationsOverview;
 
     expect(tail(byStatus)).toMatchObject({ active, terminated, deleted });
-    expect(valuesOf(statusDistribution)).toEqual([active, terminated, deleted]);
     expect(active + terminated + deleted).toBe(organizations.length);
   });
 

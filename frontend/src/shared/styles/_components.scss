@@ -191,17 +191,6 @@
       right: 0;
     }
   }
-
-  &__actions {
-    display: flex;
-    align-items: stretch;
-    gap: $space-sm;
-    margin-top: $space-xs;
-
-    > * {
-      flex: 1 1 auto;
-    }
-  }
 }
 
 // Multi-select pattern: labelled trigger button with a comma-separated summary; opens a
@@ -413,9 +402,8 @@
   gap: $space-xl;
 }
 
-// Responsive 12-column panel grid. Panels default to span 6 (half width); use `--span-4` /
-// `--span-8` or `--span-5` / `--span-7` modifiers for asymmetric rows, or `--full` for a
-// row-spanning panel.
+// Responsive 12-column panel grid. Panels default to span 6 (half width); use the
+// `--span-5` / `--span-7` modifiers for an asymmetric row, or `--full` for a row-spanning panel.
 .ffc-panel-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -444,14 +432,6 @@
 
   &--full {
     grid-column: 1 / -1;
-  }
-
-  &--span-4 {
-    grid-column: span 4;
-  }
-
-  &--span-8 {
-    grid-column: span 8;
   }
 
   // 7 / 5 fits a five-column grid beside a three-column one without truncating either.

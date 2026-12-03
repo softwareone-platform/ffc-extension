@@ -47,13 +47,7 @@ export function buildAdoptionMetrics(filters: DashboardFilters): AdoptionMetrics
 
   return {
     organizationsOverview: {
-      total: organizations.length,
       ...byStatus,
-      statusDistribution: [
-        { category: "Active", value: byStatus.active },
-        { category: "Terminated", value: byStatus.terminated },
-        { category: "Deleted", value: byStatus.deleted },
-      ],
       byStatus: monthlyRows((end) => {
         const row = zeroes(ORGANISATION_STATUSES);
         for (const organization of createdBy(anyStatus, end)) {
