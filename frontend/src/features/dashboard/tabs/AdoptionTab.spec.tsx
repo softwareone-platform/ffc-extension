@@ -59,6 +59,7 @@ function renderTab(
 const tileLabels = () => mockKpiTile.mock.calls.map(([props]) => props.label);
 const tile = (label: string) =>
   mockKpiTile.mock.calls.map(([props]) => props).find((props) => props.label === label);
+const legendNames = () => screen.getAllByRole("listitem").map((item) => item.textContent);
 
 describe("AdoptionTab", () => {
   it("shows nothing until the metrics arrive", () => {
@@ -84,6 +85,22 @@ describe("AdoptionTab", () => {
     expect(tileLabels()).toContain("overview:terminated");
     expect(tileLabels()).not.toContain("overview:active");
     expect(tileLabels()).not.toContain("overview:deleted");
+  });
+
+  it("lists every status in the legend under the status bars when none is picked", () => {
+    renderTab();
+
+    expect(legendNames()).toEqual(
+      expect.arrayContaining(["overview:active", "overview:terminated", "overview:deleted"]),
+    );
+  });
+
+  it("lists the picked statuses only in the legend under the status bars", () => {
+    renderTab({ statuses: ["terminated"] });
+
+    expect(legendNames()).toContain("overview:terminated");
+    expect(legendNames()).not.toContain("overview:active");
+    expect(legendNames()).not.toContain("overview:deleted");
   });
 
   it("links a status tile to the Organizations list on that status and the other picks", () => {
