@@ -148,7 +148,7 @@ Shared presentation classes use `.ffc-*`, defined in
 - **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-4`, `--span-5`, `--span-7`, `--span-8`), `.ffc-empty-panel`
 - **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi`
 - **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`)
-- **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-organizations-link`
+- **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-filter-bar__action`, `.ffc-filter-details` (`--wide`)
 
 ## Shared hooks (`~shared/hooks/*`)
 
@@ -187,6 +187,10 @@ Each mock file exports a **spy** (`mockUseX`) and a **module shape**
 (`mockXModule`) wired to call it. Reference specs, all three prelude sizes:
 `frontend/src/features/organizations/details/data-sources/`. Coverage floor:
 85% (`docs/conventions/testing.md`).
+
+A spec whose imports reach the chart wrappers stubs the `@amcharts/amcharts5`
+modules with `jest.mock` (`features/dashboard/components/FilterSidebar.spec.tsx`);
+a second such spec moves the stubs into `jest.config.js` `moduleNameMapper`.
 
 ### Mocked API
 
