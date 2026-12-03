@@ -15,13 +15,18 @@ import {
 } from "../chartConfig";
 import { useDashboardFilters, withDashboardFilters } from "../components/DashboardFiltersContext";
 import { MetricPanel } from "../components/MetricPanel";
+import { PanelOrganizationsLink } from "../components/PanelOrganizationsLink";
 import { NoDatasourcesGrid } from "./NoDatasourcesGrid";
 import { TopSpendGrid } from "./TopSpendGrid";
+
+// The follow-up table lists active organizations only, whatever status the sidebar picks.
+const ACTIVE_WITHOUT_DATASOURCES = { statuses: ["active"], withoutDatasources: true } as const;
 
 const formatCount = (n: number) => n.toLocaleString("en-US");
 
 export function AdoptionTab() {
   const tAdoption = useFixedT("dashboard:adoption");
+  const tLink = useFixedT("dashboard:filters:organizationsLink");
   const { data } = useAdoptionMetricsApi();
   const { filters } = useDashboardFilters();
 
@@ -30,6 +35,13 @@ export function AdoptionTab() {
   }
 
   const link = (path: string) => withDashboardFilters(path, filters);
+
+  const organizationsLink = (
+    <PanelOrganizationsLink
+      label={tAdoption("showInOrganizations")}
+      viewTitle={tLink("viewTitle")}
+    />
+  );
 
   const statusLegendItems = STATUS_LEGEND_KEYS.map((key, index) => ({
     name: tAdoption(`overview:${key}`),
@@ -55,6 +67,7 @@ export function AdoptionTab() {
         <MetricPanel
           title={tAdoption("datasources:title")}
           className={"ffc-panel--span-8"}
+          action={organizationsLink}
           kpis={[
             {
               label: tAdoption("datasources:datasourceCount"),
@@ -96,20 +109,35 @@ export function AdoptionTab() {
         />
 
         <Panel
-          title={tAdoption("noDatasources:title", {
-            count: data.organizationsWithoutDatasources.length,
-          })}
+          title={tAdoption("noDatasources:title")}
           className={"ffc-panel--span-7"}
+          // Nothing to show all of when the sidebar's picks leave the table empty.
+          action={
+            data.organizationsWithoutDatasources.length > 0 && (
+              <PanelOrganizationsLink
+                label={tAdoption("noDatasources:showAll", {
+                  count: data.organizationsWithoutDatasources.length,
+                })}
+                viewTitle={tAdoption("noDatasources:viewTitle")}
+                narrowTo={ACTIVE_WITHOUT_DATASOURCES}
+              />
+            )
+          }
         >
           <NoDatasourcesGrid rows={data.organizationsWithoutDatasources} />
         </Panel>
 
-        <Panel title={tAdoption("topSpend:title")} className={"ffc-panel--span-5"}>
+        <Panel
+          title={tAdoption("topSpend:title")}
+          className={"ffc-panel--span-5"}
+          action={organizationsLink}
+        >
           <TopSpendGrid rows={data.topOrganizationsBySpend} />
         </Panel>
 
         <MetricPanel
           title={tAdoption("trialVsPaid:title")}
+          action={organizationsLink}
           kpis={[
             {
               label: tAdoption("trialVsPaid:paid"),

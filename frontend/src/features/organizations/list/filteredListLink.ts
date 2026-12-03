@@ -24,7 +24,7 @@ const DATE_FIELDS = {
 
 type DateField = keyof typeof DATE_FIELDS;
 
-type ListFilters = {
+export type ListFilters = {
   /**
    * A range per date to match, first and last day both included; with several, any one of
    * them in its range is enough. A date without a range yet is left out.
@@ -35,6 +35,8 @@ type ListFilters = {
   billingStatuses: readonly string[];
   /** Mock: shown in the grid's filter, not sent to the API. */
   providers: readonly string[];
+  /** Mock: shown in the grid's filter, not sent to the API. */
+  withoutDatasources?: boolean;
 };
 
 const STATUSES: readonly OrganizationStatus[] = ["active", "terminated", "deleted"];
@@ -69,14 +71,15 @@ function rangeConditions(field: string, from: Date, to: Date): Expression[] {
 
 /** Path to the list on a temporary view with the given picks; the plain list when there are none. */
 export function organizationsWithFilters(
-  { dates, statuses, billingStatuses, providers }: ListFilters,
+  { dates, statuses, billingStatuses, providers, withoutDatasources = false }: ListFilters,
   title: string,
 ): string {
   const ranges = (Object.keys(DATE_FIELDS) as DateField[]).flatMap((dateField) => {
     const range = dates[dateField];
     return range ? [rangeConditions(DATE_FIELDS[dateField], range.from, range.to)] : [];
   });
-  if (ranges.length + statuses.length + billingStatuses.length + providers.length === 0) {
+  const picks = ranges.length + statuses.length + billingStatuses.length + providers.length;
+  if (picks === 0 && !withoutDatasources) {
     return PATHS.root;
   }
   const conditions: Expression[] = [
@@ -86,6 +89,9 @@ export function organizationsWithFilters(
       : [{ operator: "neq", field: "status", value: "deleted" } as const]),
     ...conditionsFor(MOCK_FILTER_FIELDS.billingStatus, MOCK_BILLING_STATUSES, billingStatuses),
     ...conditionsFor(MOCK_FILTER_FIELDS.cloudProvider, MOCK_CLOUD_PROVIDERS, providers),
+    ...(withoutDatasources
+      ? [{ operator: "eq", field: MOCK_FILTER_FIELDS.datasources, value: "none" } as const]
+      : []),
   ];
   // One `and` group per date field, each repeating the other conditions: the editor can't
   // nest an `or` inside an `and`.

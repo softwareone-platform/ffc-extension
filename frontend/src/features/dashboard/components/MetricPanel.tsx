@@ -10,6 +10,7 @@ type MetricPanelProps = {
   trend?: ReactNode;
   aside?: ReactNode;
   asideLabel?: string;
+  action?: ReactNode;
   children?: ReactNode;
 };
 
@@ -21,12 +22,13 @@ export function MetricPanel({
   trend,
   aside,
   asideLabel,
+  action,
   children,
 }: MetricPanelProps) {
   const hasSplit = Boolean(trend || aside);
 
   return (
-    <Panel title={title} className={className}>
+    <Panel title={title} className={className} action={action}>
       {description && <p className={"ffc-panel__description"}>{description}</p>}
       {kpis && (
         <div className={"ffc-kpi-row"}>

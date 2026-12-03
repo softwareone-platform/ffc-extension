@@ -43,6 +43,10 @@ Resolve via the active project's project bindings skill.
 padding / radius / background. Don't restate chrome in the panel's own class
 or you'll double-pad.
 
+**`Panel` action** — pass `action` to put a control (e.g. a button to the
+list behind the panel) at the right end of the title row; in a narrow panel
+the title wraps, not the action.
+
 **`KpiTile` linkable variant** — pass `linkTo` to wrap the Card in a
 `react-router-dom` `<Link>` with a chevron affordance and hover animation:
 

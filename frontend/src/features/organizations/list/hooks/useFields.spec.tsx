@@ -25,10 +25,11 @@ describe("useFields (organizations list)", () => {
       "status",
       "billing_status",
       "cloud_provider",
+      "datasources",
     ]);
   });
 
-  it.each(["billing_status", "cloud_provider"])(
+  it.each(["billing_status", "cloud_provider", "datasources"])(
     "offers the mock field '%s' for filtering only and keeps it out of the request",
     (name) => {
       const { result } = renderHook(() => useFields());

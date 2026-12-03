@@ -5,10 +5,12 @@ import type { Expression } from "@swo/design-system/grid";
 export const MOCK_FILTER_FIELDS = {
   billingStatus: "billing_status",
   cloudProvider: "cloud_provider",
+  datasources: "datasources",
 } as const;
 
 export const MOCK_BILLING_STATUSES = ["paid", "trial"] as const;
 export const MOCK_CLOUD_PROVIDERS = ["azure", "aws", "gcp"] as const;
+export const MOCK_DATASOURCE_STATES = ["none", "connected"] as const;
 
 // The grid leaves a condition out of the request when its transform returns nothing, while the
 // filter editor keeps showing it. The DS types the result as `Expression`, hence the cast.

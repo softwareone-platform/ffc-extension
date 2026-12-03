@@ -9,6 +9,7 @@ import {
   dropFromRequest,
   MOCK_BILLING_STATUSES,
   MOCK_CLOUD_PROVIDERS,
+  MOCK_DATASOURCE_STATES,
   MOCK_FILTER_FIELDS,
 } from "../mockFilterFields";
 
@@ -18,6 +19,7 @@ export function useFields() {
   const tDashboardFilters = useFixedT("dashboard:filters");
   const tBilling = useFixedT("dashboard:filters:billing");
   const tProvider = useFixedT("dashboard:filters:provider");
+  const tDatasources = useFixedT("dashboard:filters:datasourceState");
 
   return useMemo(
     (): GridFieldDefinition[] => [
@@ -79,7 +81,15 @@ export function useFields() {
         allowedOperations: ["Filter"],
         transformFilterOperation: dropFromRequest,
       },
+      {
+        name: MOCK_FILTER_FIELDS.datasources,
+        title: tDashboardFilters("datasources"),
+        type: "list",
+        options: MOCK_DATASOURCE_STATES.map((value) => ({ value, label: tDatasources(value) })),
+        allowedOperations: ["Filter"],
+        transformFilterOperation: dropFromRequest,
+      },
     ],
-    [tFields, tDashboardFilters, tBilling, tProvider],
+    [tFields, tDashboardFilters, tBilling, tProvider, tDatasources],
   );
 }
