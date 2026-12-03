@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "@swo/design-system/button";
 
-import { LIST_PARAMS, PATHS as ORGANIZATION_PATHS } from "~organizations/paths";
+import { organizationsWithStatuses } from "~organizations/list/statusViewLink";
 import { useFixedT } from "~shared/hooks/useFixedT";
 
 import { toCssColor } from "../chartColors";
@@ -17,8 +17,8 @@ type SummaryValue = { key: string; label: string; color?: number };
 type SummarySection = { label: string; values: SummaryValue[]; isApplied: boolean };
 
 /**
- * Sidebar footer that opens the Organizations list with the dashboard's status picks applied,
- * followed by a summary of every filter that differs from its default. Only the status filter
+ * Sidebar footer that opens the Organizations list on a temporary grid view filtered to the
+ * dashboard's status picks, followed by a summary of every filter that differs from its default. Only the status filter
  * carries over; the rest are greyed out and marked as not applied.
  */
 export function OrganizationsLink() {
@@ -75,12 +75,7 @@ export function OrganizationsLink() {
   ].filter((section) => section.values.length > 0);
 
   function openOrganizations() {
-    const query = new URLSearchParams();
-    if (statuses.length > 0) {
-      query.set(LIST_PARAMS.statuses, statuses.join(","));
-    }
-    const search = query.toString();
-    navigate(search ? `${ORGANIZATION_PATHS.root}?${search}` : ORGANIZATION_PATHS.root);
+    navigate(organizationsWithStatuses(statuses, tLink("viewTitle")));
   }
 
   return (

@@ -2,8 +2,6 @@ import { createContext, useContext } from "react";
 
 import { format, isValid, parse } from "date-fns";
 
-import { LIST_PARAMS as ORGANIZATION_LIST_PARAMS } from "~organizations/paths";
-
 import {
   BILLING_STATUSES,
   BillingStatus,
@@ -39,13 +37,12 @@ export function useDashboardFilters() {
   return ctx;
 }
 
-// Statuses share the Organizations list param so the same value works on both pages.
 // Billing picks travel as `billingStatuses` so they don't collide with the per-link
 // `?billing=paid` param on the Trial vs Paid KPI tiles.
 const PARAMS = {
   from: "from",
   to: "to",
-  statuses: ORGANIZATION_LIST_PARAMS.statuses,
+  statuses: "statuses",
   billingStatuses: "billingStatuses",
   providers: "providers",
 } as const;

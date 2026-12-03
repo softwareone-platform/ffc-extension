@@ -1,16 +1,9 @@
-import { ReactNode } from "react";
-
 import { renderHook } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 
 import { useViews } from "./useViews";
 
-function renderViews(url = "/organizations") {
-  return renderHook(() => useViews(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
-    ),
-  });
+function renderViews() {
+  return renderHook(() => useViews());
 }
 
 describe("useViews (organizations list)", () => {
@@ -46,29 +39,6 @@ describe("useViews (organizations list)", () => {
         value: [{ operator: "eq", field: "status", value: statusValue }],
       },
       sort: [{ field: "name", direction: "asc" }],
-    });
-  });
-
-  it("replaces the main view filter with the statuses passed in the URL", () => {
-    const { result } = renderViews("/organizations?statuses=active,terminated");
-    const main = result.current.find((v) => v.name === "main")!;
-
-    expect(main.configuration.filters).toEqual({
-      operator: "or",
-      value: [
-        { operator: "eq", field: "status", value: "active" },
-        { operator: "eq", field: "status", value: "terminated" },
-      ],
-    });
-  });
-
-  it("ignores unknown statuses in the URL and keeps the default main filter", () => {
-    const { result } = renderViews("/organizations?statuses=bogus");
-    const main = result.current.find((v) => v.name === "main")!;
-
-    expect(main.configuration.filters).toEqual({
-      operator: "or",
-      value: [{ operator: "neq", field: "status", value: "deleted" }],
     });
   });
 });
