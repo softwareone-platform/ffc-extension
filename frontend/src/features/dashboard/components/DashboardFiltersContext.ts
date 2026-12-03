@@ -40,8 +40,6 @@ export function useDashboardFilters() {
   return ctx;
 }
 
-// Billing picks travel as `billingStatuses` so they don't collide with the per-link
-// `?billing=paid` param on the Trial vs Paid KPI tiles.
 const PARAMS = {
   dateFields: "dateFields",
   statuses: "statuses",
@@ -113,17 +111,4 @@ export function toDashboardSearchParams(filters: DashboardFilters): URLSearchPar
     }
   }
   return params;
-}
-
-// Appends the current dashboard filters to a path so the destination view (Organizations,
-// Entitlements, …) can hydrate the same cohort. Preserves any per-link params the caller
-// already encoded (e.g. `?billing=paid` on a Trial vs Paid KPI tile) by using the right separator.
-export function withDashboardFilters(path: string, filters: DashboardFilters): string {
-  const query = toDashboardSearchParams(filters).toString();
-  // No picks write nothing, and a bare separator would leave `?` or `&` on the link.
-  if (!query) {
-    return path;
-  }
-  const separator = path.includes("?") ? "&" : "?";
-  return `${path}${separator}${query}`;
 }
