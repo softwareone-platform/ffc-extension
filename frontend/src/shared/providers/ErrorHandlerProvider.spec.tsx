@@ -1,4 +1,5 @@
 import type { ComponentProps, PropsWithChildren, ReactElement } from "react";
+import { useEffect } from "react";
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -35,7 +36,18 @@ function ProviderHarness({ children }: PropsWithChildren) {
 function RouteChangeButton() {
   const navigate = useNavigate();
 
-  return <button onClick={() => navigate("/next")}>go next</button>;
+  return (
+    <>
+      <button onClick={() => navigate("/next")}>go next</button>
+      <button onClick={() => navigate("/start?filter=on", { replace: true })}>change query</button>
+    </>
+  );
+}
+
+function MountCounter({ onMount }: { onMount: () => void }) {
+  useEffect(onMount, [onMount]);
+
+  return <div data-testid="child">child</div>;
 }
 
 function ErrorTrigger({ errorCode, description }: { errorCode: ErrorCode; description: string }) {
@@ -120,6 +132,32 @@ describe("ErrorHandlerProvider", () => {
 
     expect(await screen.findByTestId("child")).toBeInTheDocument();
     expect(screen.queryByTestId("error-page")).not.toBeInTheDocument();
+  });
+
+  it("keeps children mounted when only the query string changes", async () => {
+    const mockOnMount = jest.fn();
+    render(
+      <ProviderHarness>
+        <MountCounter onMount={mockOnMount} />
+      </ProviderHarness>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "change query" }));
+
+    expect(mockOnMount).toHaveBeenCalledTimes(1);
+  });
+
+  it("remounts children when the path changes", async () => {
+    const mockOnMount = jest.fn();
+    render(
+      <ProviderHarness>
+        <MountCounter onMount={mockOnMount} />
+      </ProviderHarness>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "go next" }));
+
+    expect(mockOnMount).toHaveBeenCalledTimes(2);
   });
 
   it("renders the internal server error fallback when a descendant throws", () => {
