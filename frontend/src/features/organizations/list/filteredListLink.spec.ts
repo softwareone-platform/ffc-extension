@@ -1,6 +1,23 @@
 import { organizationsWithFilters } from "./filteredListLink";
 
-const NONE = { statuses: [], billingStatuses: [], providers: [] } as const;
+const NONE = {
+  from: new Date(2026, 0, 1),
+  to: new Date(2026, 11, 31),
+  dateFields: [],
+  statuses: [],
+  billingStatuses: [],
+  providers: [],
+} as const;
+
+// The range above, as the exclusive "after" / "before" pair the grid filters dates with.
+const AFTER = new Date(2025, 11, 31, 23, 59, 59, 999).toISOString();
+const BEFORE = new Date(2027, 0, 1).toISOString();
+const NOT_DELETED = { operator: "neq", field: "status", value: "deleted" };
+
+function groupsFrom(link: string) {
+  const view = JSON.parse(new URL(link, "https://example.test").searchParams.get("view") ?? "null");
+  return view.configuration.filters.value;
+}
 
 function conditionsFrom(link: string) {
   const view = JSON.parse(new URL(link, "https://example.test").searchParams.get("view") ?? "null");
@@ -15,6 +32,7 @@ describe("organizationsWithFilters", () => {
   it("carries the picks as conditions in a titled grid view, several values as `not` the rest", () => {
     const link = organizationsWithFilters(
       {
+        ...NONE,
         statuses: ["active", "terminated"],
         billingStatuses: ["paid"],
         providers: ["azure", "gcp"],
@@ -58,6 +76,7 @@ describe("organizationsWithFilters", () => {
   it("adds no condition for a field whose every value is picked", () => {
     const link = organizationsWithFilters(
       {
+        ...NONE,
         statuses: ["active", "terminated", "deleted"],
         billingStatuses: ["paid", "trial"],
         providers: [],
@@ -66,5 +85,52 @@ describe("organizationsWithFilters", () => {
     );
 
     expect(conditionsFrom(link)).toEqual([]);
+  });
+
+  it("wraps the inclusive range in the day before and the day after for a ticked date field", () => {
+    const link = organizationsWithFilters(
+      { ...NONE, dateFields: ["created"] },
+      "Dashboard filters",
+    );
+
+    expect(groupsFrom(link)).toEqual([
+      {
+        operator: "and",
+        value: [
+          NOT_DELETED,
+          { operator: "gt", field: "events.created.at", value: AFTER },
+          { operator: "lt", field: "events.created.at", value: BEFORE },
+        ],
+      },
+    ]);
+  });
+
+  it("matches created or updated in range with one group per date field, each repeating the picks", () => {
+    const link = organizationsWithFilters(
+      { ...NONE, dateFields: ["created", "updated"], providers: ["aws"] },
+      "Dashboard filters",
+    );
+
+    const provider = { operator: "eq", field: "cloud_provider", value: "aws" };
+    expect(groupsFrom(link)).toEqual([
+      {
+        operator: "and",
+        value: [
+          NOT_DELETED,
+          provider,
+          { operator: "gt", field: "events.created.at", value: AFTER },
+          { operator: "lt", field: "events.created.at", value: BEFORE },
+        ],
+      },
+      {
+        operator: "and",
+        value: [
+          NOT_DELETED,
+          provider,
+          { operator: "gt", field: "events.updated.at", value: AFTER },
+          { operator: "lt", field: "events.updated.at", value: BEFORE },
+        ],
+      },
+    ]);
   });
 });

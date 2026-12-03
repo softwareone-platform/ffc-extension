@@ -12,30 +12,38 @@ import {
 
 export type DateRangeValue = { from?: Date; to?: Date };
 
-export const PRESET_KEYS = ["thisMonth", "lastMonth", "lastQuarter", "lastYear"] as const;
+export const PRESET_KEYS = ["thisMonth", "lastMonth", "thisYear", "lastYear"] as const;
 export type PresetKey = (typeof PRESET_KEYS)[number];
+
+// The organization dates "Show in Organizations" can match the range against.
+export const DATE_FIELDS = ["created", "updated"] as const;
+export type DateField = (typeof DATE_FIELDS)[number];
+
+/** The preset a dashboard opens on, and the one Reset returns to. */
+export const DEFAULT_PRESET = "thisYear" satisfies PresetKey;
 
 /** `dd.MM.yy` → "28.11.26", short enough to fit the sidebar. */
 export const DISPLAY_DATE_FORMAT = "dd.MM.yy";
 
-// Rolling 3-month window ending today. Day precision keeps the query key stable across renders.
+// The current calendar year. Day precision, so the range reads the same before and after a
+// round trip through the URL and the query key doesn't change.
 export function defaultDateRange() {
-  const to = startOfDay(new Date());
-  return { from: subMonths(to, 3), to };
+  const now = new Date();
+  return { from: startOfYear(now), to: startOfDay(endOfYear(now)) };
 }
 
 // Names a range the way the user picked it. Compared by calendar day because the URL keeps
 // dates only, so a preset's `endOfMonth` comes back as that day's midnight.
-export function describeRange(range: { from: Date; to: Date }): PresetKey | "default" | undefined {
-  const matches = (candidate: DateRangeValue) =>
-    !!candidate.from &&
-    !!candidate.to &&
-    isSameDay(candidate.from, range.from) &&
-    isSameDay(candidate.to, range.to);
-  if (matches(defaultDateRange())) {
-    return "default";
-  }
-  return PRESET_KEYS.find((key) => matches(presetRange(key)));
+export function describeRange(range: { from: Date; to: Date }): PresetKey | undefined {
+  return PRESET_KEYS.find((key) => {
+    const candidate = presetRange(key);
+    return (
+      !!candidate.from &&
+      !!candidate.to &&
+      isSameDay(candidate.from, range.from) &&
+      isSameDay(candidate.to, range.to)
+    );
+  });
 }
 
 export function presetRange(key: PresetKey): DateRangeValue {
@@ -47,13 +55,8 @@ export function presetRange(key: PresetKey): DateRangeValue {
       const prev = subMonths(now, 1);
       return { from: startOfMonth(prev), to: endOfMonth(prev) };
     }
-    case "lastQuarter": {
-      // Last 4 full calendar months ending with the previous month (per product request).
-      return {
-        from: startOfMonth(subMonths(now, 4)),
-        to: endOfMonth(subMonths(now, 1)),
-      };
-    }
+    case "thisYear":
+      return { from: startOfYear(now), to: endOfYear(now) };
     case "lastYear": {
       const prev = subYears(now, 1);
       return { from: startOfYear(prev), to: endOfYear(prev) };

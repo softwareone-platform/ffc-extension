@@ -139,6 +139,25 @@
     color: var(--brand-white);
   }
 
+  // The badge as a button: the count of picks that opens their list.
+  &__badge--button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+    min-width: 24px;
+    height: 24px;
+    padding: 0 $space-xs;
+    border: 2px solid $surface;
+    border-radius: 12px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: var(--box-shadow-3);
+    }
+  }
+
   &--collapsed &__header {
     position: relative;
   }
@@ -164,25 +183,24 @@
     min-width: 0;
   }
 
-  // A titled set of groups, e.g. the filters only the dashboard reads.
-  &__section {
-    display: flex;
-    flex-direction: column;
-    gap: $space-md;
-    min-width: 0;
-  }
-
-  &__group-label {
-    @extend %regular1;
-
-    color: $text-muted;
-  }
-
   // Full-width button under the filters (Show in Organizations, Reset).
   &__action {
     width: 100%;
     justify-content: center;
     white-space: nowrap;
+  }
+
+  // "Show in Organizations" with the counter that lists what it carries pinned to its
+  // top-right corner. The DS Popover wrapper takes the corner and the badge centres itself on
+  // it: a transform on the wrapper would misplace the popover's `position: fixed` content.
+  &__link {
+    position: relative;
+
+    > :not(.ffc-filter-bar__action) {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
   }
 
   &__actions {
@@ -266,6 +284,38 @@
     gap: $space-xs;
     padding: $space-sm;
     min-width: 200px;
+  }
+}
+
+// Surface for the picked-filters popover: the DS `Popover` positions its content and nothing
+// else. `dt` names the filter, `dd` lists the picked values.
+.ffc-filter-details {
+  max-width: 280px;
+  padding: $space-md;
+  border: 1px solid $border-subtle;
+  border-radius: var(--radius-m);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    margin: 0;
+  }
+
+  &__item {
+    dt {
+      @extend %medium1;
+
+      color: $text-muted;
+    }
+
+    dd {
+      @extend %regular2;
+
+      margin: 0;
+      color: $text-strong;
+    }
   }
 }
 

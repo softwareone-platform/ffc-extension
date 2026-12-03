@@ -1,3 +1,5 @@
+import { addDays, endOfDay, startOfDay, subDays } from "date-fns";
+
 import type { Expression, GridViewDefinition } from "@swo/design-system/grid";
 
 import type { OrganizationStatus } from "~api/ffc-api-model";
@@ -15,7 +17,17 @@ import {
 const VIEW_PARAM = "view";
 const VIEW_NAME = "linked";
 
+const DATE_FIELDS = {
+  created: "events.created.at",
+  updated: "events.updated.at",
+} as const;
+
 type ListFilters = {
+  /** First and last day of the range, both included. */
+  from: Date;
+  to: Date;
+  /** The dates the range is matched against; with several, any one of them in range is enough. */
+  dateFields: readonly (keyof typeof DATE_FIELDS)[];
   statuses: readonly OrganizationStatus[];
   /** Mock: shown in the grid's filter, not sent to the API. */
   billingStatuses: readonly string[];
@@ -44,12 +56,21 @@ function conditionsFor(
     .map((option) => ({ operator: "neq", field, value: option }));
 }
 
+// The grid filters dates with "after" and "before" only, both exclusive, so the inclusive
+// range runs from the last moment of the day before it to the first moment of the day after.
+function rangeConditions(field: string, from: Date, to: Date): Expression[] {
+  return [
+    { operator: "gt", field, value: endOfDay(subDays(from, 1)).toISOString() },
+    { operator: "lt", field, value: startOfDay(addDays(to, 1)).toISOString() },
+  ];
+}
+
 /** Path to the list on a temporary view with the given picks; the plain list when there are none. */
 export function organizationsWithFilters(
-  { statuses, billingStatuses, providers }: ListFilters,
+  { from, to, dateFields, statuses, billingStatuses, providers }: ListFilters,
   title: string,
 ): string {
-  if (statuses.length + billingStatuses.length + providers.length === 0) {
+  if (dateFields.length + statuses.length + billingStatuses.length + providers.length === 0) {
     return PATHS.root;
   }
   const conditions: Expression[] = [
@@ -60,12 +81,21 @@ export function organizationsWithFilters(
     ...conditionsFor(MOCK_FILTER_FIELDS.billingStatus, MOCK_BILLING_STATUSES, billingStatuses),
     ...conditionsFor(MOCK_FILTER_FIELDS.cloudProvider, MOCK_CLOUD_PROVIDERS, providers),
   ];
+  // One `and` group per date field, each repeating the other conditions: the editor can't
+  // nest an `or` inside an `and`.
+  const groups: Expression[] =
+    dateFields.length === 0
+      ? [{ operator: "and", value: conditions }]
+      : dateFields.map((dateField) => ({
+          operator: "and",
+          value: [...conditions, ...rangeConditions(DATE_FIELDS[dateField], from, to)],
+        }));
   const view: GridViewDefinition = {
     name: VIEW_NAME,
     title,
     configuration: {
       // The grid's filter editor works on an `or` of `and` groups.
-      filters: { operator: "or", value: [{ operator: "and", value: conditions }] },
+      filters: { operator: "or", value: groups },
       sort: MAIN_VIEW_SORT,
     },
   };
