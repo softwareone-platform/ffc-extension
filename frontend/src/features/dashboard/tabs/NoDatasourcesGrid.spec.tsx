@@ -2,13 +2,14 @@ import { render } from "@testing-library/react";
 import { format, subDays } from "date-fns";
 
 import { mockDesignSystemGrid, mockUseGridInMemory } from "~test-utils/mocks/designSystemGrid";
+import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 
 import { OrganizationWithoutDatasources } from "../api/model";
 import { NoDatasourcesGrid } from "./NoDatasourcesGrid";
 
 jest.mock("@swo/design-system/grid", () => mockDesignSystemGrid);
 jest.mock("@swo/design-system/chip", () => ({ Chip: () => null }));
-jest.mock("@swo/design-system/utils", () => ({ useFormatDate: () => (date: string) => date }));
+jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
 
 // Twelve organizations created on consecutive days, the newest first.
 const ROWS: OrganizationWithoutDatasources[] = Array.from({ length: 12 }, (_, index) => ({
