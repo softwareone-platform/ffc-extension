@@ -479,6 +479,25 @@
     margin: 0 0 $space-lg;
   }
 
+  // Title with an action at its right end; the row takes over the title's bottom margin.
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    margin-bottom: $space-lg;
+
+    .ffc-panel__title {
+      margin: 0;
+    }
+
+    // In a narrow panel the title wraps, not the action.
+    > :not(.ffc-panel__title) {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+
   &__description {
     @extend %regular1;
 

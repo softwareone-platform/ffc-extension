@@ -27,6 +27,8 @@ const BILLING_CHIP_COLORS = { paid: "success", trial: "warning" } as const;
 // Longest without a datasource first — the rows most in need of a follow-up.
 const INITIAL_SORT: GridFieldSortOperation[] = [{ field: "daysSinceCreation", direction: "desc" }];
 
+const TOP_COUNT = 10;
+
 // Three weeks without a datasource means onboarding has stalled; under a week is still normal.
 function priorityFor(days: number): Priority {
   if (days >= 21) return "high";
@@ -44,10 +46,13 @@ export function NoDatasourcesGrid({ rows }: { rows: OrganizationWithoutDatasourc
   // Days are counted from today rather than stored, so the mock never goes stale.
   const gridRows = useMemo((): Row[] => {
     const today = new Date();
-    return rows.map((row) => {
-      const daysSinceCreation = differenceInCalendarDays(today, parseISO(row.createdAt));
-      return { ...row, daysSinceCreation, priority: priorityFor(daysSinceCreation) };
-    });
+    return rows
+      .map((row) => {
+        const daysSinceCreation = differenceInCalendarDays(today, parseISO(row.createdAt));
+        return { ...row, daysSinceCreation, priority: priorityFor(daysSinceCreation) };
+      })
+      .sort((a, b) => b.daysSinceCreation - a.daysSinceCreation)
+      .slice(0, TOP_COUNT);
   }, [rows]);
 
   const columns = useMemo(
@@ -128,6 +133,9 @@ export function NoDatasourcesGrid({ rows }: { rows: OrganizationWithoutDatasourc
     columns,
     fields,
     sort: INITIAL_SORT,
+    // A fixed list of ten: nothing to page through or filter down.
+    isToHideToolbar: true,
+    isToHideFooter: true,
   });
 
   return <Grid<Row> {...gridProps} />;
