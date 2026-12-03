@@ -3,11 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import { mockDesignSystemButton } from "~test-utils/mocks/designSystemButton";
+import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 
 import { DashboardFilters, DashboardFiltersContext } from "./DashboardFiltersContext";
 import { OrganizationsLink } from "./OrganizationsLink";
 
 jest.mock("@swo/design-system/button", () => mockDesignSystemButton);
+jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
 
 function LocationProbe() {
   const { pathname, search } = useLocation();
@@ -15,6 +17,7 @@ function LocationProbe() {
 }
 
 const YEAR = { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31) };
+const JUNE = { from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) };
 
 function renderLink(picks: Partial<DashboardFilters> = {}) {
   const filters: DashboardFilters = {
@@ -90,7 +93,7 @@ describe("OrganizationsLink", () => {
 
   it("lists each picked filter with its values once the details button is clicked", async () => {
     renderLink({
-      dates: { created: YEAR, updated: { from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) } },
+      dates: { created: YEAR, updated: JUNE },
       billingStatuses: ["paid", "trial"],
     });
 
@@ -100,8 +103,8 @@ describe("OrganizationsLink", () => {
       .getAllByRole("term")
       .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
     expect(items).toEqual([
-      ["created", "01.01.2026 - 31.12.2026"],
-      ["updated", "01.06.2026 - 30.06.2026"],
+      ["created", `date(${YEAR.from}) - date(${YEAR.to})`],
+      ["updated", `date(${JUNE.from}) - date(${JUNE.to})`],
       ["billingStatus mockTag", "paid, trial"],
     ]);
   });

@@ -4,11 +4,16 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
+import type { Checkbox } from "@swo/design-system/checkbox";
+
+import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
+
 import { DashboardFiltersProvider } from "./DashboardFiltersProvider";
 import type { DateRangePicker } from "./DateRangePicker";
 import { FilterSidebar } from "./FilterSidebar";
 
 type PickerProps = ComponentProps<typeof DateRangePicker>;
+type CheckboxProps = Pick<ComponentProps<typeof Checkbox>, "label" | "isChecked" | "onChange">;
 
 const mockDateRangePicker = jest.fn() as jest.MockedFunction<(props: PickerProps) => void>;
 
@@ -19,6 +24,18 @@ jest.mock("./DateRangePicker", () => ({
   },
 }));
 jest.mock("./OrganizationsLink", () => ({ OrganizationsLink: () => null }));
+jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
+// The real icon sets state after it mounts, outside the render the spec waits for; the real
+// checkbox draws its tick with that icon through an import this mock cannot reach.
+jest.mock("@swo/design-system/icon", () => ({ Icon: () => null }));
+jest.mock("@swo/design-system/checkbox", () => ({
+  Checkbox: ({ label, isChecked, onChange }: CheckboxProps) => (
+    <label>
+      <input type="checkbox" checked={isChecked} onChange={onChange} />
+      {label}
+    </label>
+  ),
+}));
 
 function LocationProbe() {
   return <output data-testid="query">{decodeURIComponent(useLocation().search)}</output>;
@@ -62,10 +79,12 @@ describe("FilterSidebar", () => {
     expect(mockDateRangePicker).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the applied range under its field", () => {
+  it("shows the applied range under its field, in the grids' date format", () => {
     renderSidebar("?dateFields=updated&updatedFrom=2026-06-01&updatedTo=2026-06-30");
 
-    expect(screen.getByText("01.06.2026 - 30.06.2026")).toBeInTheDocument();
+    expect(
+      screen.getByText(`date(${new Date(2026, 5, 1)}) - date(${new Date(2026, 5, 30)})`),
+    ).toBeInTheDocument();
   });
 
   it("keeps the range the picker applies for that field only", () => {
