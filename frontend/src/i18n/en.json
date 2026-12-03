@@ -547,7 +547,6 @@
     "mockDataNotice": "Preview: this dashboard shows sample data, not your live figures.",
     "filters": {
       "title": "Filters",
-      "timeLabel": "Time",
       "dateRange": "Date range",
       "startDate": "Start date",
       "endDate": "End date",
@@ -560,7 +559,6 @@
       "cloudProvider": "Cloud Provider",
       "datasources": "Datasources",
       "mockField": "{{field}} · mock",
-      "summary": "{{statusCount}} status · {{providerCount}} provider",
       "collapse": "Collapse filters",
       "expand": "Expand filters",
       "reset": "Reset filters",
@@ -596,11 +594,9 @@
     "adoption": {
       "showInOrganizations": "Show in Organizations",
       "overview": {
-        "title": "Organizations Overview",
         "active": "Active Organizations",
         "terminated": "Terminated Organizations",
-        "deleted": "Deleted Organizations",
-        "statusDistribution": "Status distribution"
+        "deleted": "Deleted Organizations"
       },
       "datasources": {
         "title": "Datasource Coverage",

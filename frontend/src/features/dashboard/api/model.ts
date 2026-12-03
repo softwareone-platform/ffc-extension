@@ -67,11 +67,9 @@ export type TopSpendOrganization = {
 
 export type AdoptionMetrics = {
   organizationsOverview: {
-    total: number;
     active: number;
     terminated: number;
     deleted: number;
-    statusDistribution: DistributionSlice[];
     /**
      * Organisations per status at each month's end, by the status they had then; the tail row
      * matches the counts above.
@@ -83,7 +81,7 @@ export type AdoptionMetrics = {
     datasourceCount: number;
     /** Count of organisations with ≥1 datasource (matches `adoptionFunnel` tail `connected`). */
     orgsWithDatasources: number;
-    /** Count of organisations with 0 datasources (`organizationsOverview.total − orgsWithDatasources`). */
+    /** Count of organisations with 0 datasources. */
     orgsWithoutDatasources: number;
     byProvider: MetricPoint[];
   };
