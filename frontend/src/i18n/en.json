@@ -563,7 +563,8 @@
         "noFilters": "Default Organizations view",
         "notApplied": "not applied",
         "open": "Show in Organizations",
-        "reset": "Reset filters"
+        "reset": "Reset filters",
+        "viewTitle": "Dashboard filters"
       },
       "presets": {
         "default": "Last 3 months",
