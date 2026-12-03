@@ -6,6 +6,7 @@ import { Icon } from "@swo/design-system/icon";
 
 import { InlineTag } from "~shared/components/InlineTag";
 import { useFixedT } from "~shared/hooks/useFixedT";
+import { useFormatDate } from "~shared/hooks/useFormatDate";
 
 import {
   BILLING_STATUSES,
@@ -95,6 +96,7 @@ export function FilterSidebar() {
   const tStatus = useFixedT("dashboard:filters:status");
   const tBilling = useFixedT("dashboard:filters:billing");
   const tProvider = useFixedT("dashboard:filters:provider");
+  const formatDate = useFormatDate();
 
   const { filters, setFilters, resetFilters } = useDashboardFilters();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -174,7 +176,7 @@ export function FilterSidebar() {
                     </div>
                     {isTicked && (
                       <span className={"ffc-checkbox-group__value"}>
-                        {range ? formatRange(range) : tFilters("noRange")}
+                        {range ? formatRange(range, formatDate) : tFilters("noRange")}
                       </span>
                     )}
                   </div>

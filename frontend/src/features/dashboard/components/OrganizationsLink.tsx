@@ -6,6 +6,7 @@ import { Popover } from "@swo/design-system/popover";
 import { organizationsWithFilters } from "~organizations/list/filteredListLink";
 import { InlineTag } from "~shared/components/InlineTag";
 import { useFixedT } from "~shared/hooks/useFixedT";
+import { useFormatDate } from "~shared/hooks/useFormatDate";
 
 import { useDashboardFilters } from "./DashboardFiltersContext";
 import { DATE_FIELDS, formatRange } from "./dateRanges";
@@ -22,6 +23,7 @@ export function OrganizationsLink() {
   const tStatus = useFixedT("dashboard:filters:status");
   const tBilling = useFixedT("dashboard:filters:billing");
   const tProvider = useFixedT("dashboard:filters:provider");
+  const formatDate = useFormatDate();
   const navigate = useNavigate();
   const { filters } = useDashboardFilters();
 
@@ -30,7 +32,9 @@ export function OrganizationsLink() {
     // A ticked date field counts once, whatever its range.
     ...DATE_FIELDS.flatMap((field) => {
       const range = filters.dates[field];
-      return range ? [{ label: tDateField(field), count: 1, values: formatRange(range) }] : [];
+      return range
+        ? [{ label: tDateField(field), count: 1, values: formatRange(range, formatDate) }]
+        : [];
     }),
     {
       label: tFilters("organisationStatus"),
