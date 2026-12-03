@@ -33,7 +33,7 @@ function DashboardContent() {
 
   return (
     <div className={"ffc-workspace__content"}>
-      {/* Every metric comes from `mock/*.json` until the dashboard API ships — remove with it. */}
+      {/* Every metric is counted from `mock/organizations.json` until the dashboard API ships — remove with it. */}
       <div className={"ffc-workspace__notice"}>
         <InlineNotification
           status={"warning"}

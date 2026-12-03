@@ -53,7 +53,7 @@ export const FUNNEL_SERIES: XySeriesDef[] = [
   { field: "active", name: "Active Platform Usage", color: CHART_COLORS.orange, kind: "line" },
 ];
 
-// Order matches `trialVsPaid.distribution` in `adoption.json` (Paid first, Trial second).
+// Order matches `trialVsPaid.distribution` (Paid first, Trial second).
 export const TRIAL_VS_PAID_DONUT_COLORS = [BILLING_COLOR.paid, BILLING_COLOR.trial];
 
 export const TRIAL_VS_PAID_TREND_SERIES: XySeriesDef[] = [
