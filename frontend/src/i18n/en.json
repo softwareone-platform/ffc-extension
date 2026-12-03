@@ -548,16 +548,16 @@
       "title": "Filter options",
       "timeLabel": "Time",
       "dateRange": "Date range",
-      "customMode": "Custom date",
       "startDate": "Start date",
       "endDate": "End date",
-      "dateFields": "Date range applies to",
+      "apply": "Apply",
+      "clearRange": "Clear",
+      "noRange": "No range selected",
+      "rangeOf": "{{field}} date range",
       "organisationStatus": "Organisation Status",
       "billingStatus": "Billing Status (mock)",
       "cloudProvider": "Cloud Provider (mock)",
       "summary": "{{statusCount}} status · {{providerCount}} provider",
-      "activeCount_one": "{{count}} filter selected",
-      "activeCount_other": "{{count}} filters selected",
       "collapse": "Collapse filters",
       "expand": "Expand filters",
       "reset": "Reset filters",
@@ -570,12 +570,6 @@
         "details_other": "Show the {{count}} picked filters",
         "open": "Show in Organizations",
         "viewTitle": "Dashboard filters"
-      },
-      "presets": {
-        "thisMonth": "This month",
-        "lastMonth": "Last month",
-        "thisYear": "This year",
-        "lastYear": "Last year"
       },
       "status": {
         "active": "Active",

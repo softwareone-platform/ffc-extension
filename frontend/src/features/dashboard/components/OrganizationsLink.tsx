@@ -7,7 +7,7 @@ import { organizationsWithFilters } from "~organizations/list/filteredListLink";
 import { useFixedT } from "~shared/hooks/useFixedT";
 
 import { useDashboardFilters } from "./DashboardFiltersContext";
-import { formatRange } from "./dateRanges";
+import { DATE_FIELDS, formatRange } from "./dateRanges";
 
 /**
  * Opens the Organizations list on a temporary grid view carrying the sidebar's picks. The
@@ -25,12 +25,11 @@ export function OrganizationsLink() {
 
   const list = (labels: string[]) => labels.join(", ");
   const picks = [
-    {
-      label: tFilters("dateRange"),
-      // The range goes to Organizations only for a ticked date field, and counts once.
-      count: filters.dateFields.length > 0 ? 1 : 0,
-      values: `${list(filters.dateFields.map((field) => tDateField(field)))}: ${formatRange(filters)}`,
-    },
+    // A ticked date field counts once, whatever its range.
+    ...DATE_FIELDS.flatMap((field) => {
+      const range = filters.dates[field];
+      return range ? [{ label: tDateField(field), count: 1, values: formatRange(range) }] : [];
+    }),
     {
       label: tFilters("organisationStatus"),
       count: filters.statuses.length,

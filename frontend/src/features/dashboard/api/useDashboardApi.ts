@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 
 import { AxiosResponse } from "axios";
-import { differenceInCalendarMonths } from "date-fns";
 
 import { mockResponse } from "~shared/utils/mockResponse";
 
@@ -13,6 +12,7 @@ import { mockResponse } from "~shared/utils/mockResponse";
 // The getter signatures stay stable, so metricsQueries.ts and the tabs don't change.
 
 import { DashboardFilters } from "../components/DashboardFiltersContext";
+import { rangeMonths } from "../components/dateRanges";
 import adoptionMetrics from "../mock/adoption.json";
 import consumptionMetrics from "../mock/consumption.json";
 import maturityMetrics from "../mock/maturity.json";
@@ -53,8 +53,8 @@ const PROVIDER_SHARE: Record<CloudProvider, number> = {
   gcp: 0.21,
 };
 
-// Baseline date-range window used to normalise the mock. The filters default to the current
-// year, so a user who hasn't touched the date picker sees unscaled mock values.
+// Baseline date-range window used to normalise the mock: the 12 months of the JSON, which
+// is what a dashboard with no date range picked shows unscaled.
 const BASELINE_MONTHS = 12;
 
 function computeScale(filters: DashboardFilters): number {
@@ -74,21 +74,21 @@ function computeScale(filters: DashboardFilters): number {
   // Date range scales every numeric field proportionally to its length: a shorter window
   // reads as "less activity", a longer window as "more". `BASELINE_MONTHS` keeps the default
   // range at 1× so the mock numbers match the JSON on first load.
-  const dateScale = rangeMonths(filters) / BASELINE_MONTHS;
+  const dateScale = windowMonths(filters) / BASELINE_MONTHS;
   return statusScale * billingScale * providerScale * dateScale;
 }
 
-// Full-month count of the selected range: a 1 Sep → 30 Sep window is 1 month, a 1 Jul → 30 Sep
-// window is 3, etc. `differenceInCalendarMonths` is boundary-based (would return 0 for a
-// same-month range), so we add 1 to count the start month as well.
-function rangeMonths(filters: DashboardFilters): number {
-  return Math.max(1, differenceInCalendarMonths(filters.to, filters.from) + 1);
+// Month count of the window the mock scales by: the Created range, the Updated one when
+// Created has none, the baseline when neither has. `metricsQueries.ts` keys on the same pick.
+function windowMonths(filters: DashboardFilters): number {
+  const range = filters.dates.created ?? filters.dates.updated;
+  return range ? rangeMonths(range) : BASELINE_MONTHS;
 }
 
 // Number of monthly chart points to render — the actual range length, capped at the mock's
 // 12-month ceiling. A 1-month range → 1 bar, a 4-month range → 4 bars, 12 months → 12 bars.
 function monthWindow(filters: DashboardFilters): number {
-  return Math.min(12, rangeMonths(filters));
+  return Math.min(12, windowMonths(filters));
 }
 
 // Only genuinely monthly keys — `byLevel` rows use `bucket: "Level N"` and must not be tailed.

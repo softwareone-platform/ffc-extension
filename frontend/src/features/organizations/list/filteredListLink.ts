@@ -22,12 +22,14 @@ const DATE_FIELDS = {
   updated: "events.updated.at",
 } as const;
 
+type DateField = keyof typeof DATE_FIELDS;
+
 type ListFilters = {
-  /** First and last day of the range, both included. */
-  from: Date;
-  to: Date;
-  /** The dates the range is matched against; with several, any one of them in range is enough. */
-  dateFields: readonly (keyof typeof DATE_FIELDS)[];
+  /**
+   * A range per date to match, first and last day both included; with several, any one of
+   * them in its range is enough. A date without a range yet is left out.
+   */
+  dates: Partial<Record<DateField, { from: Date; to: Date } | null>>;
   statuses: readonly OrganizationStatus[];
   /** Mock: shown in the grid's filter, not sent to the API. */
   billingStatuses: readonly string[];
@@ -67,10 +69,14 @@ function rangeConditions(field: string, from: Date, to: Date): Expression[] {
 
 /** Path to the list on a temporary view with the given picks; the plain list when there are none. */
 export function organizationsWithFilters(
-  { from, to, dateFields, statuses, billingStatuses, providers }: ListFilters,
+  { dates, statuses, billingStatuses, providers }: ListFilters,
   title: string,
 ): string {
-  if (dateFields.length + statuses.length + billingStatuses.length + providers.length === 0) {
+  const ranges = (Object.keys(DATE_FIELDS) as DateField[]).flatMap((dateField) => {
+    const range = dates[dateField];
+    return range ? [rangeConditions(DATE_FIELDS[dateField], range.from, range.to)] : [];
+  });
+  if (ranges.length + statuses.length + billingStatuses.length + providers.length === 0) {
     return PATHS.root;
   }
   const conditions: Expression[] = [
@@ -84,12 +90,9 @@ export function organizationsWithFilters(
   // One `and` group per date field, each repeating the other conditions: the editor can't
   // nest an `or` inside an `and`.
   const groups: Expression[] =
-    dateFields.length === 0
+    ranges.length === 0
       ? [{ operator: "and", value: conditions }]
-      : dateFields.map((dateField) => ({
-          operator: "and",
-          value: [...conditions, ...rangeConditions(DATE_FIELDS[dateField], from, to)],
-        }));
+      : ranges.map((range) => ({ operator: "and", value: [...conditions, ...range] }));
   const view: GridViewDefinition = {
     name: VIEW_NAME,
     title,

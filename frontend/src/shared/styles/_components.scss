@@ -124,8 +124,7 @@
     @extend %medium4;
   }
 
-  // Count of selected filters next to the title. Collapsed, the header is centred on the gear
-  // icon, so the badge pins to the icon's top-right corner instead.
+  // Round count pill; `--button` below turns it into the counter on "Show in Organizations".
   &__badge {
     @extend %medium1;
 
@@ -156,16 +155,6 @@
     &:focus-visible {
       box-shadow: var(--box-shadow-3);
     }
-  }
-
-  &--collapsed &__header {
-    position: relative;
-  }
-
-  &--collapsed &__badge {
-    position: absolute;
-    top: calc(#{$space-xl} - 8px);
-    left: calc(50% + 4px);
   }
 
   &__body-inner {
@@ -287,14 +276,19 @@
   }
 }
 
-// Surface for the picked-filters popover: the DS `Popover` positions its content and nothing
-// else. `dt` names the filter, `dd` lists the picked values.
+// Surface for the sidebar's popovers (picked filters, date range): the DS `Popover` positions
+// its content and nothing else. `dt` names the filter, `dd` lists the picked values.
 .ffc-filter-details {
   max-width: 280px;
   padding: $space-md;
   border: 1px solid $border-subtle;
   border-radius: var(--radius-m);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  // Sized by its content: the date range's two inputs side by side.
+  &--wide {
+    max-width: none;
+  }
 
   &__list {
     display: flex;
@@ -335,6 +329,25 @@
     padding: 0;
     margin-bottom: $space-sm;
   }
+
+  // A checkbox with a control pinned to the row's right edge (a date field and its dropdown).
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-xs;
+    min-height: 24px;
+  }
+
+  // What a ticked option is set to, on its own line under the option's label.
+  &__value {
+    @extend %regular1;
+
+    display: block;
+    padding-left: 24px;
+    color: $text-muted;
+    white-space: nowrap;
+  }
 }
 
 // Status / provider colour swatch shown next to each filter checkbox label, matching the
@@ -353,12 +366,54 @@
   }
 }
 
-// SWO radio group listing the default window, the presets and "Custom date"; the two
-// `DatePicker`s appear under it only for the custom option.
+// Body of a date field's dropdown: its title, Start date beside End date, then Reset / Apply.
 .ffc-date-range-picker {
   display: flex;
   flex-direction: column;
-  gap: $space-sm;
+  gap: $space-md;
+
+  &__title {
+    @extend %medium2;
+
+    color: $text-strong;
+  }
+
+  &__dates {
+    display: grid;
+    // The DS `DatePicker` is never narrower than 180px.
+    grid-template-columns: repeat(2, 180px);
+    gap: $space-md;
+  }
+
+  // Bare arrow button beside the date field's checkbox.
+  &__trigger {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-m);
+    color: $text-strong;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: $border-subtle;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--box-shadow-3);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-sm;
+  }
 }
 
 // Vertical stack within a tab: typically a headline KPI strip above the panel grid.

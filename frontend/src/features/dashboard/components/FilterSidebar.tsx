@@ -17,9 +17,9 @@ import {
 } from "../api/model";
 import { toCssColor } from "../chartColors";
 import { BILLING_COLOR, PROVIDER_COLOR, STATUS_COLOR } from "../chartConfig";
-import { useDashboardFilters } from "./DashboardFiltersContext";
+import { toDashboardSearchParams, useDashboardFilters } from "./DashboardFiltersContext";
 import { DateRangePicker } from "./DateRangePicker";
-import { DATE_FIELDS, DateField, DEFAULT_PRESET, describeRange } from "./dateRanges";
+import { DATE_FIELDS, DateField, formatRange } from "./dateRanges";
 import { OrganizationsLink } from "./OrganizationsLink";
 
 type FilterOption<T extends string> = { value: T; label: string; color?: number };
@@ -76,10 +76,9 @@ function CheckboxGroup<T extends string>({
 /**
  * Persistent left-column filter panel for the dashboard, modelled on the SWO `Navigation.SideNav`
  * (250px expanded / 72px collapsed with a floating circular collapse button on the right edge).
- * The date range is a pair of SWO `DatePicker`s with preset buttons, and the
- * multi-value filters are DS `Checkbox` groups. "Show in Organizations" carries every filter to
- * that list; the date range goes along once Created or Updated is ticked. Every change
- * commits directly to `DashboardFiltersContext` so the dashboard updates live; the previous
+ * Created and Updated are checkboxes that each take their own date range from the dropdown
+ * beside them, and filter nothing until they have one; the multi-value filters are DS `Checkbox` groups. "Show in
+ * Organizations" carries every filter to that list. Every change commits directly to `DashboardFiltersContext` so the dashboard updates live; the previous
  * payload stays visible via react-query's `keepPreviousData` so there's no flash while the next
  * fetch is in flight.
  */
@@ -93,10 +92,12 @@ export function FilterSidebar() {
   const { filters, setFilters, resetFilters } = useDashboardFilters();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  const dateFieldOptions: FilterOption<DateField>[] = DATE_FIELDS.map((field) => ({
-    value: field,
-    label: tDateField(field),
-  }));
+  // A ticked field waits for its range; unticking drops the field with its range.
+  function toggleDateField(field: DateField, isChecked: boolean) {
+    const { [field]: _dropped, ...rest } = filters.dates;
+    setFilters({ ...filters, dates: isChecked ? { ...filters.dates, [field]: null } : rest });
+  }
+
   const statusOptions: FilterOption<OrganisationStatus>[] = ORGANISATION_STATUSES.map((status) => ({
     value: status,
     label: tStatus(status),
@@ -113,14 +114,8 @@ export function FilterSidebar() {
     color: PROVIDER_COLOR[provider],
   }));
 
-  // Every ticked checkbox, plus the date range once it differs from the default — the same
-  // things Reset clears.
-  const activeCount =
-    filters.dateFields.length +
-    filters.statuses.length +
-    filters.billingStatuses.length +
-    filters.providers.length +
-    (describeRange(filters) === DEFAULT_PRESET ? 0 : 1);
+  // Only picks are written to the URL, so an empty query is an untouched sidebar.
+  const isDefault = toDashboardSearchParams(filters).toString() === "";
 
   return (
     <aside
@@ -141,34 +136,44 @@ export function FilterSidebar() {
       <div className={"ffc-filter-bar__header"}>
         <Icon name={"settings"} size={20} className={"ffc-filter-bar__icon"} />
         {!isCollapsed && <span className={"ffc-filter-bar__title"}>{tFilters("title")}</span>}
-        {activeCount > 0 && (
-          <span
-            className={"ffc-filter-bar__badge"}
-            role={"status"}
-            aria-label={tFilters("activeCount", { count: activeCount })}
-          >
-            {activeCount}
-          </span>
-        )}
       </div>
 
       {!isCollapsed && (
         <div id={"ffc-filter-bar-body"} className={"ffc-filter-bar__body-inner"}>
           <div className={"ffc-filter-bar__group"}>
-            {/* Remounts when the range returns to the default (e.g. Reset), so a "Custom date"
-                choice left over from before doesn't stay selected. */}
-            <DateRangePicker
-              key={describeRange(filters) === DEFAULT_PRESET ? "default" : "picked"}
-              label={tFilters("dateRange")}
-              value={{ from: filters.from, to: filters.to }}
-              onChange={(range) => setFilters({ ...filters, ...range })}
-            />
-            <CheckboxGroup
-              label={tFilters("dateFields")}
-              options={dateFieldOptions}
-              value={filters.dateFields}
-              onChange={(dateFields) => setFilters({ ...filters, dateFields })}
-            />
+            <fieldset className={"ffc-checkbox-group"}>
+              <legend className={"ffc-multiselect__label"}>{tFilters("dateRange")}</legend>
+              {DATE_FIELDS.map((field) => {
+                const isTicked = field in filters.dates;
+                const range = filters.dates[field];
+                return (
+                  <div key={field}>
+                    <div className={"ffc-checkbox-group__row"}>
+                      <Checkbox
+                        value={field}
+                        isChecked={isTicked}
+                        onChange={(event) => toggleDateField(field, event.target.checked)}
+                        label={tDateField(field)}
+                      />
+                      {isTicked && (
+                        <DateRangePicker
+                          title={tFilters("rangeOf", { field: tDateField(field) })}
+                          value={range ?? null}
+                          onChange={(next) =>
+                            setFilters({ ...filters, dates: { ...filters.dates, [field]: next } })
+                          }
+                        />
+                      )}
+                    </div>
+                    {isTicked && (
+                      <span className={"ffc-checkbox-group__value"}>
+                        {range ? formatRange(range) : tFilters("noRange")}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </fieldset>
           </div>
 
           <div className={"ffc-filter-bar__group"}>
@@ -206,7 +211,7 @@ export function FilterSidebar() {
             type={"outline"}
             className={"ffc-filter-bar__action"}
             onClick={resetFilters}
-            isDisabled={activeCount === 0}
+            isDisabled={isDefault}
           >
             {tFilters("reset")}
           </Button>
