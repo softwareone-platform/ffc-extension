@@ -91,7 +91,7 @@ describe("AdoptionTab", () => {
     expect(tileLabels()).not.toContain("overview:deleted");
   });
 
-  it("lists every status in the legend under the status bars when none is picked", () => {
+  it("lists every status in the legend under the status chart when none is picked", () => {
     renderTab();
 
     expect(legendNames()).toEqual(
@@ -99,7 +99,7 @@ describe("AdoptionTab", () => {
     );
   });
 
-  it("lists the picked statuses only in the legend under the status bars", () => {
+  it("lists the picked statuses only in the legend under the status chart", () => {
     renderTab({ statuses: ["terminated"] });
 
     expect(legendNames()).toContain("overview:terminated");
@@ -124,11 +124,30 @@ describe("AdoptionTab", () => {
     });
   });
 
-  it("draws the status bars from the monthly counts", () => {
+  it("draws Active from the monthly counts, with Terminated and Deleted in a pane beneath", () => {
     const { data } = renderTab();
 
     expect(mockXyChart).toHaveBeenCalledWith(
-      expect.objectContaining({ data: data.organizationsOverview.byStatus, stacked: true }),
+      expect.objectContaining({
+        data: data.organizationsOverview.byStatus,
+        series: [expect.objectContaining({ field: "active" })],
+        lowerSeries: [
+          expect.objectContaining({ field: "terminated" }),
+          expect.objectContaining({ field: "deleted" }),
+        ],
+      }),
+    );
+  });
+
+  it("draws the picked statuses on one pane when Active is not among them", () => {
+    const { data } = renderTab({ statuses: ["terminated"] });
+
+    expect(mockXyChart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: data.organizationsOverview.byStatus,
+        series: [expect.objectContaining({ field: "terminated" })],
+        lowerSeries: [],
+      }),
     );
   });
 

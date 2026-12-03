@@ -3,6 +3,10 @@ import { format, subDays } from "date-fns";
 
 import { mockDesignSystemGrid, mockUseGridInMemory } from "~test-utils/mocks/designSystemGrid";
 import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
+import {
+  mockGridInfoDialogConfigurationModule,
+  mockUseGridInfoDialogConfiguration,
+} from "~test-utils/mocks/gridHooks";
 
 import { OrganizationWithoutDatasources } from "../api/model";
 import { NoDatasourcesGrid } from "./NoDatasourcesGrid";
@@ -10,6 +14,10 @@ import { NoDatasourcesGrid } from "./NoDatasourcesGrid";
 jest.mock("@swo/design-system/grid", () => mockDesignSystemGrid);
 jest.mock("@swo/design-system/chip", () => ({ Chip: () => null }));
 jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
+jest.mock(
+  "~shared/hooks/useGridInfoDialogConfiguration",
+  () => mockGridInfoDialogConfigurationModule,
+);
 
 // Twelve organizations created on consecutive days, the newest first.
 const ROWS: OrganizationWithoutDatasources[] = Array.from({ length: 12 }, (_, index) => ({
@@ -22,6 +30,16 @@ const ROWS: OrganizationWithoutDatasources[] = Array.from({ length: 12 }, (_, in
 const TODAY = new Date(2026, 11, 3, 12);
 
 describe("NoDatasourcesGrid", () => {
+  beforeEach(() => {
+    mockUseGridInfoDialogConfiguration.mockReturnValue({
+      noDataConfiguration: {
+        title: "No results found",
+        description: "There is no data available to display.",
+        button: undefined,
+      },
+    });
+  });
+
   afterEach(() => {
     jest.useRealTimers();
   });
@@ -64,5 +82,16 @@ describe("NoDatasourcesGrid", () => {
 
     const [, config] = mockUseGridInMemory.mock.lastCall!;
     expect(config).toMatchObject({ isToHideToolbar: true, isToHideFooter: true });
+  });
+
+  it("shows only the title when the list is empty, with no description and no button", () => {
+    render(<NoDatasourcesGrid rows={[]} />);
+
+    const [, config] = mockUseGridInMemory.mock.lastCall!;
+    expect(config.noDataConfiguration).toEqual({
+      title: "No results found",
+      description: undefined,
+      button: undefined,
+    });
   });
 });
