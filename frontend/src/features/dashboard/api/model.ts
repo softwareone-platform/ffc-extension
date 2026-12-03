@@ -175,6 +175,12 @@ export type AccessUserRow = {
   lastLogin: string | null;
 };
 
+/** The organizations on exactly this set of providers; the empty set holds those on none. */
+export type HyperscalerCombination = {
+  providers: CloudProvider[];
+  organizations: number;
+};
+
 export type AccessMetrics = {
   /** Organizations per engagement level and plan; the values sum to `organizationRows.length`. */
   engagement: Record<EngagementLevel, Record<BillingStatus, number>>;
@@ -182,10 +188,10 @@ export type AccessMetrics = {
     /** Organizations with a datasource on each provider; one on two providers counts in both. */
     organizations: Record<CloudProvider, number>;
     /**
-     * Organizations by how many of the picked providers they use: index 0 holds those on
-     * none. The values sum to `organizationRows.length`.
+     * Organizations per set of the picked providers they use, largest first; only the sets
+     * some organization is on. The values sum to `organizationRows.length`.
      */
-    byCount: number[];
+    combinations: HyperscalerCombination[];
   };
   /** One row per organization the filters leave. */
   organizationRows: AccessOrganizationRow[];

@@ -10,10 +10,15 @@ import {
   AccessMetrics,
   BILLING_STATUSES,
   CLOUD_PROVIDERS,
+  CloudProvider,
   ENGAGEMENT_LEVELS,
   useAccessMetricsApi,
 } from "../api";
-import { CHART_HEIGHT, ENGAGEMENT_BY_PLAN_SERIES, HYPERSCALER_COUNT_SERIES } from "../chartConfig";
+import {
+  CHART_HEIGHT,
+  ENGAGEMENT_BY_PLAN_SERIES,
+  HYPERSCALER_COMBINATION_SERIES,
+} from "../chartConfig";
 import { useDashboardFilters } from "../components/DashboardFiltersContext";
 import { MetricPanel } from "../components/MetricPanel";
 import { formatCount } from "../formatCount";
@@ -48,19 +53,28 @@ function AccessPanels({ data }: { data: AccessMetrics }) {
     () => ENGAGEMENT_LEVELS.map((level) => ({ level: tLevels(level), ...data.engagement[level] })),
     [data, tLevels],
   );
-  const hyperscalerCountRows = useMemo(
-    () =>
-      data.hyperscalers.byCount.map((organizations, count) => ({
-        count: count === 0 ? tHyperscalers("none") : tHyperscalers("count", { count }),
-        organizations,
-      })),
-    [data, tHyperscalers],
-  );
 
   // A tile per provider the sidebar picks, all of them when it picks none.
   const shownProviders = CLOUD_PROVIDERS.filter(
     (provider) => filters.providers.length === 0 || filters.providers.includes(provider),
   );
+  const showsOneProvider = shownProviders.length === 1;
+
+  const combinationRows = useMemo(() => {
+    function label(providers: CloudProvider[]) {
+      const names = providers.map((provider) => tProvider(provider));
+      if (names.length === 0) return tHyperscalers("none");
+      // "only" is said against the other hyperscalers on show; one picked alone has none.
+      return names.length === 1 && !showsOneProvider
+        ? tHyperscalers("only", { provider: names[0] })
+        : names.join(" + ");
+    }
+
+    return data.hyperscalers.combinations.map(({ providers, organizations }) => ({
+      combination: label(providers),
+      organizations,
+    }));
+  }, [data, showsOneProvider, tHyperscalers, tProvider]);
 
   return (
     <div className={"ffc-tab-stack"}>
@@ -96,10 +110,11 @@ function AccessPanels({ data }: { data: AccessMetrics }) {
           }))}
           trend={
             <XyChart
-              data={hyperscalerCountRows}
-              categoryField={"count"}
-              series={HYPERSCALER_COUNT_SERIES}
-              height={CHART_HEIGHT.sm}
+              data={combinationRows}
+              categoryField={"combination"}
+              series={HYPERSCALER_COMBINATION_SERIES}
+              height={CHART_HEIGHT.md}
+              horizontal
             />
           }
         />

@@ -219,7 +219,10 @@ Features live in `frontend/src/features/<entity>/`:
 
 - `organizations/` — organization CRUD and details (users, data sources, events). Alias **`~organizations/*`**.
 - `entitlements/` — list, details, create wizard. Alias **`~entitlements/*`**.
-- `dashboard/` — the mock-driven POC dashboard (`~features/dashboard/*`).
+- `dashboard/` — the mock-driven POC dashboard (`~features/dashboard/*`). A tab is a route in
+  `app/App.tsx` and an item of the tab bar in `Dashboard.tsx`; a route alone is reachable by URL
+  only. A tab behind `RouteGuard` keeps its roles in a `.ts` both read (`accessRoles.ts`), or
+  the bar links a role to a 403.
 
 ## i18n and locales
 
