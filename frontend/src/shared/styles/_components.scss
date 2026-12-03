@@ -62,7 +62,7 @@
 
 // Vertical filter panel pinned to the left column. Dimensions mirror the SWO
 // `Navigation.SideNav`: 250px expanded, 72px collapsed, with a floating circular toggle on
-// the right edge. Groups stack top-to-bottom; the Apply button sits at the bottom.
+// the right edge. Groups stack top-to-bottom; the Reset button sits at the bottom.
 .ffc-filter-bar {
   display: flex;
   flex-direction: column;
@@ -164,10 +164,25 @@
     min-width: 0;
   }
 
+  // A titled set of groups, e.g. the filters only the dashboard reads.
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+    min-width: 0;
+  }
+
   &__group-label {
     @extend %regular1;
 
     color: $text-muted;
+  }
+
+  // Full-width button under the filters (Show in Organizations, Reset).
+  &__action {
+    width: 100%;
+    justify-content: center;
+    white-space: nowrap;
   }
 
   &__actions {
@@ -269,85 +284,6 @@
   > legend {
     padding: 0;
     margin-bottom: $space-sm;
-  }
-}
-
-// Sidebar footer: the button that opens Organizations, then a plain summary of the filters
-// that differ from their defaults — one label + values block per filter.
-.ffc-organizations-link {
-  display: flex;
-  flex-direction: column;
-  gap: $space-sm;
-
-  &__button {
-    width: 100%;
-    justify-content: center;
-    white-space: nowrap;
-  }
-
-  &__summary {
-    display: flex;
-    flex-direction: column;
-    gap: $space-md;
-    margin-top: $space-sm;
-  }
-
-  &__section {
-    display: flex;
-    flex-direction: column;
-    gap: $space-xs;
-  }
-
-  &__label {
-    @extend %regular1;
-
-    display: flex;
-    align-items: baseline;
-    gap: $space-xs;
-    color: $text-muted;
-  }
-
-  &__tag {
-    font-style: italic;
-
-    &::before {
-      content: "·";
-      margin-right: $space-xs;
-      font-style: normal;
-    }
-  }
-
-  &__empty {
-    @extend %regular2;
-
-    color: $text-muted;
-  }
-
-  &__values {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-xs $space-md;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__value {
-    @extend %regular2;
-
-    display: inline-flex;
-    align-items: center;
-    gap: $space-xs;
-    color: $text-strong;
-  }
-
-  // Filters the Organizations list ignores: still listed so the user sees them, but greyed.
-  &__section--ignored &__value {
-    color: $text-muted;
-
-    .ffc-select-option__swatch {
-      opacity: 0.45;
-    }
   }
 }
 

@@ -23,8 +23,22 @@ describe("useFields (organizations list)", () => {
       "events.deleted.at",
       "events.updated.at",
       "status",
+      "billing_status",
+      "cloud_provider",
     ]);
   });
+
+  it.each(["billing_status", "cloud_provider"])(
+    "offers the mock field '%s' for filtering only and keeps it out of the request",
+    (name) => {
+      const { result } = renderHook(() => useFields());
+      const field = result.current.find((f) => f.name === name) as GridFieldDefinition;
+      const condition = { operator: "eq", field: name, value: "x" } as const;
+
+      expect(field).toMatchObject({ type: "list", allowedOperations: ["Filter"] });
+      expect(field.transformFilterOperation!(condition, {} as never)).toBeNull();
+    },
+  );
 
   it.each(["events.created.at", "events.terminated.at", "events.deleted.at", "events.updated.at"])(
     "marks '%s' as a date field",

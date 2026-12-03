@@ -5,8 +5,19 @@ import { getStatusLabel } from "@swo/mp-status-chip";
 
 import { useFixedT } from "~shared/hooks/useFixedT";
 
+import {
+  dropFromRequest,
+  MOCK_BILLING_STATUSES,
+  MOCK_CLOUD_PROVIDERS,
+  MOCK_FILTER_FIELDS,
+} from "../mockFilterFields";
+
 export function useFields() {
   const tFields = useFixedT("shared:grid:fields");
+  // The mock fields mirror the dashboard sidebar, so they reuse its labels.
+  const tDashboardFilters = useFixedT("dashboard:filters");
+  const tBilling = useFixedT("dashboard:filters:billing");
+  const tProvider = useFixedT("dashboard:filters:provider");
 
   return useMemo(
     (): GridFieldDefinition[] => [
@@ -52,7 +63,23 @@ export function useFields() {
           { value: "deleted", label: getStatusLabel("Deleted") },
         ],
       },
+      {
+        name: MOCK_FILTER_FIELDS.billingStatus,
+        title: tDashboardFilters("billingStatus"),
+        type: "list",
+        options: MOCK_BILLING_STATUSES.map((value) => ({ value, label: tBilling(value) })),
+        allowedOperations: ["Filter"],
+        transformFilterOperation: dropFromRequest,
+      },
+      {
+        name: MOCK_FILTER_FIELDS.cloudProvider,
+        title: tDashboardFilters("cloudProvider"),
+        type: "list",
+        options: MOCK_CLOUD_PROVIDERS.map((value) => ({ value, label: tProvider(value) })),
+        allowedOperations: ["Filter"],
+        transformFilterOperation: dropFromRequest,
+      },
     ],
-    [tFields],
+    [tFields, tDashboardFilters, tBilling, tProvider],
   );
 }
