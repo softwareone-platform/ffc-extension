@@ -206,7 +206,9 @@ in the user-level `mpt-module-testing` skill.
 The intended shared primitives at `~shared/components/charts` would wrap
 amCharts:
 
-- **`XyChart`** — line / area / column; props `stacked`, `horizontal`.
+- **`XyChart`** — line / area / column; props `stacked`, `horizontal`, and
+  `lowerSeries` for a second pane under the main one, with the same categories
+  and its own value scale.
 - **`DonutChart`** — pass explicit `height={240+}` in wide panels (DS
   default of `150` looks tiny — see
   [`design-system.md`](./design-system.md) gap table).
@@ -230,6 +232,10 @@ function SpendPanel({ data }: Props) {
   return <XyChart data={data} categoryField={"month"} series={SPEND_SERIES} />;
 }
 ```
+
+A series list that depends on a filter is still one array per pick: keep them
+in a module-scope cache keyed by the pick, as `statusChartPanes` in
+`features/dashboard/chartConfig.ts` does.
 
 ### Date categories
 

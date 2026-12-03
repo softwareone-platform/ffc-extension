@@ -10,7 +10,7 @@ import {
   DATASOURCE_PROVIDER_SERIES,
   FUNNEL_SERIES,
   STATUS_COLOR,
-  STATUS_SERIES,
+  statusChartPanes,
   TRIAL_VS_PAID_DONUT_COLORS,
   TRIAL_VS_PAID_TREND_SERIES,
 } from "../chartConfig";
@@ -73,9 +73,8 @@ export function AdoptionTab() {
               <XyChart
                 data={data.organizationsOverview.byStatus}
                 categoryField={"month"}
-                series={STATUS_SERIES}
                 height={CHART_HEIGHT.sm}
-                stacked
+                {...statusChartPanes(shownStatuses)}
               />
               <ChartLegend items={statusLegendItems} layout={"horizontal"} />
             </>

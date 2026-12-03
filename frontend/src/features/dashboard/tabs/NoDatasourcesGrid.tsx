@@ -14,6 +14,7 @@ import {
 
 import { useFixedT } from "~shared/hooks/useFixedT";
 import { useFormatDate } from "~shared/hooks/useFormatDate";
+import { useGridInfoDialogConfiguration } from "~shared/hooks/useGridInfoDialogConfiguration";
 
 import { OrganizationWithoutDatasources } from "../api/model";
 
@@ -42,6 +43,13 @@ export function NoDatasourcesGrid({ rows }: { rows: OrganizationWithoutDatasourc
   const tBilling = useFixedT("dashboard:filters:billing");
   const tDays = useFixedT("dashboard:adoption:noDatasources");
   const formatDate = useFormatDate();
+  const { noDataConfiguration } = useGridInfoDialogConfiguration();
+
+  // A read-only list: an empty one shows the title alone, with nothing to create or do next.
+  const titleOnlyNoData = useMemo(
+    () => ({ ...noDataConfiguration, description: undefined }),
+    [noDataConfiguration],
+  );
 
   // Days are counted from today rather than stored, so the mock never goes stale.
   const gridRows = useMemo((): Row[] => {
@@ -133,6 +141,7 @@ export function NoDatasourcesGrid({ rows }: { rows: OrganizationWithoutDatasourc
     columns,
     fields,
     sort: INITIAL_SORT,
+    noDataConfiguration: titleOnlyNoData,
     // A fixed list of ten: nothing to page through or filter down.
     isToHideToolbar: true,
     isToHideFooter: true,

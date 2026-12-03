@@ -116,6 +116,9 @@ A local build is its own portal menu item, `FinOps for Cloud (<ui_plugs_prefix>)
 opens the menu with `Header.navigationMenuBtn` and clicks that item —
 `Header.openFinOpsForCloud()` clicks the deployed extension — then takes the
 iframe whose `src` holds the local id. `npm run build` is enough, no watcher.
+The plug lands on Organizations (Entitlements for an affiliate): click
+`Dashboard` in the frame's `navigation__header-bar__list` before waiting for
+anything on the dashboard.
 
 ## Repo layout
 
@@ -152,10 +155,10 @@ Shared presentation classes use `.ffc-*`, defined in
 — read it for modifiers. Per-component styling stays in CSS Modules
 (`<Component>.module.scss`).
 
-- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-5`, `--span-7`), `.ffc-empty-panel`
+- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-5`, `--span-7`), `.ffc-panel-link`, `.ffc-empty-panel`
 - **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi`
 - **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`)
-- **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-filter-bar__action`, `.ffc-filter-details` (`--wide`)
+- **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-filter-bar__action`, `.ffc-filter-details` (`--wide`), `.ffc-picked-filters`
 - **Text:** `.ffc-inline-tag`
 
 ## Shared hooks (`~shared/hooks/*`)
@@ -232,6 +235,11 @@ From `~shared/providers/MPTContextProvider`: `useHasMPTHost()` detects the
 iframe host runtime, `useIsRootPage()` is distinct from it, `useMPT()`,
 `useMPTAuth()`, `useMPTData()` read the host context. See
 [`docs/architecture/mpt-host.md`](../../../docs/architecture/mpt-host.md).
+
+The portal gives the iframe the viewport below its own header, and the page
+scrolls inside the frame, in the DS `Navigation.Content`. `position: sticky`
+and `100vh` work against it; `100vh` less `$header-bar-height` (`_tokens.scss`)
+is the room under the header bar.
 
 ## Git
 

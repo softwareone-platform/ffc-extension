@@ -1,4 +1,4 @@
-import { CHART_COLORS, XySeriesDef } from "~shared/components/charts";
+import { CHART_COLORS, XyChartProps, XySeriesDef } from "~shared/components/charts";
 
 import { BillingStatus, CloudProvider, OrganisationStatus } from "./api/model";
 
@@ -34,11 +34,40 @@ export const PROVIDER_COLOR: Record<CloudProvider, number> = {
   gcp: CHART_COLORS.yellow,
 };
 
-export const STATUS_SERIES: XySeriesDef[] = [
-  { field: "active", name: "Active", color: STATUS_COLOR.active, kind: "column" },
-  { field: "terminated", name: "Terminated", color: STATUS_COLOR.terminated, kind: "column" },
-  { field: "deleted", name: "Deleted", color: STATUS_COLOR.deleted, kind: "column" },
-];
+const STATUS_SERIES: Record<OrganisationStatus, XySeriesDef> = {
+  active: { field: "active", name: "Active", color: STATUS_COLOR.active, kind: "line" },
+  terminated: {
+    field: "terminated",
+    name: "Terminated",
+    color: STATUS_COLOR.terminated,
+    kind: "line",
+  },
+  deleted: { field: "deleted", name: "Deleted", color: STATUS_COLOR.deleted, kind: "line" },
+};
+
+type StatusChartPanes = Required<Pick<XyChartProps, "series" | "lowerSeries">>;
+
+// One entry per pick: a new series array makes XyChart rebuild its amCharts root.
+const statusChartPanesByPick = new Map<string, StatusChartPanes>();
+
+/**
+ * Active draws alone, and Terminated and Deleted share a pane beneath it on their own scale:
+ * next to Active they are too small to read a trend from. Without Active they take the one pane.
+ */
+export function statusChartPanes(statuses: readonly OrganisationStatus[]): StatusChartPanes {
+  const pick = statuses.join();
+  const known = statusChartPanesByPick.get(pick);
+  if (known) {
+    return known;
+  }
+
+  const lost = statuses.filter((status) => status !== "active").map((s) => STATUS_SERIES[s]);
+  const panes = statuses.includes("active")
+    ? { series: [STATUS_SERIES.active], lowerSeries: lost }
+    : { series: lost, lowerSeries: [] };
+  statusChartPanesByPick.set(pick, panes);
+  return panes;
+}
 
 export const DATASOURCE_PROVIDER_SERIES: XySeriesDef[] = [
   { field: "azure", name: "Azure", color: CHART_COLORS.blue, kind: "column" },

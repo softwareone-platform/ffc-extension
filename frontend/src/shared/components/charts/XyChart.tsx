@@ -20,6 +20,13 @@ const TOOLTIP_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
 // `{categoryLabel}` placeholder (amCharts resolves placeholders against the row's data context).
 const CATEGORY_LABEL_FIELD = "categoryLabel";
 
+// A default built in the parameter list would be a new array each render and rebuild the chart.
+const NO_SERIES: XySeriesDef[] = [];
+
+// With a lower pane, the main one keeps this share of the plot height.
+const MAIN_PANE_PERCENT = 55;
+const PANE_GAP = 16;
+
 /** Formats ISO datetime categories (`"Jan"` / `"Jan 2025"`); other categories pass through. */
 function formatCategory(value: unknown, format: Intl.DateTimeFormat): string {
   if (typeof value === "string" && ISO_DATETIME.test(value)) {
@@ -51,6 +58,11 @@ export type XyChartProps = {
   stacked?: boolean;
   /** Swap the axes so categories run down the side and bars grow rightwards. */
   horizontal?: boolean;
+  /**
+   * Series for a second, shorter pane under the main one: the same categories on their own
+   * value scale, for values too small to read beside the main series. Vertical charts only.
+   */
+  lowerSeries?: XySeriesDef[];
 };
 
 type BuiltChart = {
@@ -65,6 +77,7 @@ export function XyChart({
   height = 200,
   stacked = false,
   horizontal = false,
+  lowerSeries = NO_SERIES,
 }: XyChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const builtRef = useRef<BuiltChart | null>(null);
@@ -100,19 +113,35 @@ export function XyChart({
           : am5xy.AxisRendererX.new(root, { minGridDistance: 28 }),
       }),
     );
-    const valueAxis = (horizontal ? chart.xAxes : chart.yAxes).push(
-      am5xy.ValueAxis.new(root, {
-        // A bar's length is its value: an axis that starts above zero misstates the ratios.
-        min: series.some((item) => item.kind === "column") ? 0 : undefined,
-        renderer: horizontal
-          ? am5xy.AxisRendererX.new(root, {})
-          : am5xy.AxisRendererY.new(root, {}),
-      }),
-    );
-
     const labelStyle = { fontSize: 10, fill: am5.color(0x6b7280) };
     categoryAxis.get("renderer").labels.template.setAll(labelStyle);
-    valueAxis.get("renderer").labels.template.setAll(labelStyle);
+
+    function createValueAxis(paneSeries: XySeriesDef[]) {
+      const axis = (horizontal ? chart.xAxes : chart.yAxes).push(
+        am5xy.ValueAxis.new(root, {
+          // A bar's length is its value: an axis that starts above zero misstates the ratios.
+          min: paneSeries.some((item) => item.kind === "column") ? 0 : undefined,
+          renderer: horizontal
+            ? am5xy.AxisRendererX.new(root, {})
+            : am5xy.AxisRendererY.new(root, {}),
+        }),
+      );
+      axis.get("renderer").labels.template.setAll(labelStyle);
+      return axis;
+    }
+
+    const valueAxis = createValueAxis(series);
+    const lowerValueAxis =
+      !horizontal && lowerSeries.length > 0 ? createValueAxis(lowerSeries) : undefined;
+    if (lowerValueAxis) {
+      // Stacks the two value axes down the left edge; amCharts lays them side by side otherwise.
+      chart.leftAxesContainer.set("layout", root.verticalLayout);
+      valueAxis.set("height", am5.percent(MAIN_PANE_PERCENT));
+      lowerValueAxis.setAll({
+        height: am5.percent(100 - MAIN_PANE_PERCENT),
+        marginTop: PANE_GAP,
+      });
+    }
 
     // Axis labels are created with the placeholder text `"{category}"`, so the adapter reads the
     // real category off the label's data item instead of the incoming text.
@@ -146,11 +175,11 @@ export function XyChart({
       tooltip?.label.setAll({ fill: am5.color(0x25282d), fontSize: 12 });
     }
 
-    const createdSeries = series.map((def) => {
+    function createSeries(def: XySeriesDef, paneAxis: typeof valueAxis) {
       const settings = {
         name: def.name,
-        xAxis: horizontal ? valueAxis : categoryAxis,
-        yAxis: horizontal ? categoryAxis : valueAxis,
+        xAxis: horizontal ? paneAxis : categoryAxis,
+        yAxis: horizontal ? categoryAxis : paneAxis,
         stacked,
         fill: am5.color(def.color),
         stroke: am5.color(def.color),
@@ -191,7 +220,12 @@ export function XyChart({
       );
       attachTooltip(lineSeries);
       return lineSeries;
-    });
+    }
+
+    const createdSeries = [
+      ...series.map((def) => createSeries(def, valueAxis)),
+      ...(lowerValueAxis ? lowerSeries.map((def) => createSeries(def, lowerValueAxis)) : []),
+    ];
 
     // Shared crosshair cursor — snaps the active series bullet to the hovered category so the
     // tooltip appears even if the user doesn't land exactly on a bullet or column.
@@ -210,7 +244,7 @@ export function XyChart({
       builtRef.current = null;
       root.dispose();
     };
-  }, [categoryField, series, stacked, horizontal]);
+  }, [categoryField, series, lowerSeries, stacked, horizontal]);
 
   useLayoutEffect(() => {
     const built = builtRef.current;
@@ -224,7 +258,9 @@ export function XyChart({
     }));
     built.categoryAxis.data.setAll(rows);
     built.series.forEach((entry) => entry.data.setAll(rows));
-  }, [data, categoryField]);
+    // The structural props are listed too: a rebuilt chart starts empty, whether or not the
+    // data changed with it.
+  }, [data, categoryField, series, lowerSeries, stacked, horizontal]);
 
   return <div ref={containerRef} style={{ width: "100%", height }} />;
 }
