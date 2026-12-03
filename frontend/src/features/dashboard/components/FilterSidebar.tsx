@@ -131,101 +131,103 @@ export function FilterSidebar() {
       className={`ffc-filter-bar${isCollapsed ? " ffc-filter-bar--collapsed" : ""}`}
       data-testid={"ffc-filter-bar"}
     >
-      <button
-        type={"button"}
-        className={"ffc-filter-bar__collapse-button"}
-        aria-expanded={!isCollapsed}
-        aria-controls={"ffc-filter-bar-body"}
-        aria-label={tFilters(isCollapsed ? "expand" : "collapse")}
-        onClick={() => setIsCollapsed((current) => !current)}
-      >
-        <Icon name={isCollapsed ? "arrow_forward_ios" : "arrow_back_ios"} size={12} />
-      </button>
+      <div className={"ffc-filter-bar__sticky"}>
+        <button
+          type={"button"}
+          className={"ffc-filter-bar__collapse-button"}
+          aria-expanded={!isCollapsed}
+          aria-controls={"ffc-filter-bar-body"}
+          aria-label={tFilters(isCollapsed ? "expand" : "collapse")}
+          onClick={() => setIsCollapsed((current) => !current)}
+        >
+          <Icon name={isCollapsed ? "arrow_forward_ios" : "arrow_back_ios"} size={12} />
+        </button>
 
-      <div className={"ffc-filter-bar__header"}>
-        <Icon name={"settings"} size={20} className={"ffc-filter-bar__icon"} />
-        {!isCollapsed && <span className={"ffc-filter-bar__title"}>{tFilters("title")}</span>}
-      </div>
+        <div className={"ffc-filter-bar__header"}>
+          <Icon name={"settings"} size={20} className={"ffc-filter-bar__icon"} />
+          {!isCollapsed && <span className={"ffc-filter-bar__title"}>{tFilters("title")}</span>}
+        </div>
 
-      {!isCollapsed && (
-        <div id={"ffc-filter-bar-body"} className={"ffc-filter-bar__body-inner"}>
-          <div className={"ffc-filter-bar__group"}>
-            <fieldset className={"ffc-checkbox-group"}>
-              <legend className={"ffc-multiselect__label"}>{tFilters("dateRange")}</legend>
-              {DATE_FIELDS.map((field) => {
-                const isTicked = field in filters.dates;
-                const range = filters.dates[field];
-                return (
-                  <div key={field}>
-                    <div className={"ffc-checkbox-group__row"}>
-                      <Checkbox
-                        value={field}
-                        isChecked={isTicked}
-                        onChange={(event) => toggleDateField(field, event.target.checked)}
-                        label={tDateField(field)}
-                      />
-                      {isTicked && (
-                        <DateRangePicker
-                          title={tFilters("rangeOf", { field: tDateField(field) })}
-                          value={range ?? null}
-                          onChange={(next) =>
-                            setFilters({ ...filters, dates: { ...filters.dates, [field]: next } })
-                          }
+        {!isCollapsed && (
+          <div id={"ffc-filter-bar-body"} className={"ffc-filter-bar__body-inner"}>
+            <div className={"ffc-filter-bar__group"}>
+              <fieldset className={"ffc-checkbox-group"}>
+                <legend className={"ffc-multiselect__label"}>{tFilters("dateRange")}</legend>
+                {DATE_FIELDS.map((field) => {
+                  const isTicked = field in filters.dates;
+                  const range = filters.dates[field];
+                  return (
+                    <div key={field}>
+                      <div className={"ffc-checkbox-group__row"}>
+                        <Checkbox
+                          value={field}
+                          isChecked={isTicked}
+                          onChange={(event) => toggleDateField(field, event.target.checked)}
+                          label={tDateField(field)}
                         />
+                        {isTicked && (
+                          <DateRangePicker
+                            title={tFilters("rangeOf", { field: tDateField(field) })}
+                            value={range ?? null}
+                            onChange={(next) =>
+                              setFilters({ ...filters, dates: { ...filters.dates, [field]: next } })
+                            }
+                          />
+                        )}
+                      </div>
+                      {isTicked && (
+                        <span className={"ffc-checkbox-group__value"}>
+                          {range ? formatRange(range, formatDate) : tFilters("noRange")}
+                        </span>
                       )}
                     </div>
-                    {isTicked && (
-                      <span className={"ffc-checkbox-group__value"}>
-                        {range ? formatRange(range, formatDate) : tFilters("noRange")}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </fieldset>
+                  );
+                })}
+              </fieldset>
+            </div>
+
+            <div className={"ffc-filter-bar__group"}>
+              <CheckboxGroup
+                label={tFilters("organisationStatus")}
+                options={statusOptions}
+                value={filters.statuses}
+                onChange={(statuses) => setFilters({ ...filters, statuses })}
+              />
+            </div>
+
+            <div className={"ffc-filter-bar__group"}>
+              <CheckboxGroup
+                label={tFilters("billingStatus")}
+                tag={tDashboard("mockTag")}
+                options={billingOptions}
+                value={filters.billingStatuses}
+                onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
+              />
+            </div>
+
+            <div className={"ffc-filter-bar__group"}>
+              <CheckboxGroup
+                label={tFilters("cloudProvider")}
+                tag={tDashboard("mockTag")}
+                options={providerOptions}
+                value={filters.providers}
+                onChange={(providers) => setFilters({ ...filters, providers })}
+              />
+            </div>
+
+            <OrganizationsLink />
+
+            <Button
+              type={"outline"}
+              className={"ffc-filter-bar__action"}
+              onClick={resetFilters}
+              isDisabled={isDefault}
+            >
+              {tFilters("reset")}
+            </Button>
           </div>
-
-          <div className={"ffc-filter-bar__group"}>
-            <CheckboxGroup
-              label={tFilters("organisationStatus")}
-              options={statusOptions}
-              value={filters.statuses}
-              onChange={(statuses) => setFilters({ ...filters, statuses })}
-            />
-          </div>
-
-          <div className={"ffc-filter-bar__group"}>
-            <CheckboxGroup
-              label={tFilters("billingStatus")}
-              tag={tDashboard("mockTag")}
-              options={billingOptions}
-              value={filters.billingStatuses}
-              onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
-            />
-          </div>
-
-          <div className={"ffc-filter-bar__group"}>
-            <CheckboxGroup
-              label={tFilters("cloudProvider")}
-              tag={tDashboard("mockTag")}
-              options={providerOptions}
-              value={filters.providers}
-              onChange={(providers) => setFilters({ ...filters, providers })}
-            />
-          </div>
-
-          <OrganizationsLink />
-
-          <Button
-            type={"outline"}
-            className={"ffc-filter-bar__action"}
-            onClick={resetFilters}
-            isDisabled={isDefault}
-          >
-            {tFilters("reset")}
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
     </aside>
   );
 }

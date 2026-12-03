@@ -80,6 +80,16 @@
     width: 72px;
   }
 
+  // Keeps the filters in view while the page scrolls under them: as tall as the room below
+  // the header bar at most, where the body scrolls on its own.
+  &__sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - #{$header-bar-height});
+  }
+
   &__collapse-button {
     position: absolute;
     top: $space-xl;
@@ -162,7 +172,9 @@
     flex-direction: column;
     align-items: stretch;
     gap: $space-md;
+    min-height: 0;
     padding: 0 $space-xl $space-xl;
+    overflow-y: auto;
   }
 
   &__group {
@@ -255,7 +267,7 @@
   }
 }
 
-// Surface for the sidebar's popovers (picked filters, date range): the DS `Popover` positions
+// Surface for the dashboard's popovers (picked filters, date range): the DS `Popover` positions
 // its content and nothing else. `dt` names the filter, `dd` lists the picked values.
 .ffc-filter-details {
   max-width: 280px;
@@ -289,6 +301,27 @@
       margin: 0;
       color: $text-strong;
     }
+  }
+}
+
+// The counter of the filters a panel's link carries (`PickedFilters`): a DS `Chip` in a bare
+// button that opens their list.
+.ffc-picked-filters {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--box-shadow-3);
+  }
+
+  &__chip {
+    gap: $space-xs;
   }
 }
 
@@ -474,6 +507,20 @@
   }
 }
 
+// A panel's link to the list behind it, after the counter of the filters it carries.
+.ffc-panel-link {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+
+  // The arrow follows the label inside the DS text button.
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+  }
+}
+
 // Stat tiles.
 .ffc-kpi-row {
   display: grid;
@@ -627,6 +674,13 @@
   &--kpi-column {
     grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
     align-items: stretch;
+  }
+
+  // Beside an aside the tiles share the main column, however many there are.
+  .ffc-kpi-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   &__aside {

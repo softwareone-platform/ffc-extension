@@ -1,42 +1,43 @@
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@swo/design-system/button";
+import { Icon } from "@swo/design-system/icon";
 
-import { ListFilters, organizationsWithFilters } from "~organizations/list/filteredListLink";
-import { InlineTag } from "~shared/components/InlineTag";
+import { organizationsWithFilters } from "~organizations/list/filteredListLink";
 
 import { useDashboardFilters } from "./DashboardFiltersContext";
+import { LinkedFilters, PickedFilters } from "./PickedFilters";
 
 export type PanelOrganizationsLinkProps = {
   label: string;
-  /** A short note after the label, e.g. that the link relies on mock filters. */
-  tag?: string;
   /** Names the temporary grid view the list opens on. */
   viewTitle: string;
   /** What the panel shows on top of the sidebar's picks; replaces a pick of the same filter. */
-  narrowTo?: Partial<ListFilters>;
+  narrowTo?: Partial<LinkedFilters>;
 };
 
-/** Opens the Organizations list on the sidebar's picks, narrowed to what the panel shows. */
+/**
+ * Opens the Organizations list on the sidebar's picks, narrowed to what the panel shows. The
+ * counter before the link lists what it carries.
+ */
 export function PanelOrganizationsLink({
   label,
-  tag,
   viewTitle,
   narrowTo,
 }: PanelOrganizationsLinkProps) {
   const navigate = useNavigate();
   const { filters } = useDashboardFilters();
+  const linked = { ...filters, ...narrowTo };
 
   return (
-    <Button
-      type={"outline"}
-      onClick={() => navigate(organizationsWithFilters({ ...filters, ...narrowTo }, viewTitle))}
-    >
-      {/* One element: the DS button lays its children out as flex items, which drops the space. */}
-      <span>
-        {label}
-        {tag ? <InlineTag>{tag}</InlineTag> : null}
-      </span>
-    </Button>
+    <div className={"ffc-panel-link"}>
+      <PickedFilters filters={linked} variant={"chip"} />
+      <Button type={"text"} onClick={() => navigate(organizationsWithFilters(linked, viewTitle))}>
+        <span className={"ffc-panel-link__label"}>
+          {label}
+          <Icon name={"arrow_forward"} size={16} />
+        </span>
+      </Button>
+    </div>
   );
 }

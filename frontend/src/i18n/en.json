@@ -571,6 +571,8 @@
         "none": "None"
       },
       "organizationsLink": {
+        "carried_one": "Show the {{count}} filter this link applies",
+        "carried_other": "Show the {{count}} filters this link applies",
         "details_one": "Show the {{count}} picked filter",
         "details_other": "Show the {{count}} picked filters",
         "open": "Show in Organizations",
