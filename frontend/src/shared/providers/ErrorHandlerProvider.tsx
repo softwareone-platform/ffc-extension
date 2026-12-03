@@ -68,8 +68,10 @@ export function ErrorHandlerProvider({ children }: PropsWithChildren) {
 
   return (
     <ErrorHandlerContext.Provider value={value}>
+      {/* Keyed on the path, not `location.key`: a query-only change (dashboard filters) would
+          otherwise remount the whole app. */}
       <ErrorBoundary
-        key={location.key}
+        key={location.pathname}
         fallback={
           <Suspense>
             <ErrorPage
