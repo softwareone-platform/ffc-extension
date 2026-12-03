@@ -543,19 +543,13 @@
     color: $text-strong;
   }
 
-  // Trend classes applied at the card root so both label and value take the trend colour.
-  &--up {
-    .ffc-kpi__label,
-    .ffc-kpi__value {
-      color: $positive;
-    }
+  // A trend colours the number only; the label stays muted like every other tile's.
+  &--up .ffc-kpi__value {
+    color: $positive;
   }
 
-  &--down {
-    .ffc-kpi__label,
-    .ffc-kpi__value {
-      color: $negative;
-    }
+  &--down .ffc-kpi__value {
+    color: $negative;
   }
 
   // When the tile is a navigation link: strip link chrome, let the Card provide the surface,
