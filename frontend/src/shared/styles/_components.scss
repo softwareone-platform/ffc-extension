@@ -432,7 +432,7 @@
   gap: $space-xl;
 
   // Compact KPI variant: smaller padding and value for KPI tiles embedded inside dashboard
-  // panels (e.g. Datasource Adoption, Trial vs Paid) — the headline strip above the grid
+  // panels (e.g. Datasource Coverage, Trial vs Paid) — the headline strip above the grid
   // keeps the larger 32 px treatment.
   .ffc-kpi {
     padding: $space-md;
@@ -476,20 +476,18 @@
   &__title {
     @extend %medium4;
 
-    margin: 0 0 $space-lg;
+    margin: 0;
   }
 
-  // Title with an action at its right end; the row takes over the title's bottom margin.
+  // Title row, with an optional action at its right end. As tall as a DS button with or
+  // without one, so the content of panels side by side starts on one line.
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: $space-md;
+    min-height: 36px;
     margin-bottom: $space-lg;
-
-    .ffc-panel__title {
-      margin: 0;
-    }
 
     // In a narrow panel the title wraps, not the action.
     > :not(.ffc-panel__title) {
@@ -551,20 +549,7 @@
   &__label {
     @extend %regular1;
 
-    display: flex;
-    align-items: baseline;
-    gap: $space-xs;
     color: $text-muted;
-  }
-
-  &__tag {
-    font-style: italic;
-
-    &::before {
-      content: "·";
-      margin-right: $space-xs;
-      font-style: normal;
-    }
   }
 
   &__value {
@@ -644,6 +629,20 @@
         box-shadow: 0 0 0 2px $text-strong;
       }
     }
+  }
+}
+
+// A note after a label (`InlineTag`): inline, so a long label wraps as one text and the note
+// never splits. Takes the label's size and colour, not its weight.
+.ffc-inline-tag {
+  font-style: italic;
+  font-weight: normal;
+  white-space: nowrap;
+
+  &::before {
+    content: "·";
+    margin-right: $space-xs;
+    font-style: normal;
   }
 }
 

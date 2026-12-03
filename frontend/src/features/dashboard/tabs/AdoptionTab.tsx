@@ -1,30 +1,32 @@
-import { PATHS as ENTITLEMENT_PATHS } from "~features/entitlements/paths";
-import { ChartLegend, DonutChart, PROVIDER_COLORS, XyChart } from "~shared/components/charts";
+import { ListFilters, organizationsWithFilters } from "~organizations/list/filteredListLink";
+import { ChartLegend, DonutChart, XyChart } from "~shared/components/charts";
 import { Panel } from "~shared/components/panel";
 import { useFixedT } from "~shared/hooks/useFixedT";
 
-import { useAdoptionMetricsApi } from "../api";
+import { ORGANISATION_STATUSES, useAdoptionMetricsApi } from "../api";
+import { toCssColor } from "../chartColors";
 import {
   CHART_HEIGHT,
   DATASOURCE_PROVIDER_SERIES,
   FUNNEL_SERIES,
-  STATUS_DONUT_COLORS,
-  STATUS_LEGEND_KEYS,
+  STATUS_COLOR,
+  STATUS_SERIES,
   TRIAL_VS_PAID_DONUT_COLORS,
   TRIAL_VS_PAID_TREND_SERIES,
 } from "../chartConfig";
-import { useDashboardFilters, withDashboardFilters } from "../components/DashboardFiltersContext";
+import { useDashboardFilters } from "../components/DashboardFiltersContext";
 import { MetricPanel } from "../components/MetricPanel";
 import { PanelOrganizationsLink } from "../components/PanelOrganizationsLink";
 import { NoDatasourcesGrid } from "./NoDatasourcesGrid";
 import { TopSpendGrid } from "./TopSpendGrid";
 
 // The follow-up table lists active organizations only, whatever status the sidebar picks.
-const ACTIVE_WITHOUT_DATASOURCES = { statuses: ["active"], withoutDatasources: true } as const;
+const ACTIVE_WITHOUT_DATASOURCES = { statuses: ["active"], datasources: "none" } as const;
 
 const formatCount = (n: number) => n.toLocaleString("en-US");
 
 export function AdoptionTab() {
+  const tDashboard = useFixedT("dashboard");
   const tAdoption = useFixedT("dashboard:adoption");
   const tLink = useFixedT("dashboard:filters:organizationsLink");
   const { data } = useAdoptionMetricsApi();
@@ -34,53 +36,74 @@ export function AdoptionTab() {
     return null;
   }
 
-  const link = (path: string) => withDashboardFilters(path, filters);
+  // A tile opens the Organizations list on the sidebar's picks, narrowed to what it counts.
+  const tileLink = (narrowTo: Partial<ListFilters>) => ({
+    linkTo: organizationsWithFilters({ ...filters, ...narrowTo }, tLink("viewTitle")),
+    tag: tDashboard("mockTag"),
+  });
 
   const organizationsLink = (
     <PanelOrganizationsLink
       label={tAdoption("showInOrganizations")}
+      tag={tDashboard("mockTag")}
       viewTitle={tLink("viewTitle")}
     />
   );
 
-  const statusLegendItems = STATUS_LEGEND_KEYS.map((key, index) => ({
-    name: tAdoption(`overview:${key}`),
-    color: STATUS_DONUT_COLORS[index],
+  // A tile per status the sidebar picks, all of them when it picks none. Each opens the
+  // Organizations list on its status, with the sidebar's other picks.
+  const statusTiles = ORGANISATION_STATUSES.filter(
+    (status) => filters.statuses.length === 0 || filters.statuses.includes(status),
+  ).map((status) => ({
+    label: tAdoption(`overview:${status}`),
+    value: formatCount(data.organizationsOverview[status]),
+    color: toCssColor(STATUS_COLOR[status]),
+    linkTo: organizationsWithFilters({ ...filters, statuses: [status] }, tLink("viewTitle")),
+  }));
+  const statusLegendItems = ORGANISATION_STATUSES.map((status) => ({
+    name: tAdoption(`overview:${status}`),
+    color: STATUS_COLOR[status],
   }));
 
   return (
     <div className={"ffc-tab-stack"}>
       <div className={"ffc-panel-grid"}>
-        <MetricPanel title={tAdoption("statusBreakdown:title")} className={"ffc-panel--span-4"}>
-          <DonutChart
-            data={data.organizationsOverview.statusDistribution}
-            colors={STATUS_DONUT_COLORS}
-            height={CHART_HEIGHT.lg}
-            centerLabel={{
-              value: formatCount(data.organizationsOverview.total),
-              caption: tAdoption("statusBreakdown:totalCaption"),
-            }}
-          />
-          <ChartLegend items={statusLegendItems} layout={"horizontal"} />
-        </MetricPanel>
+        <MetricPanel
+          title={tAdoption("statusBreakdown:title")}
+          kpis={statusTiles}
+          trend={
+            <>
+              <XyChart
+                data={data.organizationsOverview.byStatus}
+                categoryField={"month"}
+                series={STATUS_SERIES}
+                height={CHART_HEIGHT.sm}
+                stacked
+              />
+              <ChartLegend items={statusLegendItems} layout={"horizontal"} />
+            </>
+          }
+        />
 
         <MetricPanel
           title={tAdoption("datasources:title")}
-          className={"ffc-panel--span-8"}
           action={organizationsLink}
           kpis={[
             {
               label: tAdoption("datasources:datasourceCount"),
               value: formatCount(data.datasources.datasourceCount),
+              ...tileLink({ datasources: "connected" }),
             },
             {
               label: tAdoption("datasources:orgsWithDatasources"),
               value: formatCount(data.datasources.orgsWithDatasources),
+              ...tileLink({ datasources: "connected" }),
             },
             {
               label: tAdoption("datasources:orgsWithoutDatasources"),
               value: formatCount(data.datasources.orgsWithoutDatasources),
               trend: "down",
+              ...tileLink({ datasources: "none" }),
             },
           ]}
           trend={
@@ -95,17 +118,6 @@ export function AdoptionTab() {
               <ChartLegend items={DATASOURCE_PROVIDER_SERIES} layout={"horizontal"} />
             </>
           }
-          asideLabel={tAdoption("datasources:providerDistribution")}
-          aside={
-            <DonutChart
-              data={data.datasources.providerDistribution}
-              colors={PROVIDER_COLORS}
-              centerLabel={{
-                value: formatCount(data.datasources.datasourceCount),
-                caption: tAdoption("datasources:totalCaption"),
-              }}
-            />
-          }
         />
 
         <Panel
@@ -118,6 +130,7 @@ export function AdoptionTab() {
                 label={tAdoption("noDatasources:showAll", {
                   count: data.organizationsWithoutDatasources.length,
                 })}
+                tag={tDashboard("mockTag")}
                 viewTitle={tAdoption("noDatasources:viewTitle")}
                 narrowTo={ACTIVE_WITHOUT_DATASOURCES}
               />
@@ -142,12 +155,12 @@ export function AdoptionTab() {
             {
               label: tAdoption("trialVsPaid:paid"),
               value: formatCount(data.trialVsPaid.paid),
-              linkTo: link(`${ENTITLEMENT_PATHS.root}?billing=paid`),
+              ...tileLink({ billingStatuses: ["paid"] }),
             },
             {
               label: tAdoption("trialVsPaid:trial"),
               value: formatCount(data.trialVsPaid.trial),
-              linkTo: link(`${ENTITLEMENT_PATHS.root}?billing=trial`),
+              ...tileLink({ billingStatuses: ["trial"] }),
             },
           ]}
           trend={

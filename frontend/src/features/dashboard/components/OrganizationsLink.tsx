@@ -4,6 +4,7 @@ import { Button } from "@swo/design-system/button";
 import { Popover } from "@swo/design-system/popover";
 
 import { organizationsWithFilters } from "~organizations/list/filteredListLink";
+import { InlineTag } from "~shared/components/InlineTag";
 import { useFixedT } from "~shared/hooks/useFixedT";
 
 import { useDashboardFilters } from "./DashboardFiltersContext";
@@ -14,6 +15,7 @@ import { DATE_FIELDS, formatRange } from "./dateRanges";
  * counter beside the button lists them on click, so the details work on touch too.
  */
 export function OrganizationsLink() {
+  const tDashboard = useFixedT("dashboard");
   const tLink = useFixedT("dashboard:filters:organizationsLink");
   const tFilters = useFixedT("dashboard:filters");
   const tDateField = useFixedT("dashboard:filters:dateField");
@@ -37,11 +39,13 @@ export function OrganizationsLink() {
     },
     {
       label: tFilters("billingStatus"),
+      tag: tDashboard("mockTag"),
       count: filters.billingStatuses.length,
       values: list(filters.billingStatuses.map((status) => tBilling(status))),
     },
     {
       label: tFilters("cloudProvider"),
+      tag: tDashboard("mockTag"),
       count: filters.providers.length,
       values: list(filters.providers.map((provider) => tProvider(provider))),
     },
@@ -83,7 +87,10 @@ export function OrganizationsLink() {
             <dl className={"ffc-filter-details__list"}>
               {picks.map((pick) => (
                 <div key={pick.label} className={"ffc-filter-details__item"}>
-                  <dt>{pick.label}</dt>
+                  <dt>
+                    {pick.label}
+                    {"tag" in pick && <InlineTag>{pick.tag}</InlineTag>}
+                  </dt>
                   <dd>{pick.values}</dd>
                 </div>
               ))}

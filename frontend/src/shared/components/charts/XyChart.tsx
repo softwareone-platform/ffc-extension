@@ -102,6 +102,8 @@ export function XyChart({
     );
     const valueAxis = (horizontal ? chart.xAxes : chart.yAxes).push(
       am5xy.ValueAxis.new(root, {
+        // A bar's length is its value: an axis that starts above zero misstates the ratios.
+        min: series.some((item) => item.kind === "column") ? 0 : undefined,
         renderer: horizontal
           ? am5xy.AxisRendererX.new(root, {})
           : am5xy.AxisRendererY.new(root, {}),

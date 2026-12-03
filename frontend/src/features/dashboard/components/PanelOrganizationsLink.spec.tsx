@@ -61,7 +61,7 @@ describe("PanelOrganizationsLink", () => {
   it("replaces a sidebar pick with the panel's own filter and keeps the other picks", async () => {
     renderLink(
       { statuses: ["terminated"], billingStatuses: ["trial"] },
-      { statuses: ["active"], withoutDatasources: true },
+      { statuses: ["active"], datasources: "none" },
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Show all" }));

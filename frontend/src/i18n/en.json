@@ -543,9 +543,10 @@
     "comingSoon": {
       "description": "This view is not built yet."
     },
+    "mockTag": "mock",
     "mockDataNotice": "Preview: this dashboard shows sample data, not your live figures.",
     "filters": {
-      "title": "Filter options",
+      "title": "Filters",
       "timeLabel": "Time",
       "dateRange": "Date range",
       "startDate": "Start date",
@@ -555,9 +556,10 @@
       "noRange": "No range selected",
       "rangeOf": "{{field}} date range",
       "organisationStatus": "Organisation Status",
-      "billingStatus": "Billing Status (mock)",
-      "cloudProvider": "Cloud Provider (mock)",
-      "datasources": "Datasources (mock)",
+      "billingStatus": "Billing Status",
+      "cloudProvider": "Cloud Provider",
+      "datasources": "Datasources",
+      "mockField": "{{field}} · mock",
       "summary": "{{statusCount}} status · {{providerCount}} provider",
       "collapse": "Collapse filters",
       "expand": "Expand filters",
@@ -592,7 +594,7 @@
       }
     },
     "adoption": {
-      "showInOrganizations": "Show in Organizations (mock)",
+      "showInOrganizations": "Show in Organizations",
       "overview": {
         "title": "Organizations Overview",
         "active": "Active Organizations",
@@ -601,16 +603,13 @@
         "statusDistribution": "Status distribution"
       },
       "datasources": {
-        "title": "Datasource Adoption",
-        "datasourceCount": "Total Datasources",
-        "totalCaption": "Datasources",
-        "orgsWithDatasources": "Organizations with Datasources",
-        "orgsWithoutDatasources": "Organizations without Datasources",
-        "providerDistribution": "Provider distribution"
+        "title": "Datasource Coverage",
+        "datasourceCount": "Total",
+        "orgsWithDatasources": "With datasources",
+        "orgsWithoutDatasources": "Without datasources"
       },
       "statusBreakdown": {
-        "title": "Organizations by Status",
-        "totalCaption": "Organizations"
+        "title": "Organizations by Status"
       },
       "funnel": {
         "title": "Adoption Funnel",
@@ -624,8 +623,8 @@
         "totalCaption": "Organizations"
       },
       "noDatasources": {
-        "title": "Top 10 active organizations without datasources",
-        "showAll": "Show all {{count}} in Organizations (mock)",
+        "title": "Top 10 organizations without datasources",
+        "showAll": "Show all {{count}} in Organizations",
         "viewTitle": "Active without datasources",
         "days_one": "{{count}} day",
         "days_other": "{{count}} days",
