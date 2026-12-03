@@ -11,9 +11,9 @@ import {
   GridFieldSortOperation,
   useGridInMemory,
 } from "@swo/design-system/grid";
-import { useFormatDate } from "@swo/design-system/utils";
 
 import { useFixedT } from "~shared/hooks/useFixedT";
+import { useFormatDate } from "~shared/hooks/useFormatDate";
 
 import { OrganizationWithoutDatasources } from "../api/model";
 
