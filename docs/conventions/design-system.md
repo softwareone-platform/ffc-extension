@@ -53,7 +53,7 @@ chart depends on them.
 
 | Need | Status | What to do |
 |---|---|---|
-| Multiselect field | ❌ Nothing fits. `Select` is single value; `Dropdown` closes on every `onItemSelected`; `SelectableFilter` is modal-heavy and needs an async `apiCall`. | Build from `Popover` + `Checkbox` list (recipe in `mpt-poc-builder` skill). |
+| Multiselect field | ❌ Nothing fits. `Select` is single value; `Dropdown` closes on every `onItemSelected`; `SelectableFilter` is modal-heavy and needs an async `apiCall`. | Build from `Popover` + `Checkbox` list (recipe in the `mpt-design-system` skill). |
 | Button with `id` / ARIA | ❌ Strict `ButtonProps` has no `id` or ARIA passthrough. | For a labelable combobox trigger use a plain `<button>` with `aria-labelledby` + a visible `<span id>` label. |
 | `Icon.name` | ⚠️ Strict string-literal union. `arrow_drop_down`, `arrow_down`, etc. don't exist. | Use `expand_more` for dropdowns, `arrow_forward_ios` / `arrow_back_ios` for chevrons, `info`, `filter_alt`. Grep [`node_modules/@swo/design-system/icon/src/lib/icon-paths/`](../../frontend/node_modules/@swo/design-system/icon/src/lib/icon-paths/) before guessing. |
 | `DonutChart` default size | ⚠️ `height={150}` — tiny in wide panels. | Pass explicit `height={240+}` in large panels. |
@@ -145,7 +145,7 @@ primitives (`tab-stack`, `panel-grid`, `kpi-row`, `chart-split`,
 `filter-bar`, `multiselect`) with `&--variant` modifiers rather than one-off
 CSS. A new primitive earns a class only after its shape repeats in a second
 feature — see the extraction threshold in
-[`.claude/skills/mpt-frontend-standards/SKILL.md`](../../.claude/skills/mpt-frontend-standards/SKILL.md#extraction-threshold).
+the user-level `frontend-baseline` Claude Code skill.
 
 ## Chart palettes
 
@@ -171,10 +171,10 @@ const SPEND_SERIES = [
   wire into DS primitives.
 - [i18n conventions](./i18n.md) — labels passed into DS components come from
   `useFixedT`, never hard-coded strings.
-- [`.claude/skills/mpt-poc-builder/SKILL.md`](../../.claude/skills/mpt-poc-builder/SKILL.md)
-  — Claude Code skill with multi-step recipes built on top of these primitives
+- The user-level `poc-builder` and `mpt-design-system` Claude Code skills
+  — multi-step recipes built on top of these primitives
   (12-column panel grid, KPI tile, multi-select, chart composition, in-memory
   grid). **This doc wins on drift.**
-- [`.claude/skills/mpt-frontend-standards/SKILL.md`](../../.claude/skills/mpt-frontend-standards/SKILL.md)
+- The user-level `mpt-frontend-standards` Claude Code skill
   — baseline conventions skill that defers to this doc for DS imports, icons,
   and SCSS tokens.

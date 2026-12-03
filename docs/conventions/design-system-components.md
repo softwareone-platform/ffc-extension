@@ -154,8 +154,7 @@ Storybook default doesn't fit.
 ### Grid testing
 
 Grid wrappers have their own spec recipe in
-[`testing.md`](./testing.md) and
-[`.claude/skills/mpt-module-testing/SKILL.md`](../../.claude/skills/mpt-module-testing/SKILL.md)
+[`testing.md`](./testing.md) and the user-level `mpt-module-testing` skill
 (mock `@swo/design-system/grid` at the full subpath, use shared mocks from
 `~test-utils/mocks/designSystemGrid`, capture `onAction` via the config
 hook spy).
@@ -179,7 +178,7 @@ directly in feature code; follow that doc.
 
 **Testing modals** — mock the shared `Modal.tsx` wrapper with a callback
 capture spy (`~test-utils/mocks/modal`), not the raw DS modal. Full recipe
-in [`.claude/skills/mpt-module-testing/SKILL.md`](../../.claude/skills/mpt-module-testing/SKILL.md).
+in the user-level `mpt-module-testing` skill.
 
 ## Charts
 
@@ -398,6 +397,6 @@ user cross the bound.
   `useGridAsync` / `useReactQueryRqlGrid`.
 - [Testing conventions](./testing.md) — how DS components are mocked in
   specs.
-- [`.claude/skills/mpt-design-system/SKILL.md`](../../.claude/skills/mpt-design-system/SKILL.md)
-  — Claude Code skill with multi-step composition recipes and composition
+- The user-level `mpt-design-system` Claude Code skill
+  — multi-step composition recipes and composition
   gotchas layered on top of this doc. **This doc wins on drift.**
