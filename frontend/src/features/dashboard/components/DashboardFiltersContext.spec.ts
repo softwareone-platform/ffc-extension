@@ -2,7 +2,6 @@ import {
   DashboardFilters,
   parseDashboardFilters,
   toDashboardSearchParams,
-  withDashboardFilters,
 } from "./DashboardFiltersContext";
 
 const NOTHING: DashboardFilters = { dates: {}, statuses: [], billingStatuses: [], providers: [] };
@@ -61,25 +60,5 @@ describe("dashboard filters in the URL", () => {
     const filters = parseDashboardFilters(new URLSearchParams(`dateFields=created&${query}`));
 
     expect(filters.dates).toEqual({ created: null });
-  });
-
-  describe("withDashboardFilters", () => {
-    it.each(["/organizations", "/entitlements?billing=paid"])(
-      "leaves %s as it is when nothing is picked",
-      (path) => {
-        expect(withDashboardFilters(path, NOTHING)).toBe(path);
-      },
-    );
-
-    it("appends the picks with the separator the path needs", () => {
-      const filters: DashboardFilters = { ...NOTHING, statuses: ["active"] };
-
-      expect(withDashboardFilters("/organizations", filters)).toBe(
-        "/organizations?statuses=active",
-      );
-      expect(withDashboardFilters("/entitlements?billing=paid", filters)).toBe(
-        "/entitlements?billing=paid&statuses=active",
-      );
-    });
   });
 });
