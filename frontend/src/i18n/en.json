@@ -619,8 +619,8 @@
         "totalCaption": "Organizations"
       },
       "noDatasources": {
-        "title": "Top 10 organizations without datasources",
-        "showAll": "Show all {{count}} in Organizations",
+        "title": "Top 10 active organizations without datasources",
+        "showAll": "Show all {{count}} active in Organizations",
         "viewTitle": "Active without datasources",
         "days_one": "{{count}} day",
         "days_other": "{{count}} days",
