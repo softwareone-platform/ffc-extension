@@ -5,6 +5,7 @@ import { Panel } from "~shared/components/panel";
 import { RouteGuard } from "~shared/components/RouteGuard";
 import { useFixedT } from "~shared/hooks/useFixedT";
 
+import { ACCESS_TAB_ROLES } from "../accessRoles";
 import {
   AccessMetrics,
   BILLING_STATUSES,
@@ -19,12 +20,9 @@ import { formatCount } from "../formatCount";
 import { AccessOrganizationsGrid } from "./AccessOrganizationsGrid";
 import { AccessUsersGrid } from "./AccessUsersGrid";
 
-// The tab lists every user by name and email, as the organization's own Users tab does.
-const ALLOWED_ROLES = ["admin", "operations"] as const;
-
 export function AccessTab() {
   return (
-    <RouteGuard allowedRoles={ALLOWED_ROLES}>
+    <RouteGuard allowedRoles={ACCESS_TAB_ROLES}>
       <AccessTabContent />
     </RouteGuard>
   );
@@ -106,11 +104,11 @@ function AccessPanels({ data }: { data: AccessMetrics }) {
           }
         />
 
-        <Panel title={tAccess("organizations:title")}>
+        <Panel title={tAccess("organizations:title")} className={"ffc-panel--full"}>
           <AccessOrganizationsGrid rows={data.organizationRows} />
         </Panel>
 
-        <Panel title={tAccess("userList:title")}>
+        <Panel title={tAccess("userList:title")} className={"ffc-panel--full"}>
           <AccessUsersGrid rows={data.userRows} />
         </Panel>
       </div>
