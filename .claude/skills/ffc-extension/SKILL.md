@@ -1,6 +1,6 @@
 ---
 name: ffc-extension
-description: Project-specific bindings for ffc-extension (the local MPT project). Resolves concrete values the mpt-* skills reference abstractly — alias names, CSS prefix, shared wrapper paths, shared hook names, test-utils inventory, entity list, i18n namespaces, SCSS class list, project scripts. Use whenever any frontend task touches ffc-extension — in combination with mpt-frontend-standards, mpt-design-system, mpt-poc-builder, or mpt-module-testing. In another MPT project this file is replaced by that project's own project bindings skill with its own bindings.
+description: Project-specific bindings for ffc-extension (the local MPT project). Resolves concrete values the mpt-* skills reference abstractly — alias names, CSS prefix, shared wrapper paths, shared hook names, test-utils inventory, entity list, i18n namespaces, SCSS class list, project scripts. Use whenever any frontend task touches ffc-extension — in combination with mpt-frontend-standards, mpt-design-system, poc-builder, or mpt-module-testing. In another MPT project this file is replaced by that project's own project bindings skill with its own bindings.
 ---
 
 # ffc-extension project bindings
@@ -16,7 +16,7 @@ file is replaced by that project's own skill, named after the repo.
 | --------------------------------------------- | ------------------------------------------------------------ |
 | Any frontend change under `frontend/src/`     | this file, `mpt-frontend-standards`                          |
 | Design-system imports or `~shared/components` | `mpt-design-system`                                          |
-| A dashboard, tab, panel or chart on mocks     | `mpt-poc-builder`, `mpt-design-system`                       |
+| A dashboard, tab, panel or chart on mocks     | `poc-builder`, `mpt-design-system`                           |
 | A `*.spec.{ts,tsx}` under `frontend/src/`     | `mpt-module-testing`                                         |
 | Backend tests under `backend/tests/`          | `python-testing`                                             |
 | A Playwright spec under `e2e/`                | `e2e/CLAUDE.md` first; the `mpt-*` skills do not apply there |
@@ -27,10 +27,10 @@ name loads instead of the repo's copy.
 ## Where the rules live
 
 [`docs/conventions/`](../../../docs/conventions/) is canonical and wins on
-drift (index: [`docs/README.md`](../../../docs/README.md)); the skills here
-layer recipes on top, and `.github/copilot-instructions.md` mirrors the most
-load-bearing rules. The chain is [`../README.md`](../README.md) § Drift
-precedence. Host runtime:
+drift (index: [`docs/README.md`](../../../docs/README.md)); the user-level
+`mpt-*` skills layer recipes on top, and `.github/copilot-instructions.md`
+mirrors the most load-bearing rules. The chain is
+[`AGENTS.md`](../../../AGENTS.md) § Precedence. Host runtime:
 [`docs/architecture/mpt-host.md`](../../../docs/architecture/mpt-host.md).
 
 ## Canonical config — code is truth

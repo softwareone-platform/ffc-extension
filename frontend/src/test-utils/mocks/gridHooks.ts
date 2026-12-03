@@ -2,7 +2,6 @@ import type { useGridInfoDialogConfiguration } from "~shared/hooks/useGridInfoDi
 
 // `useReactQueryRqlGrid` is generic — typing the spy via `jest.MockedFunction<typeof ...>`
 // instantiates every generic to its default. Leave it untyped so callers can drive it freely.
-// (See SKILL.md "Type `jest.fn()` spies with the real signature — Generic hooks".)
 export const mockUseReactQueryRqlGrid = jest.fn();
 
 export const mockReactQueryRqlGridModule = {

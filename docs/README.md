@@ -37,4 +37,4 @@ Copilot instruction mirror.
 
 - Root [`../README.md`](../README.md) — stack badges, run commands, repo layout.
 - [`../AGENTS.md`](../AGENTS.md) — the AI-agent index (skills, workflow, precedence rules).
-- [`../.claude/skills/`](../.claude/skills/) — Claude Code lazy-loaded skills that layer recipes on top of these conventions.
+- [`../.claude/skills/`](../.claude/skills/) — the project bindings and backend testing skills for Claude Code; the portable `mpt-*` skills are user-level.

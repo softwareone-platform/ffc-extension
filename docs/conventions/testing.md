@@ -299,7 +299,7 @@ Rule of thumb: **subject → verb → observable outcome.**
 - [i18n conventions](./i18n.md) — why `useFixedT` is identity-mocked in tests.
 - [Modals](./modals.md) — the `useModalToggle` + controller shape the modal
   specs assert against.
-- [`.claude/skills/mpt-module-testing/SKILL.md`](../../.claude/skills/mpt-module-testing/SKILL.md)
-  — Claude Code skill that layers canonical patterns on top of these rules
+- The user-level `mpt-module-testing` Claude Code skill
+  — layers canonical patterns on top of these rules
   (Grid wrapper / Container / hook / modal callback / wizard-step recipes,
   spec-file layout, mutation-controller gotchas). **This doc wins on drift.**
