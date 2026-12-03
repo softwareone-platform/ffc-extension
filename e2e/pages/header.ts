@@ -1,5 +1,6 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 
+import { TIMEOUTS } from '../utils/config';
 import { PlatformPage } from './platform-page';
 
 export class Header extends PlatformPage {
@@ -22,7 +23,11 @@ export class Header extends PlatformPage {
 
   /** Single `portal.root` plug; Organizations/Entitlements live inside it (see ExtensionPage.openNavTab). */
   async openFinOpsForCloud(): Promise<void> {
-    await this.navigationMenuBtn.click();
+    // The toggle renders before the shell wires its handler, so an early click opens nothing.
+    await expect(async () => {
+      if (!(await this.navigationMenu.isVisible())) await this.navigationMenuBtn.click();
+      await expect(this.navigationMenu).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: TIMEOUTS.expect });
     await this.navigationMenuFinOpsForCloud.click();
   }
 }
