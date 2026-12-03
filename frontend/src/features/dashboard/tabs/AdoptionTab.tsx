@@ -50,17 +50,18 @@ export function AdoptionTab() {
     />
   );
 
-  // A tile per status the sidebar picks, all of them when it picks none. Each opens the
-  // Organizations list on its status, with the sidebar's other picks.
-  const statusTiles = ORGANISATION_STATUSES.filter(
+  // A tile and a legend entry per status the sidebar picks, all of them when it picks none.
+  const shownStatuses = ORGANISATION_STATUSES.filter(
     (status) => filters.statuses.length === 0 || filters.statuses.includes(status),
-  ).map((status) => ({
+  );
+  // Each tile opens the Organizations list on its status, with the sidebar's other picks.
+  const statusTiles = shownStatuses.map((status) => ({
     label: tAdoption(`overview:${status}`),
     value: formatCount(data.organizationsOverview[status]),
     color: toCssColor(STATUS_COLOR[status]),
     linkTo: organizationsWithFilters({ ...filters, statuses: [status] }, tLink("viewTitle")),
   }));
-  const statusLegendItems = ORGANISATION_STATUSES.map((status) => ({
+  const statusLegendItems = shownStatuses.map((status) => ({
     name: tAdoption(`overview:${status}`),
     color: STATUS_COLOR[status],
   }));
