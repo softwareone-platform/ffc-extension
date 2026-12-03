@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { organizationsWithFilters } from "~organizations/list/filteredListLink";
+import { makeDashboardFilters } from "~test-utils";
 import {
   mockDonutChartModule,
   mockXyChart,
@@ -35,7 +36,7 @@ jest.mock("../api/metricsQueries", () => ({
 jest.mock("./NoDatasourcesGrid", () => ({ NoDatasourcesGrid: () => null }));
 jest.mock("./TopSpendGrid", () => ({ TopSpendGrid: () => null }));
 
-const NOTHING: DashboardFilters = { dates: {}, statuses: [], billingStatuses: [], providers: [] };
+const NOTHING = makeDashboardFilters();
 
 function renderWith(filters: DashboardFilters, data: AdoptionQuery["data"]) {
   mockUseAdoptionMetricsApi.mockReturnValue({ data } as AdoptionQuery);

@@ -1,5 +1,7 @@
 import { addDays } from "date-fns";
 
+import { makeDashboardFilters } from "~test-utils";
+
 import { DashboardFilters } from "../components/DashboardFiltersContext";
 import {
   billingStatusAt,
@@ -12,7 +14,7 @@ import {
   statusAt,
 } from "./organizations";
 
-const NOTHING: DashboardFilters = { dates: {}, statuses: [], billingStatuses: [], providers: [] };
+const NOTHING = makeDashboardFilters();
 
 const idsOf = (organizations: MockOrganization[]) => organizations.map(({ id }) => id);
 
@@ -78,10 +80,41 @@ describe("the organizations the dashboard mock counts", () => {
         organization.paidAt,
         organization.operationalizedAt,
         ...organization.datasources.map((source) => source.connectedAt),
+        ...organization.users.flatMap((user) => [user.createdAt, user.lastLoginAt]),
       ].some((at) => at !== null && at >= NOW),
     );
 
     expect(idsOf(late)).toEqual([]);
+  });
+
+  it("gives every organization its own agreement and every user their own id", () => {
+    const agreements = ORGANIZATIONS.map(({ operationsExternalId }) => operationsExternalId);
+    const userIds = ORGANIZATIONS.flatMap(({ users }) => users.map(({ id }) => id));
+
+    expect(new Set(agreements).size).toBe(ORGANIZATIONS.length);
+    expect(new Set(userIds).size).toBe(userIds.length);
+  });
+
+  it("leaves a deleted organization without users and gives every other one an admin", () => {
+    const wrong = ORGANIZATIONS.filter(({ status, users }) =>
+      status === "deleted" ? users.length > 0 : !users.some((user) => user.isAdmin),
+    );
+
+    expect(idsOf(wrong)).toEqual([]);
+  });
+
+  // The Maturity table shows the last activity: a later login would contradict it.
+  it("adds no user before the organization exists and logs none in after its last activity", () => {
+    const outOfOrder = ORGANIZATIONS.filter(({ createdAt, lastActivityAt, users }) =>
+      users.some(
+        (user) =>
+          user.createdAt < createdAt ||
+          (user.lastLoginAt !== null &&
+            (user.lastLoginAt < user.createdAt || user.lastLoginAt > lastActivityAt)),
+      ),
+    );
+
+    expect(idsOf(outOfOrder)).toEqual([]);
   });
 
   it("has organizations on every maturity level", () => {

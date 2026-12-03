@@ -23,7 +23,9 @@ jest.mock("./DateRangePicker", () => ({
     return <button type="button">{props.title}</button>;
   },
 }));
-jest.mock("./OrganizationsLink", () => ({ OrganizationsLink: () => null }));
+jest.mock("./OrganizationsLink", () => ({
+  OrganizationsLink: () => <button type="button">open organizations</button>,
+}));
 jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
 // The real icon sets state after it mounts, outside the render the spec waits for; the real
 // checkbox draws its tick with that icon through an import this mock cannot reach.
@@ -41,9 +43,9 @@ function LocationProbe() {
   return <output data-testid="query">{decodeURIComponent(useLocation().search)}</output>;
 }
 
-function renderSidebar(query = "") {
+function renderSidebar(query = "", tab = "adoption") {
   render(
-    <MemoryRouter initialEntries={[`/dashboard/adoption${query}`]}>
+    <MemoryRouter initialEntries={[`/dashboard/${tab}${query}`]}>
       <DashboardFiltersProvider>
         <FilterSidebar />
         <LocationProbe />
@@ -121,6 +123,63 @@ describe("FilterSidebar", () => {
     await userEvent.click(screen.getByRole("button", { name: "reset" }));
 
     expect(query()).toBeEmptyDOMElement();
+  });
+
+  it("links to Organizations from a tab that counts organizations", () => {
+    renderSidebar();
+
+    expect(screen.getByRole("button", { name: "open organizations" })).toBeInTheDocument();
+  });
+
+  it("offers the Users & Access tab its own items in place of the organization dates and link", () => {
+    renderSidebar("", "access");
+
+    expect(screen.getByRole("checkbox", { name: "lastLogin" })).not.toBeChecked();
+    expect(screen.getByRole("group", { name: "engagement" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "userType" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "hyperscaler mockTag" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "created" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "open organizations" })).not.toBeInTheDocument();
+  });
+
+  it("ticks the last login without a range and offers its picker", async () => {
+    renderSidebar("", "access");
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "lastLogin" }));
+
+    expect(query()).toHaveTextContent("?dateFields=lastLogin");
+    expect(mockDateRangePicker).toHaveBeenLastCalledWith(expect.objectContaining({ value: null }));
+  });
+
+  it("keeps the range the picker applies for the last login", () => {
+    renderSidebar("?dateFields=lastLogin", "access");
+    const lastLogin = mockDateRangePicker.mock.calls[0][0];
+
+    act(() => lastLogin.onChange({ from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) }));
+
+    expect(query()).toHaveTextContent(
+      "?dateFields=lastLogin&lastLoginFrom=2026-06-01&lastLoginTo=2026-06-30",
+    );
+  });
+
+  it("drops the last login's range when it is unticked", async () => {
+    renderSidebar(
+      "?dateFields=lastLogin&lastLoginFrom=2026-06-01&lastLoginTo=2026-06-30",
+      "access",
+    );
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "lastLogin" }));
+
+    expect(query()).toBeEmptyDOMElement();
+  });
+
+  it("writes the engagement and user type picks to the URL", async () => {
+    renderSidebar("", "access");
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "idle" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "admin" }));
+
+    expect(query()).toHaveTextContent("?engagements=idle&userTypes=admin");
   });
 
   it("hides the filters while collapsed", async () => {

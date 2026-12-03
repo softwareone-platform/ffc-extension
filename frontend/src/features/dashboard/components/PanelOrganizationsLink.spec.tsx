@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
+import { makeDashboardFilters } from "~test-utils";
 import { mockDesignSystemButton } from "~test-utils/mocks/designSystemButton";
 import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 
@@ -22,13 +23,7 @@ function renderLink(
   picks: Partial<DashboardFilters> = {},
   narrowTo?: PanelOrganizationsLinkProps["narrowTo"],
 ) {
-  const filters: DashboardFilters = {
-    dates: {},
-    statuses: [],
-    billingStatuses: [],
-    providers: [],
-    ...picks,
-  };
+  const filters = makeDashboardFilters(picks);
   return render(
     <MemoryRouter initialEntries={["/dashboard/adoption"]}>
       <DashboardFiltersContext.Provider

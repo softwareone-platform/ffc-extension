@@ -112,3 +112,15 @@ export const TOP_ORGANIZATIONS_SERIES: XySeriesDef[] = [
 
 export const COVERAGE_DONUT_COLORS = [CHART_COLORS.blue, CHART_COLORS.gray];
 export const USAGE_DONUT_COLORS = [CHART_COLORS.navy, CHART_COLORS.gray];
+
+// === Users & Access ===
+
+// Each engagement level split by plan, in the billing colours the sidebar shows.
+export const ENGAGEMENT_BY_PLAN_SERIES: XySeriesDef[] = [
+  { field: "paid", name: "Paid", color: BILLING_COLOR.paid, kind: "column" },
+  { field: "trial", name: "Trial", color: BILLING_COLOR.trial, kind: "column" },
+];
+
+export const HYPERSCALER_COUNT_SERIES: XySeriesDef[] = [
+  { field: "organizations", name: "Organizations", color: CHART_COLORS.blue, kind: "column" },
+];

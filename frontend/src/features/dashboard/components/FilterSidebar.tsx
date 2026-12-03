@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { useMatch } from "react-router-dom";
+
 import { Button } from "@swo/design-system/button";
 import { Checkbox } from "@swo/design-system/checkbox";
 import { Icon } from "@swo/design-system/icon";
@@ -13,14 +15,19 @@ import {
   BillingStatus,
   CLOUD_PROVIDERS,
   CloudProvider,
+  ENGAGEMENT_LEVELS,
+  EngagementLevel,
   ORGANISATION_STATUSES,
   OrganisationStatus,
+  USER_TYPES,
+  UserType,
 } from "../api/model";
 import { toCssColor } from "../chartColors";
 import { BILLING_COLOR, PROVIDER_COLOR, STATUS_COLOR } from "../chartConfig";
+import { PATHS } from "../paths";
 import { toDashboardSearchParams, useDashboardFilters } from "./DashboardFiltersContext";
 import { DateRangePicker } from "./DateRangePicker";
-import { DATE_FIELDS, DateField, formatRange } from "./dateRanges";
+import { DATE_FIELDS, DateField, DateRange, formatRange } from "./dateRanges";
 import { OrganizationsLink } from "./OrganizationsLink";
 
 type FilterOption<T extends string> = { value: T; label: string; color?: number };
@@ -80,12 +87,54 @@ function CheckboxGroup<T extends string>({
   );
 }
 
+type DateFieldFilterProps = {
+  label: string;
+  isTicked: boolean;
+  /** `null` while the ticked field has no range yet. */
+  range: DateRange | null;
+  onToggle: (isChecked: boolean) => void;
+  onChange: (range: DateRange | null) => void;
+};
+
+// A checkbox that takes its own date range from the dropdown beside it once ticked.
+function DateFieldFilter({ label, isTicked, range, onToggle, onChange }: DateFieldFilterProps) {
+  const tFilters = useFixedT("dashboard:filters");
+  const formatDate = useFormatDate();
+
+  return (
+    <div>
+      <div className={"ffc-checkbox-group__row"}>
+        <Checkbox
+          value={label}
+          isChecked={isTicked}
+          onChange={(event) => onToggle(event.target.checked)}
+          label={label}
+        />
+        {isTicked && (
+          <DateRangePicker
+            title={tFilters("rangeOf", { field: label })}
+            value={range}
+            onChange={onChange}
+          />
+        )}
+      </div>
+      {isTicked && (
+        <span className={"ffc-checkbox-group__value"}>
+          {range ? formatRange(range, formatDate) : tFilters("noRange")}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /**
  * Persistent left-column filter panel for the dashboard, modelled on the SWO `Navigation.SideNav`
  * (250px expanded / 72px collapsed with a floating circular collapse button on the right edge).
  * Created and Updated are checkboxes that each take their own date range from the dropdown
  * beside them, and filter nothing until they have one; the multi-value filters are DS `Checkbox` groups. "Show in
- * Organizations" carries every filter to that list. Every change commits directly to `DashboardFiltersContext` so the dashboard updates live; the previous
+ * Organizations" carries every filter to that list. The Users & Access tab gets its own items
+ * in their place: a Last login range, Engagement and User type, and no link to Organizations.
+ * Every change commits directly to `DashboardFiltersContext` so the dashboard updates live; the previous
  * payload stays visible via react-query's `keepPreviousData` so there's no flash while the next
  * fetch is in flight.
  */
@@ -96,15 +145,22 @@ export function FilterSidebar() {
   const tStatus = useFixedT("dashboard:filters:status");
   const tBilling = useFixedT("dashboard:filters:billing");
   const tProvider = useFixedT("dashboard:filters:provider");
-  const formatDate = useFormatDate();
+  const tLevels = useFixedT("dashboard:access:engagement:levels");
+  const tUserTypes = useFixedT("shared:grid:userTypes");
 
   const { filters, setFilters, resetFilters } = useDashboardFilters();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const isAccessTab = useMatch(PATHS.access) !== null;
 
   // A ticked field waits for its range; unticking drops the field with its range.
   function toggleDateField(field: DateField, isChecked: boolean) {
     const { [field]: _dropped, ...rest } = filters.dates;
     setFilters({ ...filters, dates: isChecked ? { ...filters.dates, [field]: null } : rest });
+  }
+
+  function toggleLastLogin(isChecked: boolean) {
+    const { lastLogin: _dropped, ...rest } = filters;
+    setFilters(isChecked ? { ...filters, lastLogin: null } : rest);
   }
 
   const statusOptions: FilterOption<OrganisationStatus>[] = ORGANISATION_STATUSES.map((status) => ({
@@ -122,6 +178,49 @@ export function FilterSidebar() {
     label: tProvider(provider),
     color: PROVIDER_COLOR[provider],
   }));
+
+  const engagementOptions: FilterOption<EngagementLevel>[] = ENGAGEMENT_LEVELS.map((level) => ({
+    value: level,
+    label: tLevels(level),
+  }));
+  const userTypeOptions: FilterOption<UserType>[] = USER_TYPES.map((type) => ({
+    value: type,
+    label: tUserTypes(type),
+  }));
+
+  const statusGroup = (
+    <div className={"ffc-filter-bar__group"}>
+      <CheckboxGroup
+        label={tFilters("organisationStatus")}
+        options={statusOptions}
+        value={filters.statuses}
+        onChange={(statuses) => setFilters({ ...filters, statuses })}
+      />
+    </div>
+  );
+  const billingGroup = (
+    <div className={"ffc-filter-bar__group"}>
+      <CheckboxGroup
+        label={tFilters("billingStatus")}
+        tag={tDashboard("mockTag")}
+        options={billingOptions}
+        value={filters.billingStatuses}
+        onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
+      />
+    </div>
+  );
+  // The same pick under the name each tab gives it.
+  const providerGroup = (
+    <div className={"ffc-filter-bar__group"}>
+      <CheckboxGroup
+        label={tFilters(isAccessTab ? "hyperscaler" : "cloudProvider")}
+        tag={tDashboard("mockTag")}
+        options={providerOptions}
+        value={filters.providers}
+        onChange={(providers) => setFilters({ ...filters, providers })}
+      />
+    </div>
+  );
 
   // Only picks are written to the URL, so an empty query is an untouched sidebar.
   const isDefault = toDashboardSearchParams(filters).toString() === "";
@@ -153,69 +252,61 @@ export function FilterSidebar() {
             <div className={"ffc-filter-bar__group"}>
               <fieldset className={"ffc-checkbox-group"}>
                 <legend className={"ffc-multiselect__label"}>{tFilters("dateRange")}</legend>
-                {DATE_FIELDS.map((field) => {
-                  const isTicked = field in filters.dates;
-                  const range = filters.dates[field];
-                  return (
-                    <div key={field}>
-                      <div className={"ffc-checkbox-group__row"}>
-                        <Checkbox
-                          value={field}
-                          isChecked={isTicked}
-                          onChange={(event) => toggleDateField(field, event.target.checked)}
-                          label={tDateField(field)}
-                        />
-                        {isTicked && (
-                          <DateRangePicker
-                            title={tFilters("rangeOf", { field: tDateField(field) })}
-                            value={range ?? null}
-                            onChange={(next) =>
-                              setFilters({ ...filters, dates: { ...filters.dates, [field]: next } })
-                            }
-                          />
-                        )}
-                      </div>
-                      {isTicked && (
-                        <span className={"ffc-checkbox-group__value"}>
-                          {range ? formatRange(range, formatDate) : tFilters("noRange")}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
+                {isAccessTab ? (
+                  <DateFieldFilter
+                    label={tDateField("lastLogin")}
+                    isTicked={filters.lastLogin !== undefined}
+                    range={filters.lastLogin ?? null}
+                    onToggle={toggleLastLogin}
+                    onChange={(lastLogin) => setFilters({ ...filters, lastLogin })}
+                  />
+                ) : (
+                  DATE_FIELDS.map((field) => (
+                    <DateFieldFilter
+                      key={field}
+                      label={tDateField(field)}
+                      isTicked={field in filters.dates}
+                      range={filters.dates[field] ?? null}
+                      onToggle={(isChecked) => toggleDateField(field, isChecked)}
+                      onChange={(next) =>
+                        setFilters({ ...filters, dates: { ...filters.dates, [field]: next } })
+                      }
+                    />
+                  ))
+                )}
               </fieldset>
             </div>
 
-            <div className={"ffc-filter-bar__group"}>
-              <CheckboxGroup
-                label={tFilters("organisationStatus")}
-                options={statusOptions}
-                value={filters.statuses}
-                onChange={(statuses) => setFilters({ ...filters, statuses })}
-              />
-            </div>
-
-            <div className={"ffc-filter-bar__group"}>
-              <CheckboxGroup
-                label={tFilters("billingStatus")}
-                tag={tDashboard("mockTag")}
-                options={billingOptions}
-                value={filters.billingStatuses}
-                onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
-              />
-            </div>
-
-            <div className={"ffc-filter-bar__group"}>
-              <CheckboxGroup
-                label={tFilters("cloudProvider")}
-                tag={tDashboard("mockTag")}
-                options={providerOptions}
-                value={filters.providers}
-                onChange={(providers) => setFilters({ ...filters, providers })}
-              />
-            </div>
-
-            <OrganizationsLink />
+            {isAccessTab ? (
+              <>
+                <div className={"ffc-filter-bar__group"}>
+                  <CheckboxGroup
+                    label={tFilters("engagement")}
+                    options={engagementOptions}
+                    value={filters.engagements}
+                    onChange={(engagements) => setFilters({ ...filters, engagements })}
+                  />
+                </div>
+                <div className={"ffc-filter-bar__group"}>
+                  <CheckboxGroup
+                    label={tFilters("userType")}
+                    options={userTypeOptions}
+                    value={filters.userTypes}
+                    onChange={(userTypes) => setFilters({ ...filters, userTypes })}
+                  />
+                </div>
+                {providerGroup}
+                {statusGroup}
+                {billingGroup}
+              </>
+            ) : (
+              <>
+                {statusGroup}
+                {billingGroup}
+                {providerGroup}
+                <OrganizationsLink />
+              </>
+            )}
 
             <Button
               type={"outline"}

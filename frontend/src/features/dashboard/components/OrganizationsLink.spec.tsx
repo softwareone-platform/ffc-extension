@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
+import { makeDashboardFilters } from "~test-utils";
 import { mockDesignSystemButton } from "~test-utils/mocks/designSystemButton";
 import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 
@@ -20,13 +21,7 @@ const YEAR = { from: new Date(2026, 0, 1), to: new Date(2026, 11, 31) };
 const JUNE = { from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) };
 
 function renderLink(picks: Partial<DashboardFilters> = {}) {
-  const filters: DashboardFilters = {
-    dates: {},
-    statuses: [],
-    billingStatuses: [],
-    providers: [],
-    ...picks,
-  };
+  const filters = makeDashboardFilters(picks);
   return render(
     <MemoryRouter initialEntries={["/dashboard/adoption"]}>
       <DashboardFiltersContext.Provider

@@ -1,5 +1,6 @@
 export const SEGMENTS = {
   root: "dashboard",
+  access: "access",
   adoption: "adoption",
   consumption: "consumption",
   health: "health",
@@ -8,6 +9,7 @@ export const SEGMENTS = {
 
 export const PATHS = {
   root: `/${SEGMENTS.root}`,
+  access: `/${SEGMENTS.root}/${SEGMENTS.access}`,
   adoption: `/${SEGMENTS.root}/${SEGMENTS.adoption}`,
   consumption: `/${SEGMENTS.root}/${SEGMENTS.consumption}`,
   health: `/${SEGMENTS.root}/${SEGMENTS.health}`,

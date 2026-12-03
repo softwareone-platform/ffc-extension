@@ -22,6 +22,10 @@ function createMetricsQuery<T>(key: string, select: (api: DashboardApi) => Fetch
   };
 }
 
+export const useAccessMetricsApi = createMetricsQuery(
+  "AccessMetrics",
+  (api) => api.getAccessMetrics,
+);
 export const useAdoptionMetricsApi = createMetricsQuery(
   "AdoptionMetrics",
   (api) => api.getAdoptionMetrics,

@@ -180,9 +180,9 @@ spy itself.
 ### Factories
 
 [`frontend/src/test-utils/factories/`](../../frontend/src/test-utils/factories/)
-holds typed `Partial<T>`-overlay builders: `makeAccount`, `makeDatasource`,
-`makeDatasourceDetail`, `makeEmployee`, `makeEntitlement`, `makeOrganization`. Prefer these over
-hand-constructed fixtures.
+holds typed `Partial<T>`-overlay builders: `makeAccount`, `makeClientAccount`,
+`makeDashboardFilters`, `makeDatasource`, `makeDatasourceDetail`, `makeEmployee`,
+`makeEntitlement`, `makeOrganization`. Prefer these over hand-constructed fixtures.
 
 ### Shared mock modules
 

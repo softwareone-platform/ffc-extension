@@ -557,6 +557,9 @@
       "organisationStatus": "Organisation Status",
       "billingStatus": "Billing Status",
       "cloudProvider": "Cloud Provider",
+      "hyperscaler": "Hyperscaler",
+      "engagement": "Engagement",
+      "userType": "User Type",
       "datasources": "Datasources",
       "mockField": "{{field}} · mock",
       "collapse": "Collapse filters",
@@ -564,7 +567,8 @@
       "reset": "Reset filters",
       "dateField": {
         "created": "Created",
-        "updated": "Updated"
+        "updated": "Updated",
+        "lastLogin": "Last login"
       },
       "datasourceState": {
         "connected": "Connected",
@@ -711,6 +715,62 @@
         "recommendationStatus": "Recommendation Status",
         "lastActivity": "Last Activity"
       }
+    },
+    "access": {
+      "engagement": {
+        "title": "Organizations by Last Login",
+        "levels": {
+          "engaged": "Engaged",
+          "idle": "Idle",
+          "dormant": "Dormant"
+        },
+        "tiles": {
+          "engaged": "Engaged (30 days)",
+          "idle": "Idle (31–90 days)",
+          "dormant": "Dormant (90+ days)"
+        }
+      },
+      "hyperscalers": {
+        "title": "Hyperscalers Onboarded",
+        "none": "None",
+        "count_one": "{{count}} hyperscaler",
+        "count_other": "{{count}} hyperscalers"
+      },
+      "organizations": {
+        "title": "Organizations: Access and Hyperscalers",
+        "columns": {
+          "organizationName": "Organization",
+          "id": "Organization ID",
+          "operationsExternalId": "Operations Additional ID",
+          "status": "Status",
+          "billingStatus": "Trial / Paid",
+          "engagement": "Engagement",
+          "users": "Users",
+          "admins": "Admins",
+          "activeUsers": "Active (30 days)",
+          "lastLogin": "Last login",
+          "providers": "Hyperscalers",
+          "dataSources": "Datasources"
+        }
+      },
+      "userList": {
+        "title": "Users",
+        "columns": {
+          "name": "User",
+          "email": "Email",
+          "organizationName": "Organization",
+          "organizationId": "Organization ID",
+          "isAdmin": "User Type",
+          "createdAt": "Created",
+          "lastLogin": "Last login"
+        }
+      }
+    },
+    "export": {
+      "copy": "Copy for a spreadsheet",
+      "copied_one": "Copied {{count}} row. Paste it into a spreadsheet.",
+      "copied_other": "Copied {{count}} rows. Paste them into a spreadsheet.",
+      "blocked": "The browser blocked the copy. Try again."
     }
   }
 }

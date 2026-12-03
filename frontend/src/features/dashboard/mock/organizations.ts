@@ -12,6 +12,16 @@ import { DashboardFilters } from "../components/DashboardFiltersContext";
 import { DATE_FIELDS, DateRange } from "../components/dateRanges";
 import organizationsJson from "./organizations.json";
 
+/** A user of one organization; `lastLoginAt` is `null` until the first login. */
+export type MockUser = {
+  id: string;
+  name: string;
+  email: string;
+  isAdmin: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+};
+
 /**
  * One organization as the dashboard mock stores it. Every card counts these records, so two
  * figures about the same organizations always agree. Dates are ISO 8601 UTC datetimes; a
@@ -20,6 +30,8 @@ import organizationsJson from "./organizations.json";
 export type MockOrganization = {
   id: string;
   name: string;
+  /** The Marketplace agreement the organization was created for. */
+  operationsExternalId: string;
   /** Matches the dates: `deletedAt` set means deleted, `terminatedAt` set means terminated. */
   status: OrganisationStatus;
   /** Paid once `paidAt` is set, trial until then. */
@@ -36,6 +48,8 @@ export type MockOrganization = {
   recommendationsAt: string | null;
   operationalizedAt: string | null;
   lastActivityAt: string;
+  /** Who can log in, the creating admin first. A deleted organization keeps nobody. */
+  users: MockUser[];
   /** Spend per provider for each month the organization had any, within `MONTHS`. */
   spend: ({ month: string } & Record<CloudProvider, number>)[];
 };
@@ -96,7 +110,7 @@ export const pickedStatuses = (filters: DashboardFilters) =>
   picksOrAll(filters.statuses, ORGANISATION_STATUSES);
 
 // Both end days count, in the user's time zone, as on the Organizations list the links open.
-function isInRange(at: string, { from, to }: DateRange): boolean {
+export function isInRange(at: string, { from, to }: DateRange): boolean {
   const date = new Date(at);
   return date >= startOfDay(from) && date < startOfDay(addDays(to, 1));
 }
