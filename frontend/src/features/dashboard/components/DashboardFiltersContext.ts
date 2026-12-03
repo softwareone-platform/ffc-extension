@@ -10,11 +10,13 @@ import {
   ORGANISATION_STATUSES,
   OrganisationStatus,
 } from "../api/model";
-import { defaultDateRange } from "./dateRanges";
+import { DATE_FIELDS, DateField, defaultDateRange } from "./dateRanges";
 
 export type DashboardFilters = {
   from: Date;
   to: Date;
+  /** Which organization dates the range applies to in Organizations; the dashboard ignores it. */
+  dateFields: DateField[];
   statuses: OrganisationStatus[];
   billingStatuses: BillingStatus[];
   providers: CloudProvider[];
@@ -42,6 +44,7 @@ export function useDashboardFilters() {
 const PARAMS = {
   from: "from",
   to: "to",
+  dateFields: "dateFields",
   statuses: "statuses",
   billingStatuses: "billingStatuses",
   providers: "providers",
@@ -67,6 +70,7 @@ export function parseDashboardFilters(params: URLSearchParams): DashboardFilters
   return {
     from: parseDate(params.get(PARAMS.from)) ?? defaults.from,
     to: parseDate(params.get(PARAMS.to)) ?? defaults.to,
+    dateFields: parseList(params.get(PARAMS.dateFields), DATE_FIELDS),
     statuses: parseList(params.get(PARAMS.statuses), ORGANISATION_STATUSES),
     billingStatuses: parseList(params.get(PARAMS.billingStatuses), BILLING_STATUSES),
     providers: parseList(params.get(PARAMS.providers), CLOUD_PROVIDERS),
@@ -83,6 +87,9 @@ export function toDashboardSearchParams(filters: DashboardFilters): URLSearchPar
   }
   if (filters.providers.length > 0) {
     params.set(PARAMS.providers, filters.providers.join(","));
+  }
+  if (filters.dateFields.length > 0) {
+    params.set(PARAMS.dateFields, filters.dateFields.join(","));
   }
   // Local calendar date: `toISOString` would shift midnight into the previous UTC day.
   params.set(PARAMS.from, format(filters.from, DATE_FORMAT));

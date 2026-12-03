@@ -53,9 +53,9 @@ const PROVIDER_SHARE: Record<CloudProvider, number> = {
   gcp: 0.21,
 };
 
-// Baseline date-range window used to normalise the mock. The provider seeds filters with a
-// 3-month range, so a user who hasn't touched the date picker sees unscaled mock values.
-const BASELINE_MONTHS = 3;
+// Baseline date-range window used to normalise the mock. The filters default to the current
+// year, so a user who hasn't touched the date picker sees unscaled mock values.
+const BASELINE_MONTHS = 12;
 
 function computeScale(filters: DashboardFilters): number {
   const statusScale =

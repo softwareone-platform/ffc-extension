@@ -1,4 +1,4 @@
-import { ReactNode, useId, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@swo/design-system/button";
 import { Checkbox } from "@swo/design-system/checkbox";
@@ -19,10 +19,10 @@ import { toCssColor } from "../chartColors";
 import { BILLING_COLOR, PROVIDER_COLOR, STATUS_COLOR } from "../chartConfig";
 import { useDashboardFilters } from "./DashboardFiltersContext";
 import { DateRangePicker } from "./DateRangePicker";
-import { describeRange } from "./dateRanges";
+import { DATE_FIELDS, DateField, DEFAULT_PRESET, describeRange } from "./dateRanges";
 import { OrganizationsLink } from "./OrganizationsLink";
 
-type FilterOption<T extends string> = { value: T; label: string; color: number };
+type FilterOption<T extends string> = { value: T; label: string; color?: number };
 
 type CheckboxGroupProps<T extends string> = {
   label: string;
@@ -31,7 +31,7 @@ type CheckboxGroupProps<T extends string> = {
   onChange: (value: T[]) => void;
 };
 
-// Each option carries the same colour swatch the charts use, so the filter doubles as a legend.
+// An option with a colour shows the swatch the charts use, so the filter doubles as a legend.
 function CheckboxGroup<T extends string>({
   label,
   options,
@@ -58,10 +58,12 @@ function CheckboxGroup<T extends string>({
           onChange={(event) => toggle(option.value, event.target.checked)}
           label={
             <span className={"ffc-select-option"}>
-              <span
-                className={"ffc-select-option__swatch"}
-                style={{ background: toCssColor(option.color) }}
-              />
+              {option.color !== undefined && (
+                <span
+                  className={"ffc-select-option__swatch"}
+                  style={{ background: toCssColor(option.color) }}
+                />
+              )}
               {option.label}
             </span>
           }
@@ -71,33 +73,19 @@ function CheckboxGroup<T extends string>({
   );
 }
 
-// A titled set of filters; the title says which pages the filters in it reach.
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
-  const titleId = useId();
-
-  return (
-    <div role={"group"} aria-labelledby={titleId} className={"ffc-filter-bar__section"}>
-      <span id={titleId} className={"ffc-filter-bar__group-label"}>
-        {title}
-      </span>
-      {children}
-    </div>
-  );
-}
-
 /**
  * Persistent left-column filter panel for the dashboard, modelled on the SWO `Navigation.SideNav`
  * (250px expanded / 72px collapsed with a floating circular collapse button on the right edge).
  * The date range is a pair of SWO `DatePicker`s with preset buttons, and the
- * multi-value filters are DS `Checkbox` groups. The filters sit in two groups: the ones only the
- * dashboard reads, and the ones "Show in Organizations" carries to that list. Every change
+ * multi-value filters are DS `Checkbox` groups. "Show in Organizations" carries every filter to
+ * that list; the date range goes along once Created or Updated is ticked. Every change
  * commits directly to `DashboardFiltersContext` so the dashboard updates live; the previous
  * payload stays visible via react-query's `keepPreviousData` so there's no flash while the next
  * fetch is in flight.
  */
 export function FilterSidebar() {
   const tFilters = useFixedT("dashboard:filters");
-  const tGroups = useFixedT("dashboard:filters:groups");
+  const tDateField = useFixedT("dashboard:filters:dateField");
   const tStatus = useFixedT("dashboard:filters:status");
   const tBilling = useFixedT("dashboard:filters:billing");
   const tProvider = useFixedT("dashboard:filters:provider");
@@ -105,6 +93,10 @@ export function FilterSidebar() {
   const { filters, setFilters, resetFilters } = useDashboardFilters();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
+  const dateFieldOptions: FilterOption<DateField>[] = DATE_FIELDS.map((field) => ({
+    value: field,
+    label: tDateField(field),
+  }));
   const statusOptions: FilterOption<OrganisationStatus>[] = ORGANISATION_STATUSES.map((status) => ({
     value: status,
     label: tStatus(status),
@@ -124,10 +116,11 @@ export function FilterSidebar() {
   // Every ticked checkbox, plus the date range once it differs from the default — the same
   // things Reset clears.
   const activeCount =
+    filters.dateFields.length +
     filters.statuses.length +
     filters.billingStatuses.length +
     filters.providers.length +
-    (describeRange(filters) === "default" ? 0 : 1);
+    (describeRange(filters) === DEFAULT_PRESET ? 0 : 1);
 
   return (
     <aside
@@ -161,51 +154,51 @@ export function FilterSidebar() {
 
       {!isCollapsed && (
         <div id={"ffc-filter-bar-body"} className={"ffc-filter-bar__body-inner"}>
-          <FilterGroup title={tGroups("dashboardOnly")}>
-            <div className={"ffc-filter-bar__group"}>
-              {/* Remounts when the range returns to the default (e.g. Reset), so a "Custom date"
-                  choice left over from before doesn't stay selected. */}
-              <DateRangePicker
-                key={describeRange(filters) === "default" ? "default" : "picked"}
-                label={tFilters("dateRange")}
-                value={{ from: filters.from, to: filters.to }}
-                onChange={(range) => setFilters({ ...filters, ...range })}
-              />
-            </div>
-          </FilterGroup>
+          <div className={"ffc-filter-bar__group"}>
+            {/* Remounts when the range returns to the default (e.g. Reset), so a "Custom date"
+                choice left over from before doesn't stay selected. */}
+            <DateRangePicker
+              key={describeRange(filters) === DEFAULT_PRESET ? "default" : "picked"}
+              label={tFilters("dateRange")}
+              value={{ from: filters.from, to: filters.to }}
+              onChange={(range) => setFilters({ ...filters, ...range })}
+            />
+            <CheckboxGroup
+              label={tFilters("dateFields")}
+              options={dateFieldOptions}
+              value={filters.dateFields}
+              onChange={(dateFields) => setFilters({ ...filters, dateFields })}
+            />
+          </div>
 
-          <Divider className={"ffc-filter-bar__divider"} />
+          <div className={"ffc-filter-bar__group"}>
+            <CheckboxGroup
+              label={tFilters("organisationStatus")}
+              options={statusOptions}
+              value={filters.statuses}
+              onChange={(statuses) => setFilters({ ...filters, statuses })}
+            />
+          </div>
 
-          <FilterGroup title={tGroups("dashboardAndOrganizations")}>
-            <div className={"ffc-filter-bar__group"}>
-              <CheckboxGroup
-                label={tFilters("organisationStatus")}
-                options={statusOptions}
-                value={filters.statuses}
-                onChange={(statuses) => setFilters({ ...filters, statuses })}
-              />
-            </div>
+          <div className={"ffc-filter-bar__group"}>
+            <CheckboxGroup
+              label={tFilters("billingStatus")}
+              options={billingOptions}
+              value={filters.billingStatuses}
+              onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
+            />
+          </div>
 
-            <div className={"ffc-filter-bar__group"}>
-              <CheckboxGroup
-                label={tFilters("billingStatus")}
-                options={billingOptions}
-                value={filters.billingStatuses}
-                onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
-              />
-            </div>
+          <div className={"ffc-filter-bar__group"}>
+            <CheckboxGroup
+              label={tFilters("cloudProvider")}
+              options={providerOptions}
+              value={filters.providers}
+              onChange={(providers) => setFilters({ ...filters, providers })}
+            />
+          </div>
 
-            <div className={"ffc-filter-bar__group"}>
-              <CheckboxGroup
-                label={tFilters("cloudProvider")}
-                options={providerOptions}
-                value={filters.providers}
-                onChange={(providers) => setFilters({ ...filters, providers })}
-              />
-            </div>
-
-            <OrganizationsLink />
-          </FilterGroup>
+          <OrganizationsLink />
 
           <Divider className={"ffc-filter-bar__divider"} />
 

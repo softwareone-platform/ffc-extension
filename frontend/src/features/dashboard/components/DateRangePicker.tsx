@@ -5,9 +5,9 @@ import { RadioButtonGroup } from "@swo/design-system/radio";
 
 import { useFixedT } from "~shared/hooks/useFixedT";
 
-import { defaultDateRange, describeRange, PRESET_KEYS, PresetKey, presetRange } from "./dateRanges";
+import { describeRange, PRESET_KEYS, PresetKey, presetRange } from "./dateRanges";
 
-type Choice = "default" | PresetKey | "custom";
+type Choice = PresetKey | "custom";
 
 export type DateRangePickerProps = {
   label: string;
@@ -17,7 +17,7 @@ export type DateRangePickerProps = {
 
 /**
  * Date range on SWO primitives — the design system ships no range picker. One radio group lists
- * the default window, the presets and "Custom date"; only the last reveals two `DatePicker`s,
+ * the presets and "Custom date"; only the last reveals two `DatePicker`s,
  * each capping the other so the start can never pass the end.
  */
 export function DateRangePicker({ label, value, onChange }: DateRangePickerProps) {
@@ -38,7 +38,7 @@ export function DateRangePicker({ label, value, onChange }: DateRangePickerProps
       return;
     }
     setIsCustom(false);
-    const range = next === "default" ? defaultDateRange() : presetRange(next);
+    const range = presetRange(next);
     if (range.from && range.to) {
       onChange({ from: range.from, to: range.to });
     }
@@ -51,7 +51,6 @@ export function DateRangePicker({ label, value, onChange }: DateRangePickerProps
         label={label}
         value={choice}
         options={[
-          { value: "default", label: tPresets("default") },
           ...PRESET_KEYS.map((key) => ({ value: key, label: tPresets(key) })),
           { value: "custom", label: tFilters("customMode") },
         ]}
