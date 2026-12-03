@@ -534,6 +534,7 @@
   "dashboard": {
     "title": "Dashboard",
     "tabs": {
+      "access": "Users & Access",
       "adoption": "FFC Adoption",
       "consumption": "Cloud Consumption & Metrics",
       "dashboard": "Dashboard",
