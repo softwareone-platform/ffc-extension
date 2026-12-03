@@ -9,6 +9,7 @@ import { MAIN_VIEW_SORT } from "./hooks/useViews";
 import {
   MOCK_BILLING_STATUSES,
   MOCK_CLOUD_PROVIDERS,
+  MOCK_DATASOURCE_STATES,
   MOCK_FILTER_FIELDS,
 } from "./mockFilterFields";
 
@@ -36,7 +37,7 @@ export type ListFilters = {
   /** Mock: shown in the grid's filter, not sent to the API. */
   providers: readonly string[];
   /** Mock: shown in the grid's filter, not sent to the API. */
-  withoutDatasources?: boolean;
+  datasources?: (typeof MOCK_DATASOURCE_STATES)[number];
 };
 
 const STATUSES: readonly OrganizationStatus[] = ["active", "terminated", "deleted"];
@@ -71,7 +72,7 @@ function rangeConditions(field: string, from: Date, to: Date): Expression[] {
 
 /** Path to the list on a temporary view with the given picks; the plain list when there are none. */
 export function organizationsWithFilters(
-  { dates, statuses, billingStatuses, providers, withoutDatasources = false }: ListFilters,
+  { dates, statuses, billingStatuses, providers, datasources }: ListFilters,
   title: string,
 ): string {
   const ranges = (Object.keys(DATE_FIELDS) as DateField[]).flatMap((dateField) => {
@@ -79,7 +80,7 @@ export function organizationsWithFilters(
     return range ? [rangeConditions(DATE_FIELDS[dateField], range.from, range.to)] : [];
   });
   const picks = ranges.length + statuses.length + billingStatuses.length + providers.length;
-  if (picks === 0 && !withoutDatasources) {
+  if (picks === 0 && !datasources) {
     return PATHS.root;
   }
   const conditions: Expression[] = [
@@ -89,8 +90,8 @@ export function organizationsWithFilters(
       : [{ operator: "neq", field: "status", value: "deleted" } as const]),
     ...conditionsFor(MOCK_FILTER_FIELDS.billingStatus, MOCK_BILLING_STATUSES, billingStatuses),
     ...conditionsFor(MOCK_FILTER_FIELDS.cloudProvider, MOCK_CLOUD_PROVIDERS, providers),
-    ...(withoutDatasources
-      ? [{ operator: "eq", field: MOCK_FILTER_FIELDS.datasources, value: "none" } as const]
+    ...(datasources
+      ? [{ operator: "eq", field: MOCK_FILTER_FIELDS.datasources, value: datasources } as const]
       : []),
   ];
   // One `and` group per date field, each repeating the other conditions: the editor can't

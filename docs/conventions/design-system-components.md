@@ -64,6 +64,16 @@ import { PATHS as ORGANIZATION_PATHS } from "~organizations/paths";
 The target feature still needs to parse the query param to actually
 pre-filter — `linkTo` wires nav + affordance only.
 
+**`KpiTile` tag** — pass `tag` for a short note after the label (e.g. that
+the figure or its link is mock data). It renders `InlineTag`
+(`~shared/components/InlineTag`, class `.ffc-inline-tag`: italic, after a
+`·`); put the same component inside any other label, legend or button that
+needs the note instead of writing "(mock)" into the translation.
+
+**`KpiTile` colour** — `trend` colours the label and value green or red;
+pass `color` (a CSS colour) to colour the value alone when the tile stands
+for a chart series and should match its swatch.
+
 ## Grid
 
 Two flavours:

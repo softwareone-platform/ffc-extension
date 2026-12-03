@@ -34,11 +34,10 @@ export const PROVIDER_COLOR: Record<CloudProvider, number> = {
   gcp: CHART_COLORS.yellow,
 };
 
-export const STATUS_LEGEND_KEYS = ["active", "terminated", "deleted"] as const;
-export const STATUS_DONUT_COLORS = [
-  STATUS_COLOR.active,
-  STATUS_COLOR.terminated,
-  STATUS_COLOR.deleted,
+export const STATUS_SERIES: XySeriesDef[] = [
+  { field: "active", name: "Active", color: STATUS_COLOR.active, kind: "column" },
+  { field: "terminated", name: "Terminated", color: STATUS_COLOR.terminated, kind: "column" },
+  { field: "deleted", name: "Deleted", color: STATUS_COLOR.deleted, kind: "column" },
 ];
 
 export const DATASOURCE_PROVIDER_SERIES: XySeriesDef[] = [

@@ -67,7 +67,7 @@ export function useFields() {
       },
       {
         name: MOCK_FILTER_FIELDS.billingStatus,
-        title: tDashboardFilters("billingStatus"),
+        title: tDashboardFilters("mockField", { field: tDashboardFilters("billingStatus") }),
         type: "list",
         options: MOCK_BILLING_STATUSES.map((value) => ({ value, label: tBilling(value) })),
         allowedOperations: ["Filter"],
@@ -75,7 +75,7 @@ export function useFields() {
       },
       {
         name: MOCK_FILTER_FIELDS.cloudProvider,
-        title: tDashboardFilters("cloudProvider"),
+        title: tDashboardFilters("mockField", { field: tDashboardFilters("cloudProvider") }),
         type: "list",
         options: MOCK_CLOUD_PROVIDERS.map((value) => ({ value, label: tProvider(value) })),
         allowedOperations: ["Filter"],
@@ -83,7 +83,7 @@ export function useFields() {
       },
       {
         name: MOCK_FILTER_FIELDS.datasources,
-        title: tDashboardFilters("datasources"),
+        title: tDashboardFilters("mockField", { field: tDashboardFilters("datasources") }),
         type: "list",
         options: MOCK_DATASOURCE_STATES.map((value) => ({ value, label: tDatasources(value) })),
         allowedOperations: ["Filter"],

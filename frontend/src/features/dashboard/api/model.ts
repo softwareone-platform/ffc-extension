@@ -72,6 +72,8 @@ export type AdoptionMetrics = {
     terminated: number;
     deleted: number;
     statusDistribution: DistributionSlice[];
+    /** Organisations per status at each month's end; the tail row matches the counts above. */
+    byStatus: MetricPoint[];
   };
   datasources: {
     /** Total datasource connections across all orgs (sum of `byProvider` tail row). */
@@ -80,7 +82,6 @@ export type AdoptionMetrics = {
     orgsWithDatasources: number;
     /** Count of organisations with 0 datasources (`organizationsOverview.total − orgsWithDatasources`). */
     orgsWithoutDatasources: number;
-    providerDistribution: DistributionSlice[];
     byProvider: MetricPoint[];
   };
   adoptionFunnel: MetricPoint[];

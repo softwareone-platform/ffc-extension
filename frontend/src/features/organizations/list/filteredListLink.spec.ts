@@ -73,17 +73,17 @@ describe("organizationsWithFilters", () => {
     });
   });
 
-  it("adds the mock 'no datasources' condition, on its own enough for a grid view", () => {
-    const link = organizationsWithFilters(
-      { ...NONE, withoutDatasources: true },
-      "Dashboard filters",
-    );
+  it.each(["none", "connected"] as const)(
+    "adds the mock datasources condition '%s', on its own enough for a grid view",
+    (datasources) => {
+      const link = organizationsWithFilters({ ...NONE, datasources }, "Dashboard filters");
 
-    expect(conditionsFrom(link)).toEqual([
-      NOT_DELETED,
-      { operator: "eq", field: "datasources", value: "none" },
-    ]);
-  });
+      expect(conditionsFrom(link)).toEqual([
+        NOT_DELETED,
+        { operator: "eq", field: "datasources", value: datasources },
+      ]);
+    },
+  );
 
   it("keeps deleted organizations out when no status is picked", () => {
     const link = organizationsWithFilters({ ...NONE, providers: ["aws"] }, "Dashboard filters");

@@ -25,8 +25,6 @@ export function MetricPanel({
   action,
   children,
 }: MetricPanelProps) {
-  const hasSplit = Boolean(trend || aside);
-
   return (
     <Panel title={title} className={className} action={action}>
       {description && <p className={"ffc-panel__description"}>{description}</p>}
@@ -37,16 +35,17 @@ export function MetricPanel({
           ))}
         </div>
       )}
-      {hasSplit && (
+      {/* Without an aside the trend takes the panel's full width. */}
+      {aside ? (
         <div className={"ffc-chart-split"}>
           {trend && <div>{trend}</div>}
-          {aside && (
-            <div className={"ffc-chart-split__aside"}>
-              {asideLabel && <span className={"ffc-chart-split__aside-label"}>{asideLabel}</span>}
-              {aside}
-            </div>
-          )}
+          <div className={"ffc-chart-split__aside"}>
+            {asideLabel && <span className={"ffc-chart-split__aside-label"}>{asideLabel}</span>}
+            {aside}
+          </div>
         </div>
+      ) : (
+        trend
       )}
       {children}
     </Panel>

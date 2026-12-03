@@ -8,17 +8,26 @@
       { "category": "Active", "value": 482 },
       { "category": "Terminated", "value": 79 },
       { "category": "Deleted", "value": 44 }
+    ],
+    "byStatus": [
+      { "month": "2025-01-01T00:00:00Z", "active": 214, "terminated": 21, "deleted": 9 },
+      { "month": "2025-02-01T00:00:00Z", "active": 236, "terminated": 25, "deleted": 11 },
+      { "month": "2025-03-01T00:00:00Z", "active": 259, "terminated": 29, "deleted": 14 },
+      { "month": "2025-04-01T00:00:00Z", "active": 283, "terminated": 34, "deleted": 17 },
+      { "month": "2025-05-01T00:00:00Z", "active": 308, "terminated": 39, "deleted": 20 },
+      { "month": "2025-06-01T00:00:00Z", "active": 334, "terminated": 44, "deleted": 23 },
+      { "month": "2025-07-01T00:00:00Z", "active": 359, "terminated": 50, "deleted": 26 },
+      { "month": "2025-08-01T00:00:00Z", "active": 384, "terminated": 56, "deleted": 30 },
+      { "month": "2025-09-01T00:00:00Z", "active": 409, "terminated": 62, "deleted": 34 },
+      { "month": "2025-10-01T00:00:00Z", "active": 434, "terminated": 68, "deleted": 38 },
+      { "month": "2025-11-01T00:00:00Z", "active": 458, "terminated": 74, "deleted": 41 },
+      { "month": "2025-12-01T00:00:00Z", "active": 482, "terminated": 79, "deleted": 44 }
     ]
   },
   "datasources": {
     "datasourceCount": 1528,
     "orgsWithDatasources": 414,
     "orgsWithoutDatasources": 191,
-    "providerDistribution": [
-      { "category": "Azure", "value": 720 },
-      { "category": "AWS", "value": 540 },
-      { "category": "GCP", "value": 268 }
-    ],
     "byProvider": [
       { "period": "2025-01-01T00:00:00Z", "azure": 180, "aws": 142, "gcp": 71 },
       { "period": "2025-02-01T00:00:00Z", "azure": 212, "aws": 158, "gcp": 82 },

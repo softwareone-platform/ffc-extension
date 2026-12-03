@@ -102,7 +102,7 @@ describe("OrganizationsLink", () => {
     expect(items).toEqual([
       ["created", "01.01.2026 - 31.12.2026"],
       ["updated", "01.06.2026 - 30.06.2026"],
-      ["billingStatus", "paid, trial"],
+      ["billingStatus mockTag", "paid, trial"],
     ]);
   });
 });

@@ -5,6 +5,7 @@ import { Checkbox } from "@swo/design-system/checkbox";
 import { Divider } from "@swo/design-system/divider";
 import { Icon } from "@swo/design-system/icon";
 
+import { InlineTag } from "~shared/components/InlineTag";
 import { useFixedT } from "~shared/hooks/useFixedT";
 
 import {
@@ -26,6 +27,8 @@ type FilterOption<T extends string> = { value: T; label: string; color?: number 
 
 type CheckboxGroupProps<T extends string> = {
   label: string;
+  /** A short note after the label, e.g. that the filter is mock data. */
+  tag?: string;
   options: FilterOption<T>[];
   value: T[];
   onChange: (value: T[]) => void;
@@ -34,6 +37,7 @@ type CheckboxGroupProps<T extends string> = {
 // An option with a colour shows the swatch the charts use, so the filter doubles as a legend.
 function CheckboxGroup<T extends string>({
   label,
+  tag,
   options,
   value,
   onChange,
@@ -49,7 +53,10 @@ function CheckboxGroup<T extends string>({
 
   return (
     <fieldset className={"ffc-checkbox-group"}>
-      <legend className={"ffc-multiselect__label"}>{label}</legend>
+      <legend className={"ffc-multiselect__label"}>
+        {label}
+        {tag ? <InlineTag>{tag}</InlineTag> : null}
+      </legend>
       {options.map((option) => (
         <Checkbox
           key={option.value}
@@ -83,6 +90,7 @@ function CheckboxGroup<T extends string>({
  * fetch is in flight.
  */
 export function FilterSidebar() {
+  const tDashboard = useFixedT("dashboard");
   const tFilters = useFixedT("dashboard:filters");
   const tDateField = useFixedT("dashboard:filters:dateField");
   const tStatus = useFixedT("dashboard:filters:status");
@@ -188,6 +196,7 @@ export function FilterSidebar() {
           <div className={"ffc-filter-bar__group"}>
             <CheckboxGroup
               label={tFilters("billingStatus")}
+              tag={tDashboard("mockTag")}
               options={billingOptions}
               value={filters.billingStatuses}
               onChange={(billingStatuses) => setFilters({ ...filters, billingStatuses })}
@@ -197,6 +206,7 @@ export function FilterSidebar() {
           <div className={"ffc-filter-bar__group"}>
             <CheckboxGroup
               label={tFilters("cloudProvider")}
+              tag={tDashboard("mockTag")}
               options={providerOptions}
               value={filters.providers}
               onChange={(providers) => setFilters({ ...filters, providers })}

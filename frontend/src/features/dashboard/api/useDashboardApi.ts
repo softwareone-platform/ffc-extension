@@ -143,10 +143,10 @@ function transformMetrics<T>(value: T, scale: number, months: number): T {
   return value;
 }
 
-// The status donut shows ratios between Active / Terminated / Deleted — a uniform scale
+// The status chart shows ratios between Active / Terminated / Deleted — a uniform scale
 // multiplier keeps those ratios identical, so the user sees "no change". After the generic
-// transform, zero out the slices and per-status KPIs that aren't in the filter picks and
-// recompute `total` from the remaining slices, so the donut and headline react visibly.
+// transform, zero out the slices, monthly bars and per-status KPIs that aren't in the filter
+// picks and recompute `total` from the remaining slices, so the chart reacts visibly.
 function filterOrgStatusView(data: AdoptionMetrics, filters: DashboardFilters): AdoptionMetrics {
   const orgPicks = filters.statuses;
   // No pick or every status picked → nothing to collapse.
@@ -170,6 +170,12 @@ function filterOrgStatusView(data: AdoptionMetrics, filters: DashboardFilters): 
       terminated: includes("terminated") ? data.organizationsOverview.terminated : 0,
       deleted: includes("deleted") ? data.organizationsOverview.deleted : 0,
       statusDistribution: nextDistribution,
+      byStatus: data.organizationsOverview.byStatus.map((row) => ({
+        ...row,
+        ...Object.fromEntries(
+          ORGANISATION_STATUSES.filter((status) => !includes(status)).map((status) => [status, 0]),
+        ),
+      })),
     },
   };
 }
