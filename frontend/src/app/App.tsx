@@ -13,6 +13,10 @@ const Entitlements = lazy(() =>
   import("~features/entitlements/Entitlements").then((m) => ({ default: m.Entitlements })),
 );
 
+const ActivityLog = lazy(() =>
+  import("~features/activities/ActivityLog").then((m) => ({ default: m.ActivityLog })),
+);
+
 export function App() {
   const { role } = useUserRole();
 
@@ -42,6 +46,7 @@ export function App() {
       >
         <Route path={"organizations/*"} element={<Organizations />} />
         <Route path={"entitlements/*"} element={<Entitlements />} />
+        <Route path={"activities/*"} element={<ActivityLog />} />
       </Route>
     </Routes>
   );
