@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 
+import type { ActivityDetailsHeader } from "~features/activities/components/ActivityDetailsHeader";
 import type { EntitlementDetailsHeader } from "~features/entitlements/components/EntitlementDetailsHeader";
 import type { DataSourceDetailsHeader } from "~features/organizations/components/DataSourceDetailsHeader";
 import type { OrganizationDetailsHeader } from "~features/organizations/components/OrganizationDetailsHeader";
@@ -14,6 +15,7 @@ type MockPageShellContentProps = ComponentProps<typeof PageShell.Content>;
 type MockOrganizationDetailsHeaderProps = ComponentProps<typeof OrganizationDetailsHeader>;
 type MockEntitlementDetailsHeaderProps = ComponentProps<typeof EntitlementDetailsHeader>;
 type MockDataSourceDetailsHeaderProps = ComponentProps<typeof DataSourceDetailsHeader>;
+type MockActivityDetailsHeaderProps = ComponentProps<typeof ActivityDetailsHeader>;
 
 export const mockHeader = jest.fn() as jest.MockedFunction<(props: MockHeaderProps) => void>;
 export const mockOrganizationDetailsHeader = jest.fn() as jest.MockedFunction<
@@ -24,6 +26,10 @@ export const mockEntitlementDetailsHeader = jest.fn() as jest.MockedFunction<
 >;
 export const mockDataSourceDetailsHeader = jest.fn() as jest.MockedFunction<
   (props: MockDataSourceDetailsHeaderProps) => void
+>;
+
+export const mockActivityDetailsHeader = jest.fn() as jest.MockedFunction<
+  (props: MockActivityDetailsHeaderProps) => void
 >;
 
 jest.mock("~shared/components/page-shell", () => ({
@@ -59,6 +65,13 @@ jest.mock("~features/organizations/components/DataSourceDetailsHeader", () => ({
   DataSourceDetailsHeader: (props: MockDataSourceDetailsHeaderProps) => {
     mockDataSourceDetailsHeader(props);
     return <div data-testid="data-source-header" />;
+  },
+}));
+
+jest.mock("~features/activities/components/ActivityDetailsHeader", () => ({
+  ActivityDetailsHeader: (props: MockActivityDetailsHeaderProps) => {
+    mockActivityDetailsHeader(props);
+    return <div data-testid="activity-header" />;
   },
 }));
 

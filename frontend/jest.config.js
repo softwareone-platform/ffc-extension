@@ -33,6 +33,7 @@ export default {
     '~fixes(.*)$': '<rootDir>/fixes/$1',
     '~organizations(.*)$': '<rootDir>/features/organizations/$1',
     '~entitlements(.*)$': '<rootDir>/features/entitlements/$1',
+    '~activities(.*)$': '<rootDir>/features/activities/$1',
     '~shared(.*)$': '<rootDir>/shared/$1',
     '~i18n(.*)$': '<rootDir>/i18n/$1',
     '~test-utils$': '<rootDir>/test-utils',

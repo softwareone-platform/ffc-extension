@@ -1,4 +1,20 @@
 {
+  "activities": {
+    "details": {
+      "changeRecords": {
+        "title": "Change records",
+        "disclaimer": "Sensitive fields are masked as \"***\""
+      },
+      "highlights": {
+        "properties": {
+          "timestamp": "Timestamp",
+          "message": "Message",
+          "actionId": "Action ID",
+          "changeRecordsNumber": "Change records"
+        }
+      }
+    }
+  },
   "datasource": {
     "breadcrumb": "Data source details",
     "force_import": "Force import",
@@ -26,6 +42,26 @@
         "yes": "Yes",
         "no": "No"
       }
+    }
+  },
+  "changeRecord": {
+    "status": {
+      "updated": "Updated",
+      "created": "Created",
+      "deleted": "Deleted",
+      "unknown": "Unknown"
+    },
+    "properties": {
+      "object_type": "Object type",
+      "object_id": "Object ID",
+      "recorded_at": "Recorded at",
+      "status": "Status"
+    }
+  },
+  "diffViewer": {
+    "properties": {
+      "before": "Before",
+      "after": "After"
     }
   },
   "entitlement": {
@@ -243,6 +279,18 @@
     }
   },
   "shared": {
+    "activities": {
+      "status": {
+        "in_progress": "In Progress",
+        "completed": "Completed",
+        "abandoned": "Abandoned"
+      },
+      "type": {
+        "user": "User",
+        "system": "System",
+        "app": "App"
+      }
+    },
     "error": {
       "title": {
         "403": "Unauthorized Page",
@@ -259,7 +307,11 @@
         "internalServerError": "An unexpected error occurred."
       }
     },
-    "nav": { "organizations": "Organizations", "entitlements": "Entitlements" },
+    "nav": {
+      "organizations": "Organizations",
+      "entitlements": "Entitlements",
+      "activities": "Activity log"
+    },
     "boolean": {
       "no": "No",
       "yes": "Yes"
@@ -329,11 +381,19 @@
         "resource_type": "Resource Type",
         "last_discovery_at": "Last discovery at",
         "time": "Timestamp",
+        "timestamp": "Timestamp",
         "evt_class": "Event Class",
         "level": "Level",
         "description": "Description",
         "object_id": "Object ID",
-        "object_name": "Object Name"
+        "object_name": "Object Name",
+        "actionName": "Action",
+        "recordedAt": "Recorded At",
+        "actor": "Actor",
+        "message": "Message",
+        "activities": "Activity log",
+        "objectType": "Object Type",
+        "objectId": "Object ID"
       },
       "fields": {
         "id": "ID",
@@ -374,7 +434,13 @@
         "level": "Level",
         "description": "Description",
         "object_id": "Object ID",
-        "object_name": "Object Name"
+        "object_name": "Object Name",
+        "actionName": "Action",
+        "recordedAt": "Timestamp",
+        "actorName": "Actor Name",
+        "actorType": "Actor Type",
+        "actorId": "Actor ID",
+        "message": "Message"
       },
       "dataSourceType": {
         "azure_cnr": "Azure subscription",
@@ -462,7 +528,7 @@
       },
       "userTypes": { "admin": "Admin", "user": "User" },
       "infoDialog": { "noData": { "description": "There is no data available to display." } },
-      "actions": { "add": "Add" }
+      "actions": { "add": "Add", "review": "Review" }
     },
     "details": {
       "additionalIds": "Additional IDs",

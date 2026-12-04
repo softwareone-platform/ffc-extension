@@ -2,6 +2,7 @@ import { Outlet, useMatch } from "react-router-dom";
 
 import type { AccountType } from "~api/ffc-api-model";
 import { PATHS } from "~app/paths";
+import { ActivityDetailsHeader } from "~features/activities/components/ActivityDetailsHeader";
 import { EntitlementDetailsHeader } from "~features/entitlements/components/EntitlementDetailsHeader";
 import { DataSourceDetailsHeader } from "~features/organizations/components/DataSourceDetailsHeader";
 import { OrganizationDetailsHeader } from "~features/organizations/components/OrganizationDetailsHeader";
@@ -24,6 +25,11 @@ export function MainLayout() {
       label: tNav("entitlements"),
       role: ["admin", "operations", "affiliate"] as AccountType[],
     },
+    {
+      path: PATHS.activities.root,
+      label: tNav("activities"),
+      role: ["admin"] as AccountType[],
+    },
   ].filter((item) => {
     return item.role?.includes(role || "affiliate");
   });
@@ -31,6 +37,7 @@ export function MainLayout() {
   const entitlementMatch = useMatch(PATHS.entitlements.detailMatch);
   const organizationMatch = useMatch(PATHS.organizations.detailMatch);
   const dataSourceMatch = useMatch(PATHS.organizations.dataSourceMatch);
+  const activityMatch = useMatch(PATHS.activities.detailMatch);
 
   const header = renderHeader();
 
@@ -57,6 +64,15 @@ export function MainLayout() {
         <OrganizationDetailsHeader
           organizationId={organizationMatch.params.organizationId}
           backUrl={PATHS.organizations.root}
+        />
+      );
+    }
+
+    if (activityMatch?.params.activityId) {
+      return (
+        <ActivityDetailsHeader
+          activityId={activityMatch.params.activityId}
+          backUrl={PATHS.activities.root}
         />
       );
     }

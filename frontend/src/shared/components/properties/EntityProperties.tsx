@@ -4,6 +4,7 @@ import { DisplayValue, NO_VALUE } from "@swo/design-system/utils";
 
 import { useFixedT } from "~shared/hooks/useFixedT";
 import { useFormatDate } from "~shared/hooks/useFormatDate";
+import { useFormatTime } from "~shared/hooks/useFormatTime";
 
 export type EntityReferenceValue = {
   primaryContent?: React.ReactElement | string;
@@ -20,7 +21,7 @@ type BaseEntityProperty = {
 export type EntityProperty =
   | (BaseEntityProperty & {
       value: unknown;
-      type: "date" | "string" | "number" | "status" | "boolean" | "raw";
+      type: "date" | "datetime" | "string" | "number" | "status" | "boolean" | "raw";
     })
   | (BaseEntityProperty & {
       value: EntityReferenceValue | null | undefined;
@@ -29,6 +30,7 @@ export type EntityProperty =
 
 function PropertyValue({ property }: { readonly property: EntityProperty }) {
   const formatDate = useFormatDate();
+  const formatTime = useFormatTime();
   const tBoolean = useFixedT("shared:boolean");
 
   if (property.value == null || property.value === "") {
@@ -49,6 +51,12 @@ function PropertyValue({ property }: { readonly property: EntityProperty }) {
       ) : (
         NO_VALUE
       );
+    case "datetime":
+      return typeof property.value === "string" || property.value instanceof Date ? (
+        <DisplayValue value={formatDate(property.value) + " " + formatTime(property.value)} />
+      ) : (
+        NO_VALUE
+      );
     case "entity":
       return (
         <EntityReferenceCell
@@ -60,20 +68,32 @@ function PropertyValue({ property }: { readonly property: EntityProperty }) {
         />
       );
     case "raw":
+      return <>{property.value}</>;
     default:
       return <DisplayValue value={property.value} />;
   }
 }
 
-export function EntityProperties({ properties }: { readonly properties: EntityProperty[] }) {
-  const tSharedProperties = useFixedT("shared:properties");
+export function EntityProperties({
+  properties,
+  style = "block",
+  tNamespace = "shared:properties",
+}: {
+  readonly properties: EntityProperty[];
+  readonly style?: "block" | "inline";
+  readonly tNamespace?: string;
+}) {
+  const tSharedProperties = useFixedT(tNamespace);
 
   return (
-    <InPageHighlight direction="horizontal" style="block">
+    <InPageHighlight direction="horizontal" style={style}>
       {properties
         .filter((property) => property.condition !== false)
         .map((property) => (
-          <InPageHighlight.Item key={property.label} title={tSharedProperties(property.label)}>
+          <InPageHighlight.Item
+            key={property.label}
+            title={property.label ? tSharedProperties(property.label) : ""}
+          >
             <PropertyValue property={property} />
           </InPageHighlight.Item>
         ))}

@@ -35,6 +35,7 @@ const ctx = await context({
     '~fixes': srcDir('fixes'),
     '~organizations': srcDir('features/organizations'),
     '~entitlements': srcDir('features/entitlements'),
+    '~activities': srcDir('features/activities'),
     '~shared': srcDir('shared'),
     '~i18n': srcDir('i18n'),
   },
