@@ -2,7 +2,7 @@ import enum
 import pathlib
 from urllib.parse import quote
 
-from pydantic import PostgresDsn, computed_field
+from pydantic import Field, PostgresDsn, computed_field
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
@@ -39,7 +39,9 @@ class Settings(BaseSettings):
 
     datasources_expenses_obsolete_after_months: int = 6
     organization_deletion_grace_period_days: int = 180
-    activity_log_retention_days: int = 730
+    # Never below one year: a lower value is refused when the settings are loaded.
+    activity_log_retention_days: int = Field(730, ge=365)
+    activity_operation_abandon_after_days: int = Field(90, ge=1)
     activity_log_cleanup_batch_size: int = 1000
     billing_percentage: float = 1.0  # todo : ask if the default is 4 or 1.
     ffc_external_product_id: str = "FIN-0001-P1M"
