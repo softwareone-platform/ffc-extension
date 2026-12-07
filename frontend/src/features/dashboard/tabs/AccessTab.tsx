@@ -60,7 +60,7 @@ function AccessPanels({ data }: { data: AccessMetrics }) {
     <div className={"ffc-tab-stack"}>
       <div className={"ffc-panel-grid"}>
         {/* In each panel of the row the last child takes the height the tallest one sets. */}
-        <Panel title={tActivity("title")} className={"ffc-panel--span-4 ffc-panel--fill"}>
+        <Panel title={tActivity("title")} className={"ffc-panel--span-3 ffc-panel--fill"}>
           <StatList
             rows={[
               ...LOGIN_WINDOWS.map((window) => ({
@@ -96,10 +96,7 @@ function AccessPanels({ data }: { data: AccessMetrics }) {
           />
         </Panel>
 
-        <Panel
-          title={tAccess("topOrganizations:title")}
-          className={"ffc-panel--span-5 ffc-panel--fill"}
-        >
+        <Panel title={tAccess("topOrganizations:title")} className={"ffc-panel--fill"}>
           <ChartLegend items={LOGIN_RECENCY_SERIES} layout={"horizontal"} />
           <XyChart
             data={topOrganizationRows}
