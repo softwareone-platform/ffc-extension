@@ -20,6 +20,7 @@
       "~fixes/*": ["fixes/*"],
       "~organizations/*": ["features/organizations/*"],
       "~entitlements/*": ["features/entitlements/*"],
+      "~activities/*": ["features/activities/*"],
       "~shared/*": ["shared/*"],
       "~i18n/*": ["i18n/*"],
       "~test-utils": ["test-utils"],
