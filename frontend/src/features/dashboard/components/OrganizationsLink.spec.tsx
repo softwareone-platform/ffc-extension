@@ -23,7 +23,7 @@ const JUNE = { from: new Date(2026, 5, 1), to: new Date(2026, 5, 30) };
 function renderLink(picks: Partial<DashboardFilters> = {}) {
   const filters = makeDashboardFilters(picks);
   return render(
-    <MemoryRouter initialEntries={["/dashboard/adoption"]}>
+    <MemoryRouter initialEntries={["/adoption"]}>
       <DashboardFiltersContext.Provider
         value={{ filters, setFilters: jest.fn(), resetFilters: jest.fn() }}
       >

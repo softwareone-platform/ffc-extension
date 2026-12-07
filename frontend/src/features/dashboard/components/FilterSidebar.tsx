@@ -149,8 +149,9 @@ export function FilterSidebar() {
   const tUserTypes = useFixedT("shared:grid:userTypes");
 
   const { filters, setFilters, resetFilters } = useDashboardFilters();
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const isAccessTab = useMatch(PATHS.access) !== null;
+  // Opens collapsed: the view gets the full width until the user asks for the filters.
+  const [isCollapsed, setIsCollapsed] = useState(true);
+  const isAccessTab = useMatch(PATHS.users) !== null;
 
   // A ticked field waits for its range; unticking drops the field with its range.
   function toggleDateField(field: DateField, isChecked: boolean) {

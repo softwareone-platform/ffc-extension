@@ -724,39 +724,28 @@
       }
     },
     "access": {
+      "userActivity": {
+        "title": "User Activity",
+        "windows": {
+          "last30Days": "Last 1m (30 days)",
+          "last90Days": "Last 3m (90 days)",
+          "last180Days": "Last 6m (180 days)"
+        },
+        "never": "Never",
+        "users": "All users",
+        "share": "{{percent}}%"
+      },
+      "activeUsers": {
+        "title": "Active Users"
+      },
+      "topOrganizations": {
+        "title": "Top Organizations by Active Users"
+      },
       "engagement": {
-        "title": "Organizations by Last Login",
         "levels": {
           "engaged": "Engaged",
           "idle": "Idle",
           "dormant": "Dormant"
-        },
-        "tiles": {
-          "engaged": "Engaged (30 days)",
-          "idle": "Idle (31–90 days)",
-          "dormant": "Dormant (90+ days)"
-        }
-      },
-      "hyperscalers": {
-        "title": "Hyperscalers Onboarded",
-        "none": "None",
-        "only": "{{provider}} only"
-      },
-      "organizations": {
-        "title": "Organizations: Access and Hyperscalers",
-        "columns": {
-          "organizationName": "Organization",
-          "id": "Organization ID",
-          "operationsExternalId": "Operations Additional ID",
-          "status": "Status",
-          "billingStatus": "Trial / Paid",
-          "engagement": "Engagement",
-          "users": "Users",
-          "admins": "Admins",
-          "activeUsers": "Active (30 days)",
-          "lastLogin": "Last login",
-          "providers": "Hyperscalers",
-          "dataSources": "Datasources"
         }
       },
       "userList": {

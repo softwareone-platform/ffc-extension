@@ -61,13 +61,16 @@ export function App() {
         }
       >
         {FEATURE_FLAGS.dashboard && (
-          <Route path={DASHBOARD_SEGMENTS.root} element={<Dashboard />}>
-            <Route index element={<Navigate to={DASHBOARD_SEGMENTS.adoption} replace />} />
+          // One pathless layout for every view: the sidebar's picks survive a move between them.
+          <Route element={<Dashboard />}>
             <Route path={DASHBOARD_SEGMENTS.adoption} element={<AdoptionTab />} />
-            <Route path={DASHBOARD_SEGMENTS.consumption} element={<ConsumptionTab />} />
-            <Route path={DASHBOARD_SEGMENTS.health} element={<HealthTab />} />
-            <Route path={DASHBOARD_SEGMENTS.maturity} element={<MaturityTab />} />
-            <Route path={DASHBOARD_SEGMENTS.access} element={<AccessTab />} />
+            <Route path={DASHBOARD_SEGMENTS.users} element={<AccessTab />} />
+            <Route path={DASHBOARD_SEGMENTS.root}>
+              <Route index element={<Navigate to={PATHS.dashboard.adoption} replace />} />
+              <Route path={DASHBOARD_SEGMENTS.consumption} element={<ConsumptionTab />} />
+              <Route path={DASHBOARD_SEGMENTS.health} element={<HealthTab />} />
+              <Route path={DASHBOARD_SEGMENTS.maturity} element={<MaturityTab />} />
+            </Route>
           </Route>
         )}
         <Route path={"organizations/*"} element={<Organizations />} />

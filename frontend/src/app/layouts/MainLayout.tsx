@@ -38,7 +38,7 @@ export function MainLayout() {
       role: ["admin", "operations", "affiliate"] as AccountType[],
     },
     ...(FEATURE_FLAGS.dashboard
-      ? [{ path: PATHS.dashboard.access, label: tNav("users"), role: [...ACCESS_TAB_ROLES] }]
+      ? [{ path: PATHS.dashboard.users, label: tNav("users"), role: [...ACCESS_TAB_ROLES] }]
       : []),
   ].filter((item) => {
     return item.role?.includes(role || "affiliate");

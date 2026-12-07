@@ -25,7 +25,7 @@ function renderLink(
 ) {
   const filters = makeDashboardFilters(picks);
   return render(
-    <MemoryRouter initialEntries={["/dashboard/adoption"]}>
+    <MemoryRouter initialEntries={["/adoption"]}>
       <DashboardFiltersContext.Provider
         value={{ filters, setFilters: jest.fn(), resetFilters: jest.fn() }}
       >

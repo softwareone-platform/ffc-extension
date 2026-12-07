@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 
 import type { AccountType } from "~api/ffc-api-model";
+import { PATHS } from "~app/paths";
 import { renderWithRouter } from "~test-utils";
 import { mockUseUserRole } from "~test-utils/mocks/userRole";
 
@@ -57,6 +58,27 @@ describe("App", () => {
       );
     },
   );
+
+  it.each([
+    [PATHS.dashboard.adoption, "adoption"],
+    [PATHS.dashboard.users, "users"],
+  ])("renders %s at the top level, inside the filter shell", async (url, viewTestId) => {
+    expect.assertions(2);
+    renderAppAt(url, "admin");
+
+    expect(await screen.findByTestId(viewTestId)).toBeInTheDocument();
+    expect(screen.getByTestId("dashboard-shell")).toContainElement(screen.getByTestId(viewTestId));
+  });
+
+  it("sends the bare dashboard URL to the adoption view without a history entry", async () => {
+    expect.assertions(1);
+    renderAppAt(PATHS.dashboard.root, "admin");
+
+    expect(await screen.findByTestId("adoption")).toHaveAttribute(
+      "data-navigation-type",
+      "REPLACE",
+    );
+  });
 
   it("renders nested organizations routes under MainLayout", async () => {
     expect.assertions(3);

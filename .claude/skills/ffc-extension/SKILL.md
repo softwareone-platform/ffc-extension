@@ -155,8 +155,8 @@ Shared presentation classes use `.ffc-*`, defined in
 — read it for modifiers. Per-component styling stays in CSS Modules
 (`<Component>.module.scss`).
 
-- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-5`, `--span-7`, `--fill` — last child takes the leftover height), `.ffc-panel-link`, `.ffc-empty-panel`
-- **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi` — a card in the headline strip, a flat figure inside `.ffc-panel-grid`
+- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-3`, `--span-4`, `--span-5`, `--span-7`, `--fill` — last child takes the leftover height), `.ffc-panel-link`, `.ffc-empty-panel`
+- **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi` — a card in the headline strip, a flat figure inside `.ffc-panel-grid`; `.ffc-stat-list` — figures as label / number / note rows (`dashboard/components/StatList`), for a panel too narrow for tiles
 - **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`), `.ffc-funnel`
 - **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-filter-bar__action`, `.ffc-filter-details` (`--wide`), `.ffc-picked-filters`
 - **Text:** `.ffc-inline-tag`
@@ -219,10 +219,12 @@ Features live in `frontend/src/features/<entity>/`:
 
 - `organizations/` — organization CRUD and details (users, data sources, events). Alias **`~organizations/*`**.
 - `entitlements/` — list, details, create wizard. Alias **`~entitlements/*`**.
-- `dashboard/` — the mock-driven POC dashboard (`~features/dashboard/*`). A tab is a route in
+- `dashboard/` — the mock-driven POC views (`~features/dashboard/*`). A view is a route in
   `app/App.tsx` and an item of the main menu in `app/layouts/MainLayout.tsx` — there is no tab
-  bar; a route alone is reachable by URL only. A tab behind `RouteGuard` keeps its roles in a
-  `.ts` both read (`accessRoles.ts`), or the menu links a role to a 403.
+  bar; a route alone is reachable by URL only. The two in the menu sit at the top level
+  (`/adoption`, `/users`), the rest under `/dashboard`; all share the `Dashboard` filter shell.
+  A view behind `RouteGuard` keeps its roles in a `.ts` both read (`accessRoles.ts`), or the
+  menu links a role to a 403.
 
 ## i18n and locales
 
