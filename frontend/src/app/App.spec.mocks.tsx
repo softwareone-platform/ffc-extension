@@ -14,6 +14,25 @@ jest.mock("~app/layouts", () => ({
   ),
 }));
 
+jest.mock("~features/dashboard/Dashboard", () => ({
+  Dashboard: () => (
+    <div data-testid="dashboard-shell">
+      <Outlet />
+    </div>
+  ),
+}));
+
+jest.mock("~features/dashboard/tabs/AdoptionTab", () => ({
+  AdoptionTab: () => {
+    const { useNavigationType } = jest.requireActual("react-router-dom");
+    return <div data-testid="adoption" data-navigation-type={useNavigationType()} />;
+  },
+}));
+
+jest.mock("~features/dashboard/tabs/AccessTab", () => ({
+  AccessTab: () => <div data-testid="users" />,
+}));
+
 // The feature mocks expose how they were reached (`PUSH` / `REPLACE` / `POP`) so specs can assert
 // the index redirect doesn't push a history entry (a push traps the browser Back button).
 jest.mock("~features/organizations/Organizations", () => ({

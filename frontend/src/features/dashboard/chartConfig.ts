@@ -116,12 +116,18 @@ export const USAGE_DONUT_COLORS = [CHART_COLORS.navy, CHART_COLORS.gray];
 
 // === Users & Access ===
 
-// Each engagement level split by plan, in the billing colours the sidebar shows.
-export const ENGAGEMENT_BY_PLAN_SERIES: XySeriesDef[] = [
-  { field: "paid", name: "Paid", color: BILLING_COLOR.paid, kind: "column" },
-  { field: "trial", name: "Trial", color: BILLING_COLOR.trial, kind: "column" },
+// One hue, darkest for the most recent login, and a pale neutral for the users gone quiet.
+// The fields are `LOGIN_RECENCY`; the donut takes its slices from the same list.
+export const LOGIN_RECENCY_SERIES: XySeriesDef[] = [
+  { field: "within30Days", name: "Last 30 days", color: CHART_COLORS.navy, kind: "column" },
+  { field: "within90Days", name: "31–90 days", color: CHART_COLORS.blue, kind: "column" },
+  { field: "within180Days", name: "91–180 days", color: CHART_COLORS.blueLight, kind: "column" },
+  {
+    field: "inactive",
+    name: "Over 180 days or never",
+    color: CHART_COLORS.grayLight,
+    kind: "column",
+  },
 ];
 
-export const HYPERSCALER_COMBINATION_SERIES: XySeriesDef[] = [
-  { field: "organizations", name: "Organizations", color: CHART_COLORS.blue, kind: "column" },
-];
+export const LOGIN_RECENCY_DONUT_COLORS = LOGIN_RECENCY_SERIES.map((series) => series.color);

@@ -8,9 +8,3 @@ export const STATUS_CHIP_COLORS = {
 } as const;
 
 export const BILLING_CHIP_COLORS = { paid: "success", trial: "warning" } as const;
-
-export const ENGAGEMENT_CHIP_COLORS = {
-  engaged: "success",
-  idle: "warning",
-  dormant: "gray",
-} as const;

@@ -62,9 +62,9 @@ describe("MainLayout", () => {
   });
 
   it.each<[AccountType, string[]]>([
-    ["admin", ["/dashboard/adoption", "/organizations", "/entitlements", "/dashboard/access"]],
-    ["operations", ["/dashboard/adoption", "/organizations", "/entitlements", "/dashboard/access"]],
-    ["affiliate", ["/dashboard/adoption", "/entitlements"]],
+    ["admin", ["/adoption", "/organizations", "/entitlements", "/users"]],
+    ["operations", ["/adoption", "/organizations", "/entitlements", "/users"]],
+    ["affiliate", ["/adoption", "/entitlements"]],
   ])("filters nav items by role '%s' to %j", (role, expectedPaths) => {
     mockUseUserRole.mockReturnValue({ user: null, role });
 
@@ -86,7 +86,7 @@ describe("MainLayout", () => {
     });
 
     const items = mockHeader.mock.lastCall![0].items!;
-    expect(items.map((i) => i.path)).toEqual(["/dashboard/adoption", "/entitlements"]);
+    expect(items.map((i) => i.path)).toEqual(["/adoption", "/entitlements"]);
   });
 
   it("hides the dashboard nav items when the dashboard flag is off", () => {

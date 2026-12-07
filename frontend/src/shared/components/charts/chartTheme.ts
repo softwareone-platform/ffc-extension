@@ -12,6 +12,7 @@ export const CHART_COLORS = {
   orange: 0xe07a3f,
   red: 0xd94848,
   gray: 0x9aa5b1,
+  grayLight: 0xd5dae0,
 } as const;
 
 // Keep providers in a blue-plus-yellow palette so they don't collide with the status donut's

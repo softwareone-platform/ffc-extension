@@ -446,10 +446,15 @@
   // tiles, and a link shows by its underline. The headline strip above the grid keeps the card.
   .ffc-kpi {
     padding: 0;
-    margin-bottom: $space-lg;
     border-radius: 0;
     background: none;
     box-shadow: none;
+  }
+
+  // The gap under the tiles belongs to the row: on a tile it would run the line between two
+  // of them down past the figures.
+  .ffc-kpi-row {
+    margin-bottom: $space-lg;
   }
 
   .ffc-kpi-row > * + * {
@@ -493,6 +498,15 @@
 
   &--full {
     grid-column: 1 / -1;
+  }
+
+  // 3 / 4 / 5 puts a figure list, a small chart and a ranked chart in one row.
+  &--span-3 {
+    grid-column: span 3;
+  }
+
+  &--span-4 {
+    grid-column: span 4;
   }
 
   // 7 / 5 fits a five-column grid beside a three-column one without truncating either.
@@ -579,6 +593,60 @@
   // Four KPIs in a single horizontal row (e.g. organisations overview on top of its chart).
   &--four {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// Figures as a list (`StatList`): a label, its number and a note per row, for a panel too
+// narrow for tiles side by side.
+.ffc-stat-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+
+  // Rows share whatever height the list is given, each with its figures on its middle line.
+  &__row {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(2.5em, auto);
+    align-items: baseline;
+    align-content: center;
+    gap: $space-sm;
+    padding: $space-md 0;
+    border-bottom: 1px solid $border-subtle;
+
+    // The total closes the list under a heavier line, with no line after it.
+    &--total {
+      border-top: 1px solid $text-muted;
+      border-bottom: 0;
+      margin-top: -1px;
+
+      .ffc-stat-list__label {
+        color: $text-strong;
+      }
+    }
+  }
+
+  &__label {
+    @extend %regular1;
+
+    color: $text-muted;
+  }
+
+  &__value {
+    @extend %medium4;
+
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__note {
+    @extend %regular1;
+
+    margin: 0;
+    text-align: right;
+    color: $text-muted;
+    font-variant-numeric: tabular-nums;
   }
 }
 

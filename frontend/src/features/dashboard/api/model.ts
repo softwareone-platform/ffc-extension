@@ -134,7 +134,7 @@ export type MaturityMetrics = {
 
 /**
  * An organization by its most recent login: `engaged` within 30 days, `idle` within 90,
- * `dormant` longer ago or never.
+ * `dormant` longer ago or never. The Users view filters by it.
  */
 export const ENGAGEMENT_LEVELS = ["engaged", "idle", "dormant"] as const;
 
@@ -142,25 +142,6 @@ export type EngagementLevel = (typeof ENGAGEMENT_LEVELS)[number];
 
 export const USER_TYPES = ["admin", "user"] as const;
 export type UserType = (typeof USER_TYPES)[number];
-
-export type AccessOrganizationRow = {
-  id: string;
-  organizationName: string;
-  /** The Marketplace agreement the organization was created for (`operations_external_id`). */
-  operationsExternalId: string;
-  status: OrganisationStatus;
-  billingStatus: BillingStatus;
-  engagement: EngagementLevel;
-  users: number;
-  admins: number;
-  /** Users who logged in within the last 30 days. */
-  activeUsers: number;
-  /** ISO 8601 UTC datetime of the most recent login of any user; `null` when nobody has. */
-  lastLogin: string | null;
-  /** The picked providers the organization has a datasource on, in `CLOUD_PROVIDERS` order. */
-  providers: CloudProvider[];
-  dataSources: number;
-};
 
 export type AccessUserRow = {
   id: string;
@@ -175,26 +156,36 @@ export type AccessUserRow = {
   lastLogin: string | null;
 };
 
-/** The organizations on exactly this set of providers; the empty set holds those on none. */
-export type HyperscalerCombination = {
-  providers: CloudProvider[];
-  organizations: number;
+/**
+ * How recently a user last logged in. The windows are cumulative: a login within 30 days is
+ * also one within 90 and 180.
+ */
+export const LOGIN_WINDOWS = ["last30Days", "last90Days", "last180Days"] as const;
+
+export type LoginWindow = (typeof LOGIN_WINDOWS)[number];
+
+/** Users who logged in within each window. */
+export type ActiveUsers = Record<LoginWindow, number>;
+
+export type UserActivity = ActiveUsers & {
+  /** Users who have never logged in. */
+  never: number;
+  /** Every user counted; matches `userRows.length`. */
+  users: number;
+};
+
+export type ActiveUsersOrganization = UserActivity & {
+  id: string;
+  organizationName: string;
 };
 
 export type AccessMetrics = {
-  /** Organizations per engagement level and plan; the values sum to `organizationRows.length`. */
-  engagement: Record<EngagementLevel, Record<BillingStatus, number>>;
-  hyperscalers: {
-    /** Organizations with a datasource on each provider; one on two providers counts in both. */
-    organizations: Record<CloudProvider, number>;
-    /**
-     * Organizations per set of the picked providers they use, largest first; only the sets
-     * some organization is on. The values sum to `organizationRows.length`.
-     */
-    combinations: HyperscalerCombination[];
-  };
-  /** One row per organization the filters leave. */
-  organizationRows: AccessOrganizationRow[];
-  /** One row per user of those organizations. */
+  userActivity: UserActivity;
+  /**
+   * The ten organizations with the most users active in the last 30 days, most first; of two
+   * as active, the one with more users. Only organizations with such a user.
+   */
+  topOrganizationsByActiveUsers: ActiveUsersOrganization[];
+  /** One row per user of the organizations the filters leave. */
   userRows: AccessUserRow[];
 };
