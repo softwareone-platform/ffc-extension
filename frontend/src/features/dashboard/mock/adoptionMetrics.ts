@@ -21,7 +21,7 @@ import {
   zeroes,
 } from "./organizations";
 
-const TOP_SPEND_COUNT = 10;
+const TOP_SPEND_COUNT = 5;
 
 export function buildAdoptionMetrics(filters: DashboardFilters): AdoptionMetrics {
   const organizations = filterOrganizations(filters);

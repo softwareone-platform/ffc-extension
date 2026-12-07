@@ -75,12 +75,13 @@ export const DATASOURCE_PROVIDER_SERIES: XySeriesDef[] = [
   { field: "gcp", name: "GCP", color: CHART_COLORS.yellow, kind: "column" },
 ];
 
-export const FUNNEL_SERIES: XySeriesDef[] = [
-  { field: "created", name: "Organization Created", color: CHART_COLORS.blue, kind: "line" },
-  { field: "connected", name: "Datasource Connected", color: CHART_COLORS.green, kind: "line" },
-  { field: "dataAvailable", name: "Data Available", color: CHART_COLORS.yellow, kind: "line" },
-  { field: "active", name: "Active Platform Usage", color: CHART_COLORS.orange, kind: "line" },
-];
+// Top to bottom; `ink` is the text colour on the band and badge, dark where white would not read.
+export const FUNNEL_STAGES = [
+  { field: "created", color: CHART_COLORS.blue, ink: "light" },
+  { field: "connected", color: CHART_COLORS.green, ink: "light" },
+  { field: "dataAvailable", color: CHART_COLORS.yellow, ink: "dark" },
+  { field: "active", color: CHART_COLORS.orange, ink: "light" },
+] as const;
 
 // Order matches `trialVsPaid.distribution` (Paid first, Trial second).
 export const TRIAL_VS_PAID_DONUT_COLORS = [BILLING_COLOR.paid, BILLING_COLOR.trial];

@@ -62,9 +62,9 @@ describe("MainLayout", () => {
   });
 
   it.each<[AccountType, string[]]>([
-    ["admin", ["/dashboard", "/organizations", "/entitlements"]],
-    ["operations", ["/dashboard", "/organizations", "/entitlements"]],
-    ["affiliate", ["/dashboard", "/entitlements"]],
+    ["admin", ["/dashboard/adoption", "/organizations", "/entitlements", "/dashboard/access"]],
+    ["operations", ["/dashboard/adoption", "/organizations", "/entitlements", "/dashboard/access"]],
+    ["affiliate", ["/dashboard/adoption", "/entitlements"]],
   ])("filters nav items by role '%s' to %j", (role, expectedPaths) => {
     mockUseUserRole.mockReturnValue({ user: null, role });
 
@@ -86,10 +86,10 @@ describe("MainLayout", () => {
     });
 
     const items = mockHeader.mock.lastCall![0].items!;
-    expect(items.map((i) => i.path)).toEqual(["/dashboard", "/entitlements"]);
+    expect(items.map((i) => i.path)).toEqual(["/dashboard/adoption", "/entitlements"]);
   });
 
-  it("hides the dashboard nav item when the dashboard flag is off", () => {
+  it("hides the dashboard nav items when the dashboard flag is off", () => {
     mockFeatureFlags.dashboard = false;
     mockUseUserRole.mockReturnValue({ user: null, role: "admin" });
 

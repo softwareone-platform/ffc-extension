@@ -15,7 +15,7 @@ export type KpiTileProps = {
   tag?: string;
   /** Colours the value: `up` = positive (green), `down` = negative (red). No glyph. */
   trend?: "up" | "down";
-  /** A CSS colour for the value, e.g. the tile's series colour in the chart below. */
+  /** A CSS colour for a swatch before the label: the tile's series in the chart beside it. */
   color?: string;
   /** When set, the tile renders as a `react-router-dom` link with a right-chevron affordance. */
   linkTo?: string;
@@ -28,12 +28,17 @@ export function KpiTile({ label, value, caption, tag, trend, color, linkTo }: Kp
     <Card className={`ffc-kpi${trendClass}`}>
       <div className={"ffc-kpi__text"}>
         <span className={"ffc-kpi__label"}>
+          {color ? (
+            <span
+              className={"ffc-kpi__swatch"}
+              data-testid={"kpi-swatch"}
+              style={{ background: color }}
+            />
+          ) : null}
           {label}
           {tag ? <InlineTag>{tag}</InlineTag> : null}
         </span>
-        <span className={"ffc-kpi__value"} style={color ? { color } : undefined}>
-          {value}
-        </span>
+        <span className={"ffc-kpi__value"}>{value}</span>
         {caption ? <span className={"ffc-kpi__caption"}>{caption}</span> : null}
       </div>
       {linkTo ? <Icon name={"arrow_forward_ios"} size={16} className={"ffc-kpi__arrow"} /> : null}

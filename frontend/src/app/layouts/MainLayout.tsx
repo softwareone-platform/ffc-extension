@@ -1,8 +1,11 @@
+import { Suspense } from "react";
+
 import { Outlet, useMatch } from "react-router-dom";
 
 import type { AccountType } from "~api/ffc-api-model";
 import { FEATURE_FLAGS } from "~app/featureFlags";
 import { PATHS } from "~app/paths";
+import { ACCESS_TAB_ROLES } from "~features/dashboard/accessRoles";
 import { EntitlementDetailsHeader } from "~features/entitlements/components/EntitlementDetailsHeader";
 import { DataSourceDetailsHeader } from "~features/organizations/components/DataSourceDetailsHeader";
 import { OrganizationDetailsHeader } from "~features/organizations/components/OrganizationDetailsHeader";
@@ -18,8 +21,8 @@ export function MainLayout() {
     ...(FEATURE_FLAGS.dashboard
       ? [
           {
-            path: PATHS.dashboard.root,
-            label: tNav("dashboard"),
+            path: PATHS.dashboard.adoption,
+            label: tNav("adoption"),
             role: ["admin", "operations", "affiliate"] as AccountType[],
           },
         ]
@@ -34,6 +37,9 @@ export function MainLayout() {
       label: tNav("entitlements"),
       role: ["admin", "operations", "affiliate"] as AccountType[],
     },
+    ...(FEATURE_FLAGS.dashboard
+      ? [{ path: PATHS.dashboard.access, label: tNav("users"), role: [...ACCESS_TAB_ROLES] }]
+      : []),
   ].filter((item) => {
     return item.role?.includes(role || "affiliate");
   });
@@ -78,7 +84,11 @@ export function MainLayout() {
     <PageShell>
       {header}
       <PageShell.Content>
-        <Outlet />
+        {/* Routes are lazy: without a boundary here, a page loading suspends the boundary
+            above the layout and the header bar unmounts with it. */}
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </PageShell.Content>
     </PageShell>
   );

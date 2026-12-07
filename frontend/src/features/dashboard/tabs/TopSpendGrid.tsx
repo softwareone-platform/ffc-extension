@@ -17,6 +17,11 @@ import { STATUS_CHIP_COLORS } from "../chipColors";
 
 const INITIAL_SORT: GridFieldSortOperation[] = [{ field: "monthlySpend", direction: "desc" }];
 
+// The grid pads a page with empty rows up to its page size; five keeps the page to the list.
+// Module scope: a new object each render makes the grid reset itself in an endless loop, and
+// that loop starves every route change and filter click on the page.
+const SHORT_LIST_PAGING = { pageSize: 5 };
+
 const formatCurrency = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export function TopSpendGrid({ rows }: { rows: TopSpendOrganization[] }) {
@@ -70,10 +75,11 @@ export function TopSpendGrid({ rows }: { rows: TopSpendOrganization[] }) {
     columns,
     fields,
     sort: INITIAL_SORT,
-    // A fixed, pre-sorted list of ten: there is nothing to page through, and in a 5/12 panel
+    // A fixed, pre-sorted list of five: there is nothing to page through, and in a 5/12 panel
     // the toolbar would only wrap.
     isToHideToolbar: true,
     isToHideFooter: true,
+    paging: rows.length < 10 ? SHORT_LIST_PAGING : undefined,
   });
 
   return <Grid<TopSpendOrganization> {...gridProps} />;

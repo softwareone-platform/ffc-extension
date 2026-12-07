@@ -109,9 +109,13 @@ describe.each(PICKS)("the dashboard metrics with %s", (_name, filters) => {
   });
 
   it("ranks the same organizations by spend on both tabs", () => {
+    const shown = adoption.topOrganizationsBySpend.length;
+
     expect(
       adoption.topOrganizationsBySpend.map((row) => [row.organizationName, row.monthlySpend]),
-    ).toEqual(consumption.topOrganizations.map((row) => [row.organization, row.spend]));
+    ).toEqual(
+      consumption.topOrganizations.slice(0, shown).map((row) => [row.organization, row.spend]),
+    );
   });
 
   it("ends the maturity progression on the level distribution", () => {
@@ -175,12 +179,12 @@ describe("the dashboard metrics reacting to a pick", () => {
     );
   });
 
-  it("ranks at most ten organizations by spend, highest first", () => {
+  it("ranks at most five organizations by spend, highest first", () => {
     const spends = buildAdoptionMetrics(NOTHING).topOrganizationsBySpend.map(
       ({ monthlySpend }) => monthlySpend,
     );
 
-    expect(spends).toHaveLength(10);
+    expect(spends).toHaveLength(5);
     expect(spends).toEqual([...spends].sort((a, b) => b - a));
   });
 

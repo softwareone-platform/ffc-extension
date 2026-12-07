@@ -40,11 +40,13 @@ describe("KpiTile", () => {
     expect(screen.getByText("Active")).toHaveTextContent("Active mock");
   });
 
-  it("colours the value and leaves the label alone", () => {
+  it("marks the label with a swatch of the colour and leaves the value alone", () => {
     renderTile({ color: "rgb(63, 166, 80)" });
 
-    expect(screen.getByText("96")).toHaveStyle({ color: "rgb(63, 166, 80)" });
-    expect(screen.getByText("Active")).not.toHaveAttribute("style");
+    expect(screen.getByTestId("kpi-swatch")).toHaveStyle({
+      background: "rgb(63, 166, 80)",
+    });
+    expect(screen.getByText("96")).not.toHaveAttribute("style");
   });
 
   it("shows the caption under the value", () => {

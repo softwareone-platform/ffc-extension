@@ -56,7 +56,7 @@ export type OrganizationWithoutDatasources = {
   billingStatus: BillingStatus;
 };
 
-/** An organization ranked by spend for the Top 10 table. */
+/** An organization ranked by spend for the Top 5 table. */
 export type TopSpendOrganization = {
   id: string;
   organizationName: string;
@@ -88,7 +88,7 @@ export type AdoptionMetrics = {
   adoptionFunnel: MetricPoint[];
   /** Active organizations with zero datasources, for the follow-up table. */
   organizationsWithoutDatasources: OrganizationWithoutDatasources[];
-  /** Candidates for the Top 10 by spend; the API narrows them to the status filter. */
+  /** Candidates for the Top 5 by spend; the API narrows them to the status filter. */
   topOrganizationsBySpend: TopSpendOrganization[];
   trialVsPaid: {
     trial: number;
