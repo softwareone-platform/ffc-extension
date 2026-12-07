@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 
 import type { DisplayValue } from "@swo/design-system/utils";
 
+import { useFixedT } from "~shared/hooks/useFixedT";
 import { highlightValues } from "~test-utils";
 import {
   mockDesignSystemUtils,
@@ -11,6 +12,7 @@ import {
 } from "~test-utils/mocks/designSystemUtils";
 import { mockEntityReferenceCell } from "~test-utils/mocks/entityReferenceCell";
 import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
+import { mockFormatTimeModule } from "~test-utils/mocks/formatTime";
 import { mockDesignSystemInPageHighlight } from "~test-utils/mocks/inPageHighlight";
 
 import { EntityProperties, type EntityProperty } from "./EntityProperties";
@@ -32,6 +34,7 @@ jest.mock("@swo/design-system/utils", () => ({
   ),
 }));
 jest.mock("~shared/hooks/useFormatDate", () => mockFormatDateModule);
+jest.mock("~shared/hooks/useFormatTime", () => mockFormatTimeModule);
 
 const { NO_VALUE } = mockDesignSystemUtilsGlobals;
 
@@ -118,6 +121,50 @@ describe("EntityProperties", () => {
     renderProperties([{ label: "connected_at", value: 12345, type: "date" }]);
 
     expect(highlightValues().connected_at).toBe(NO_VALUE);
+  });
+
+  it("formats a datetime value as its date followed by its time", () => {
+    renderProperties([{ label: "recorded_at", value: "2026-01-15T10:00:00Z", type: "datetime" }]);
+
+    expect(highlightValues().recorded_at).toBe(
+      "date(2026-01-15T10:00:00Z) time(2026-01-15T10:00:00Z)",
+    );
+  });
+
+  it("shows NO_VALUE for a datetime property whose value is not a date", () => {
+    renderProperties([{ label: "recorded_at", value: 12345, type: "datetime" }]);
+
+    expect(highlightValues().recorded_at).toBe(NO_VALUE);
+  });
+
+  it("renders a raw element value without formatting it", () => {
+    renderProperties([{ label: "status", value: <span data-testid="raw-chip" />, type: "raw" }]);
+
+    expect(screen.getByTestId("raw-chip")).toBeInTheDocument();
+  });
+
+  it("leaves the highlight title empty when the property has no label", () => {
+    renderProperties([{ label: "", value: "unlabelled", type: "string" }]);
+
+    expect(screen.getByTestId("highlight-title")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("highlight-value")).toHaveTextContent("unlabelled");
+  });
+
+  it("translates labels with the shared properties namespace by default", () => {
+    renderProperties([{ label: "prop", value: "a", type: "string" }]);
+
+    expect(useFixedT).toHaveBeenCalledWith("shared:properties");
+  });
+
+  it("translates labels with a custom namespace when one is provided", () => {
+    render(
+      <EntityProperties
+        tNamespace="activities:properties"
+        properties={[{ label: "prop", value: "a", type: "string" }]}
+      />,
+    );
+
+    expect(useFixedT).toHaveBeenCalledWith("activities:properties");
   });
 
   it("renders an entity reference with its primary, secondary and icon content", () => {

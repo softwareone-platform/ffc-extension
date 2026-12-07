@@ -29,3 +29,7 @@ jest.mock("~features/entitlements/Entitlements", () => ({
     return <div data-testid="entitlements" data-navigation-type={useNavigationType()} />;
   },
 }));
+
+jest.mock("~features/activities/ActivityLog", () => ({
+  ActivityLog: () => <div data-testid="activity-log" />,
+}));

@@ -48,6 +48,7 @@
     "esbuild-sass-plugin": "^3.7.0",
     "i18next": "^26.4.0",
     "react": "^19.2.8",
+    "react-diff-viewer-continued": "^4.4.0",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.86.0",
     "react-i18next": "^17.0.12",
