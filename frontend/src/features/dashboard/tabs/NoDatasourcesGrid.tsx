@@ -28,7 +28,12 @@ const PRIORITY_CHIP_COLORS = { high: "danger", medium: "warning", low: "gray" } 
 // Longest without a datasource first — the rows most in need of a follow-up.
 const INITIAL_SORT: GridFieldSortOperation[] = [{ field: "daysSinceCreation", direction: "desc" }];
 
-const TOP_COUNT = 10;
+const TOP_COUNT = 5;
+
+// The grid pads a page with empty rows up to its page size; five keeps the page to the list.
+// Module scope: a new object each render makes the grid reset itself in an endless loop, and
+// that loop starves every route change and filter click on the page.
+const SHORT_LIST_PAGING = { pageSize: 5 };
 
 // Three weeks without a datasource means onboarding has stalled; under a week is still normal.
 function priorityFor(days: number): Priority {
@@ -142,9 +147,10 @@ export function NoDatasourcesGrid({ rows }: { rows: OrganizationWithoutDatasourc
     fields,
     sort: INITIAL_SORT,
     noDataConfiguration: titleOnlyNoData,
-    // A fixed list of ten: nothing to page through or filter down.
+    // A fixed list of five: nothing to page through or filter down.
     isToHideToolbar: true,
     isToHideFooter: true,
+    paging: gridRows.length < 10 ? SHORT_LIST_PAGING : undefined,
   });
 
   return <Grid<Row> {...gridProps} />;

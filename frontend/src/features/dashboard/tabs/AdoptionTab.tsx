@@ -6,14 +6,16 @@ import { useFixedT } from "~shared/hooks/useFixedT";
 import { ORGANISATION_STATUSES, useAdoptionMetricsApi } from "../api";
 import { toCssColor } from "../chartColors";
 import {
+  BILLING_COLOR,
   CHART_HEIGHT,
   DATASOURCE_PROVIDER_SERIES,
-  FUNNEL_SERIES,
+  FUNNEL_STAGES,
   STATUS_COLOR,
   statusChartPanes,
   TRIAL_VS_PAID_DONUT_COLORS,
   TRIAL_VS_PAID_TREND_SERIES,
 } from "../chartConfig";
+import { AdoptionFunnel } from "../components/AdoptionFunnel";
 import { useDashboardFilters } from "../components/DashboardFiltersContext";
 import { MetricPanel } from "../components/MetricPanel";
 import { PanelOrganizationsLink } from "../components/PanelOrganizationsLink";
@@ -45,7 +47,8 @@ export function AdoptionTab() {
     tag: tDashboard("mockTag"),
   });
 
-  // A tile and a legend entry per status the sidebar picks, all of them when it picks none.
+  // A tile per status the sidebar picks, all of them when it picks none; its swatch is the
+  // chart's legend.
   const shownStatuses = ORGANISATION_STATUSES.filter(
     (status) => filters.statuses.length === 0 || filters.statuses.includes(status),
   );
@@ -56,9 +59,13 @@ export function AdoptionTab() {
     color: toCssColor(STATUS_COLOR[status]),
     linkTo: organizationsWithFilters({ ...filters, statuses: [status] }, tLink("viewTitle")),
   }));
-  const statusLegendItems = shownStatuses.map((status) => ({
-    name: tAdoption(`overview:${status}`),
-    color: STATUS_COLOR[status],
+  // The funnel shows where the organizations stand now: the last month of the series.
+  const funnelNow = data.adoptionFunnel[data.adoptionFunnel.length - 1] ?? {};
+  const funnelStages = FUNNEL_STAGES.map(({ field, color, ink }) => ({
+    label: tAdoption(`funnel:stages:${field}`),
+    value: Number(funnelNow[field] ?? 0),
+    color: toCssColor(color),
+    ink,
   }));
 
   return (
@@ -68,15 +75,12 @@ export function AdoptionTab() {
           title={tAdoption("statusBreakdown:title")}
           kpis={statusTiles}
           trend={
-            <>
-              <XyChart
-                data={data.organizationsOverview.byStatus}
-                categoryField={"month"}
-                height={CHART_HEIGHT.sm}
-                {...statusChartPanes(shownStatuses)}
-              />
-              <ChartLegend items={statusLegendItems} layout={"horizontal"} />
-            </>
+            <XyChart
+              data={data.organizationsOverview.byStatus}
+              categoryField={"month"}
+              height={CHART_HEIGHT.sm}
+              {...statusChartPanes(shownStatuses)}
+            />
           }
         />
 
@@ -152,24 +156,23 @@ export function AdoptionTab() {
             {
               label: tAdoption("trialVsPaid:paid"),
               value: formatCount(data.trialVsPaid.paid),
+              color: toCssColor(BILLING_COLOR.paid),
               ...tileLink({ billingStatuses: ["paid"] }),
             },
             {
               label: tAdoption("trialVsPaid:trial"),
               value: formatCount(data.trialVsPaid.trial),
+              color: toCssColor(BILLING_COLOR.trial),
               ...tileLink({ billingStatuses: ["trial"] }),
             },
           ]}
           trend={
-            <>
-              <XyChart
-                data={data.trialVsPaid.monthlyTrend}
-                categoryField={"month"}
-                series={TRIAL_VS_PAID_TREND_SERIES}
-                height={CHART_HEIGHT.xs}
-              />
-              <ChartLegend items={TRIAL_VS_PAID_TREND_SERIES} layout={"horizontal"} />
-            </>
+            <XyChart
+              data={data.trialVsPaid.monthlyTrend}
+              categoryField={"month"}
+              series={TRIAL_VS_PAID_TREND_SERIES}
+              height={CHART_HEIGHT.xs}
+            />
           }
           asideLabel={tAdoption("trialVsPaid:distribution")}
           aside={
@@ -187,15 +190,10 @@ export function AdoptionTab() {
 
         <MetricPanel
           title={tAdoption("funnel:title")}
+          className={"ffc-panel--fill"}
           description={tAdoption("funnel:description")}
         >
-          <XyChart
-            data={data.adoptionFunnel}
-            categoryField={"month"}
-            series={FUNNEL_SERIES}
-            height={CHART_HEIGHT.lg}
-          />
-          <ChartLegend items={FUNNEL_SERIES} layout={"horizontal"} />
+          <AdoptionFunnel label={tAdoption("funnel:title")} stages={funnelStages} />
         </MetricPanel>
       </div>
     </div>

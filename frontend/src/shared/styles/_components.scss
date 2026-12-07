@@ -442,17 +442,45 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: $space-xl;
 
-  // Compact KPI variant: smaller padding and value for KPI tiles embedded inside dashboard
-  // panels (e.g. Datasource Coverage, Trial vs Paid) — the headline strip above the grid
-  // keeps the larger 32 px treatment.
+  // Inside a panel a tile is a plain figure, not a card in a card: no surface, a line between
+  // tiles, and a link shows by its underline. The headline strip above the grid keeps the card.
   .ffc-kpi {
-    padding: $space-md;
-    margin-bottom: $space-md;
+    padding: 0;
+    margin-bottom: $space-lg;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .ffc-kpi-row > * + * {
+    border-left: 1px solid $border-subtle;
+    padding-left: $space-lg;
   }
 
   .ffc-kpi__value {
     font-size: 24px;
     min-height: 32px;
+  }
+
+  .ffc-kpi__link {
+    &:hover .ffc-kpi {
+      box-shadow: none;
+      transform: none;
+    }
+
+    &:hover .ffc-kpi__label {
+      color: $text-strong;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $text-strong;
+      outline-offset: 2px;
+
+      .ffc-kpi {
+        box-shadow: none;
+      }
+    }
   }
 }
 
@@ -474,6 +502,16 @@
 
   &--span-7 {
     grid-column: span 7;
+  }
+
+  // The last child takes the height a taller panel beside it leaves over.
+  &--fill {
+    display: flex;
+    flex-direction: column;
+
+    > :last-child {
+      flex: 1 1 auto;
+    }
   }
 
   &__title {
@@ -569,6 +607,15 @@
     color: $text-muted;
   }
 
+  // The tile's series in the chart beside it, as a legend entry marks it.
+  &__swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: $space-xs;
+    border-radius: 2px;
+  }
+
   &__value {
     @extend %medium6;
 
@@ -654,6 +701,70 @@
     content: "·";
     margin-right: $space-xs;
     font-style: normal;
+  }
+}
+
+// Adoption funnel: a band per stage, narrowing downwards, with a numbered label to its right.
+.ffc-funnel {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) auto minmax(0, 2fr) auto;
+  // Stages share whatever height the panel gives the funnel.
+  grid-auto-rows: minmax(44px, 1fr);
+  align-items: center;
+  column-gap: $space-sm;
+  row-gap: $space-xs;
+  margin: $space-md 0 0;
+  padding: 0;
+  list-style: none;
+
+  &__stage {
+    display: contents;
+    color: var(--brand-white);
+
+    &--dark {
+      color: $text-strong;
+    }
+  }
+
+  // A line runs from the band's right edge to the badge: the band paints over its left half.
+  &__track {
+    display: flex;
+    align-self: stretch;
+    justify-content: center;
+    background: linear-gradient($border-subtle, $border-subtle) right center / 50% 1px no-repeat;
+  }
+
+  &__band {
+    @extend %medium2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__badge {
+    @extend %medium1;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+  }
+
+  // The stage sets the ink for its band and badge; the label and count keep the text colours.
+  &__label {
+    @extend %medium2;
+
+    color: $text-strong;
+  }
+
+  &__value {
+    @extend %regular2;
+
+    color: $text-muted;
+    text-align: right;
   }
 }
 

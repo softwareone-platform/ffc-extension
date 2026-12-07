@@ -46,6 +46,20 @@ describe("TopSpendGrid", () => {
     expect(gridConfig()).toMatchObject({ isToHideToolbar: true, isToHideFooter: true });
   });
 
+  it("pages by five, so the grid adds no empty rows under a short list", () => {
+    expect(gridConfig()).toMatchObject({ paging: { pageSize: 5 } });
+  });
+
+  it("keeps the same paging across renders, so the grid does not reset itself in a loop", () => {
+    const { rerender } = render(<TopSpendGrid rows={[ROW]} />);
+    const [, first] = mockUseGridInMemory.mock.lastCall!;
+
+    rerender(<TopSpendGrid rows={[ROW]} />);
+
+    const [, second] = mockUseGridInMemory.mock.lastCall!;
+    expect(second.paging).toBe(first.paging);
+  });
+
   it.each([
     ["active", "success"],
     ["terminated", "gray"],

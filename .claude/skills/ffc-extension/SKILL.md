@@ -79,7 +79,7 @@ Run from `frontend/`:
 | `npm run format:check`      | Prettier over `src/`; `npm run format` writes                                    |
 | `npm run build`             | `tsc` then esbuild into `static/` — catches SCSS token errors tsc misses         |
 | `npm run check:all`         | `lint` then `build` — what CI runs after coverage                                |
-| `npm run translations:sort` | Sorts `src/i18n/en.json`                                                         |
+| `npm run translations:sort` | Broken: writes `en.json` onto one line — keep keys in place by hand              |
 | `npm run generate:api`      | Regenerates `src/api/ffc-api-model` from the backend's OpenAPI spec              |
 
 **The handoff chain:**
@@ -117,7 +117,7 @@ opens the menu with `Header.navigationMenuBtn` and clicks that item —
 `Header.openFinOpsForCloud()` clicks the deployed extension — then takes the
 iframe whose `src` holds the local id. `npm run build` is enough, no watcher.
 The plug lands on Organizations (Entitlements for an affiliate): click
-`Dashboard` in the frame's `navigation__header-bar__list` before waiting for
+`FFC Adoption` in the frame's `navigation__header-bar__list` before waiting for
 anything on the dashboard.
 
 ## Repo layout
@@ -155,9 +155,9 @@ Shared presentation classes use `.ffc-*`, defined in
 — read it for modifiers. Per-component styling stays in CSS Modules
 (`<Component>.module.scss`).
 
-- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-5`, `--span-7`), `.ffc-panel-link`, `.ffc-empty-panel`
-- **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi`
-- **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`)
+- **Layout:** `.ffc-workspace`, `.ffc-tab-stack`, `.ffc-panel-grid`, `.ffc-panel` (`--full`, `--span-5`, `--span-7`, `--fill` — last child takes the leftover height), `.ffc-panel-link`, `.ffc-empty-panel`
+- **KPI:** `.ffc-kpi-row` (`--four`, `--quad`, `--column`), `.ffc-kpi` — a card in the headline strip, a flat figure inside `.ffc-panel-grid`
+- **Charts:** `.ffc-chart-split` (`--triple`, `--kpi-column`), `.ffc-legend` (`--horizontal`), `.ffc-funnel`
 - **Filters:** `.ffc-filter-bar`, `.ffc-multiselect`, `.ffc-checkbox-group`, `.ffc-select-option`, `.ffc-date-range-picker`, `.ffc-filter-bar__action`, `.ffc-filter-details` (`--wide`), `.ffc-picked-filters`
 - **Text:** `.ffc-inline-tag`
 
@@ -220,9 +220,9 @@ Features live in `frontend/src/features/<entity>/`:
 - `organizations/` — organization CRUD and details (users, data sources, events). Alias **`~organizations/*`**.
 - `entitlements/` — list, details, create wizard. Alias **`~entitlements/*`**.
 - `dashboard/` — the mock-driven POC dashboard (`~features/dashboard/*`). A tab is a route in
-  `app/App.tsx` and an item of the tab bar in `Dashboard.tsx`; a route alone is reachable by URL
-  only. A tab behind `RouteGuard` keeps its roles in a `.ts` both read (`accessRoles.ts`), or
-  the bar links a role to a 403.
+  `app/App.tsx` and an item of the main menu in `app/layouts/MainLayout.tsx` — there is no tab
+  bar; a route alone is reachable by URL only. A tab behind `RouteGuard` keeps its roles in a
+  `.ts` both read (`accessRoles.ts`), or the menu links a role to a 403.
 
 ## i18n and locales
 

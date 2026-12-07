@@ -44,7 +44,7 @@ describe("NoDatasourcesGrid", () => {
     jest.useRealTimers();
   });
 
-  it("lists only the ten organizations longest without a datasource, oldest first", () => {
+  it("lists only the five organizations longest without a datasource, oldest first", () => {
     render(<NoDatasourcesGrid rows={ROWS} />);
 
     const [rows] = mockUseGridInMemory.mock.lastCall!;
@@ -54,11 +54,6 @@ describe("NoDatasourcesGrid", () => {
       "org-9",
       "org-8",
       "org-7",
-      "org-6",
-      "org-5",
-      "org-4",
-      "org-3",
-      "org-2",
     ]);
   });
 
@@ -82,6 +77,23 @@ describe("NoDatasourcesGrid", () => {
 
     const [, config] = mockUseGridInMemory.mock.lastCall!;
     expect(config).toMatchObject({ isToHideToolbar: true, isToHideFooter: true });
+  });
+
+  it("pages by five, so the grid adds no empty rows under a short list", () => {
+    render(<NoDatasourcesGrid rows={ROWS} />);
+
+    const [, config] = mockUseGridInMemory.mock.lastCall!;
+    expect(config).toMatchObject({ paging: { pageSize: 5 } });
+  });
+
+  it("keeps the same paging across renders, so the grid does not reset itself in a loop", () => {
+    const { rerender } = render(<NoDatasourcesGrid rows={ROWS} />);
+    const [, first] = mockUseGridInMemory.mock.lastCall!;
+
+    rerender(<NoDatasourcesGrid rows={ROWS} />);
+
+    const [, second] = mockUseGridInMemory.mock.lastCall!;
+    expect(second.paging).toBe(first.paging);
   });
 
   it("shows only the title when the list is empty, with no description and no button", () => {

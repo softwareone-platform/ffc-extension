@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { organizationsWithFilters } from "~organizations/list/filteredListLink";
@@ -13,7 +13,9 @@ import { mockDesignSystemCard } from "~test-utils/mocks/designSystemCard";
 import { mockFormatDateModule } from "~test-utils/mocks/formatDate";
 import { mockKpiTile, mockKpiTileModule } from "~test-utils/mocks/kpiTile";
 
-import type { useAdoptionMetricsApi } from "../api";
+import { BILLING_STATUSES, ORGANISATION_STATUSES, type useAdoptionMetricsApi } from "../api";
+import { toCssColor } from "../chartColors";
+import { BILLING_COLOR, STATUS_COLOR } from "../chartConfig";
 import { DashboardFilters, DashboardFiltersContext } from "../components/DashboardFiltersContext";
 import { buildAdoptionMetrics } from "../mock/adoptionMetrics";
 import { AdoptionTab } from "./AdoptionTab";
@@ -64,7 +66,6 @@ function renderTab(
 const tileLabels = () => mockKpiTile.mock.calls.map(([props]) => props.label);
 const tile = (label: string) =>
   mockKpiTile.mock.calls.map(([props]) => props).find((props) => props.label === label);
-const legendNames = () => screen.getAllByRole("listitem").map((item) => item.textContent);
 
 describe("AdoptionTab", () => {
   it("shows nothing until the metrics arrive", () => {
@@ -92,21 +93,25 @@ describe("AdoptionTab", () => {
     expect(tileLabels()).not.toContain("overview:deleted");
   });
 
-  it("lists every status in the legend under the status chart when none is picked", () => {
-    renderTab();
+  it.each(ORGANISATION_STATUSES)(
+    "marks the %s tile with its colour in the status chart, in place of a legend",
+    (status) => {
+      renderTab();
 
-    expect(legendNames()).toEqual(
-      expect.arrayContaining(["overview:active", "overview:terminated", "overview:deleted"]),
-    );
-  });
+      expect(tile(`overview:${status}`)).toMatchObject({
+        color: toCssColor(STATUS_COLOR[status]),
+      });
+    },
+  );
 
-  it("lists the picked statuses only in the legend under the status chart", () => {
-    renderTab({ statuses: ["terminated"] });
+  it.each(BILLING_STATUSES)(
+    "marks the %s tile with its colour in the trial vs paid charts, in place of a legend",
+    (plan) => {
+      renderTab();
 
-    expect(legendNames()).toContain("overview:terminated");
-    expect(legendNames()).not.toContain("overview:active");
-    expect(legendNames()).not.toContain("overview:deleted");
-  });
+      expect(tile(`trialVsPaid:${plan}`)).toMatchObject({ color: toCssColor(BILLING_COLOR[plan]) });
+    },
+  );
 
   it("links a status tile to the Organizations list on that status and the other picks", () => {
     const { filters } = renderTab({ billingStatuses: ["paid"] });
@@ -150,6 +155,28 @@ describe("AdoptionTab", () => {
         lowerSeries: [],
       }),
     );
+  });
+
+  it("fills the funnel from the last month of the adoption series", () => {
+    renderTab(
+      {},
+      {
+        adoptionFunnel: [
+          { month: "2026-10", created: 2, connected: 2, dataAvailable: 2, active: 2 },
+          { month: "2026-11", created: 4, connected: 2, dataAvailable: 1, active: 0 },
+        ],
+      },
+    );
+
+    const stages = within(screen.getByRole("list", { name: "funnel:title" })).getAllByRole(
+      "listitem",
+    );
+    expect(stages.map((stage) => stage.textContent)).toEqual([
+      "100.0%1funnel:stages:created4",
+      "50.0%2funnel:stages:connected2",
+      "25.0%3funnel:stages:dataAvailable1",
+      "0.0%4funnel:stages:active0",
+    ]);
   });
 
   it("links only the spend table's header to the Organizations list, the tiles link the rest", () => {

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import type { ErrorPage } from "~shared/components/error/ErrorPage";
 import type { UserEvent } from "~test-utils";
@@ -66,6 +66,13 @@ function UnwrappedErrorTrigger() {
 
 function ExplodingChild(): ReactElement {
   throw new Error("boom");
+}
+
+function ExplodingOnStart() {
+  if (useLocation().pathname === "/start") {
+    throw new Error("boom");
+  }
+  return <div data-testid="child">child</div>;
 }
 
 describe("ErrorHandlerProvider", () => {
@@ -147,7 +154,7 @@ describe("ErrorHandlerProvider", () => {
     expect(mockOnMount).toHaveBeenCalledTimes(1);
   });
 
-  it("remounts children when the path changes", async () => {
+  it("keeps children mounted when the path changes, so the header bar is not rebuilt", async () => {
     const mockOnMount = jest.fn();
     render(
       <ProviderHarness>
@@ -157,7 +164,20 @@ describe("ErrorHandlerProvider", () => {
 
     await user.click(screen.getByRole("button", { name: "go next" }));
 
-    expect(mockOnMount).toHaveBeenCalledTimes(2);
+    expect(mockOnMount).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears a crash page once the path changes", async () => {
+    render(
+      <ProviderHarness>
+        <ExplodingOnStart />
+      </ProviderHarness>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "go next" }));
+
+    expect(screen.queryByTestId("error-page")).not.toBeInTheDocument();
+    expect(screen.getByTestId("child")).toBeInTheDocument();
   });
 
   it("renders the internal server error fallback when a descendant throws", () => {

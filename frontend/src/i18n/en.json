@@ -282,9 +282,10 @@
       }
     },
     "nav": {
-      "dashboard": "Dashboard",
+      "adoption": "FFC Adoption",
       "organizations": "Organizations",
-      "entitlements": "Entitlements"
+      "entitlements": "Entitlements",
+      "users": "Users"
     },
     "actions": {
       "activate": "Activate",
@@ -534,7 +535,6 @@
   "dashboard": {
     "title": "Dashboard",
     "tabs": {
-      "access": "Users & Access",
       "adoption": "FFC Adoption",
       "consumption": "Cloud Consumption & Metrics",
       "dashboard": "Dashboard",
@@ -616,7 +616,13 @@
       },
       "funnel": {
         "title": "Adoption Funnel",
-        "description": "Monthly trend of customers at each stage from creation through to active FFC usage."
+        "description": "Organizations at each stage from creation through to active FFC usage, as a share of those created.",
+        "stages": {
+          "created": "Organization Created",
+          "connected": "Datasource Connected",
+          "dataAvailable": "Consumption Data Available",
+          "active": "Active Platform Usage"
+        }
       },
       "trialVsPaid": {
         "title": "Trial vs Paid",
@@ -626,7 +632,7 @@
         "totalCaption": "Organizations"
       },
       "noDatasources": {
-        "title": "Top 10 active organizations without datasources",
+        "title": "Top 5 active organizations without datasources",
         "showAll": "Show all {{count}} active in Organizations",
         "viewTitle": "Active without datasources",
         "days_one": "{{count}} day",
@@ -645,7 +651,7 @@
         }
       },
       "topSpend": {
-        "title": "Top 10 organizations by monthly spend",
+        "title": "Top 5 organizations by monthly spend",
         "columns": {
           "organizationName": "Organization Name",
           "status": "Status",
