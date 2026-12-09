@@ -139,6 +139,7 @@ class ActivityNoteRules(ModelRQLRules):
     __model__ = ActivityNote
 
     message = FieldRule()
+    type = FieldRule()
     recorded_at = FieldRule(alias="events.recorded.at")
     # Plain fields instead of `recorded_by = RelationshipRule(rules=ActorRules())`: notes are
     # only filterable inside `any(notes, ...)`, where requela cannot follow a nested

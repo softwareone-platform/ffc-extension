@@ -145,3 +145,9 @@ class ActivityStatus(enum.StrEnum):
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     ABANDONED = "abandoned"
+
+
+@enum.unique
+class NoteType(enum.StrEnum):
+    INFO = "info"
+    ERROR = "error"

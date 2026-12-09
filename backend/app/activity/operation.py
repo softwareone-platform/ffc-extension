@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.activity.recorder import ActivityRecorder
 from app.db.base import session_factory
 from app.db.models import ActivityLog, ActivityNote, ChangeRecord
-from app.enums import ActivityStatus
+from app.enums import ActivityStatus, NoteType
 from app.utils import resolve_actor_id
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,10 @@ class ActivityOperation:
     * `step()` is a recorder block whose change records are appended to the entry.
     * `note()` adds a remark to the entry.
     * `complete()` and `abandon()` close the entry. Completion is always explicit.
+
+    A note is `error` when it says that the operation did not complete: the note of a failed
+    attempt and the reason of `abandon()`. Every other note is `info`, unless the caller of
+    `note()` says otherwise. The type of a note never changes the status of the entry.
 
     The actor is `actor_id` when given, else the one authenticated in the current request,
     else the application itself. The entry's actor and time are those of its latest
@@ -109,18 +113,25 @@ class ActivityOperation:
             entry_sink=self._append_changes,
         )
 
-    async def note(self, message: str) -> None:
-        """Add a remark to the entry, written by the current actor."""
+    async def note(self, message: str, type: NoteType = NoteType.INFO) -> None:  # noqa: A002
+        """
+        Add a remark to the entry, written by the current actor.
+
+        Pass `NoteType.ERROR` for a failure recorded outside `attempt()`, such as a failed
+        external call that the operation goes on from.
+        """
         entry_id, _ = await self._find_or_create_entry()
-        await self._add_note(entry_id, message, durable=self.durable)
+        await self._add_note(entry_id, message, NoteType(type), durable=self.durable)
 
     async def complete(self, message: str) -> None:
         """Close the entry as completed, with its final message. No-op on a closed entry."""
-        await self._close(ActivityStatus.COMPLETED, note="Completed.", message=message)
+        await self._close(
+            ActivityStatus.COMPLETED, note="Completed.", note_type=NoteType.INFO, message=message
+        )
 
     async def abandon(self, reason: str) -> None:
         """Close the entry as abandoned, noting why. No-op on a closed entry."""
-        await self._close(ActivityStatus.ABANDONED, note=reason)
+        await self._close(ActivityStatus.ABANDONED, note=reason, note_type=NoteType.ERROR)
 
     # -- the entry ------------------------------------------------------------------------
 
@@ -220,7 +231,10 @@ class ActivityOperation:
         except Exception as error:
             try:
                 await self._add_note(
-                    entry_id, f"Attempt failed: {_failure_detail(error)}", durable=self.durable
+                    entry_id,
+                    f"Attempt failed: {_failure_detail(error)}",
+                    NoteType.ERROR,
+                    durable=self.durable,
                 )
             except Exception:
                 logger.exception(
@@ -245,12 +259,15 @@ class ActivityOperation:
 
     # -- notes and final status -----------------------------------------------------------
 
-    async def _add_note(self, entry_id: str, message: str, *, durable: bool) -> None:
+    async def _add_note(
+        self, entry_id: str, message: str, note_type: NoteType, *, durable: bool
+    ) -> None:
         note = ActivityNote(
             activity_log_id=entry_id,
             recorded_at=datetime.datetime.now(datetime.UTC),
             recorded_by_id=self._actor_id(),
             message=message,
+            type=note_type,
         )
         if durable:
             # No lock on the entry is needed: inserting a note only takes a key-share lock
@@ -263,7 +280,12 @@ class ActivityOperation:
             await self.session.flush()
 
     async def _close(
-        self, status: ActivityStatus, *, note: str, message: str | None = None
+        self,
+        status: ActivityStatus,
+        *,
+        note: str,
+        note_type: NoteType,
+        message: str | None = None,
     ) -> None:
         entry_id, _ = await self._find_or_create_entry()
         values = {
@@ -284,7 +306,7 @@ class ActivityOperation:
         if result.rowcount == 0:
             return  # already completed or abandoned
         # Through the request's session in both modes, like the status it explains.
-        await self._add_note(entry_id, note, durable=False)
+        await self._add_note(entry_id, note, note_type, durable=False)
 
 
 def _failure_detail(error: Exception) -> str:

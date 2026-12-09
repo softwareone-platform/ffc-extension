@@ -48,6 +48,7 @@ from app.enums import (
     ActorType,
     DatasourceType,
     EntitlementStatus,
+    NoteType,
     OrganizationStatus,
     SystemStatus,
     TerminationReason,
@@ -556,6 +557,13 @@ class ActivityNote(Base):
     )
     recorded_by: Mapped[Actor] = relationship(foreign_keys=[recorded_by_id], lazy="raise")
     message: Mapped[str] = mapped_column(Text(), nullable=False)
+    # Whether the note is informational or reports that the operation did not complete.
+    type: Mapped[NoteType] = mapped_column(
+        Enum(NoteType, values_callable=lambda obj: [e.value for e in obj]),
+        nullable=False,
+        default=NoteType.INFO,
+        server_default=NoteType.INFO.value,
+    )
 
     @hybrid_property
     def recorded_by_type(self) -> ActorType:
