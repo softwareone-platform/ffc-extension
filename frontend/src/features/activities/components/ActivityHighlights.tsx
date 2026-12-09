@@ -53,7 +53,7 @@ export function ActivityHighlights({ activity }: { readonly activity: ActivityLo
                 type: "raw",
               },
               {
-                label: "timestamp",
+                label: "recorded_at",
                 value: activity.events.recorded.at,
                 type: "datetime",
               },

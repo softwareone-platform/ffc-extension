@@ -19,7 +19,7 @@ describe("ActivityHighlights", () => {
     expect(screen.queryByTestId("highlight-item")).not.toBeInTheDocument();
   });
 
-  it("renders the actor, timestamp, action, change count and message in order", () => {
+  it("renders the actor, recorded-at time, action, change count and message in order", () => {
     renderHighlights(
       makeActivity({
         action: "create_organization",
@@ -30,7 +30,7 @@ describe("ActivityHighlights", () => {
 
     expect(Object.entries(highlightValues())).toEqual([
       ["", NO_VALUE],
-      ["timestamp", "date(2026-01-15T10:00:00Z) time(2026-01-15T10:00:00Z)"],
+      ["recorded_at", "date(2026-01-15T10:00:00Z) time(2026-01-15T10:00:00Z)"],
       ["actionId", "create_organization"],
       ["changeRecordsNumber", "1"],
       ["message", "Organization created"],

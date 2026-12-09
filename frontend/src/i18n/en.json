@@ -7,12 +7,16 @@
       },
       "highlights": {
         "properties": {
-          "timestamp": "Timestamp",
+          "recorded_at": "Recorded At",
           "message": "Message",
           "actionId": "Action ID",
           "changeRecordsNumber": "Change records"
         }
       }
+    },
+    "notes": {
+      "title": "Notes",
+      "description": "What happened outside of the extension database, and every failed attempt."
     }
   },
   "datasource": {
@@ -54,7 +58,7 @@
     "properties": {
       "object_type": "Object type",
       "object_id": "Object ID",
-      "recorded_at": "Recorded at",
+      "recorded_at": "Recorded At",
       "status": "Status"
     }
   },
@@ -381,7 +385,6 @@
         "resource_type": "Resource Type",
         "last_discovery_at": "Last discovery at",
         "time": "Timestamp",
-        "timestamp": "Timestamp",
         "evt_class": "Event Class",
         "level": "Level",
         "description": "Description",
@@ -437,7 +440,7 @@
         "object_id": "Object ID",
         "object_name": "Object Name",
         "actionName": "Action",
-        "recordedAt": "Timestamp",
+        "recordedAt": "Recorded At",
         "actorName": "Actor Name",
         "actorType": "Actor Type",
         "actorId": "Actor ID",
