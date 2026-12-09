@@ -118,7 +118,7 @@ describe("ChangeRecordsGrid.config", () => {
         expect.objectContaining({
           id: "change-records-list",
           isDefaultView: true,
-          selectedView: "default",
+          defaultViewConfiguration: { sort: [{ field: "recorded_at", direction: "desc" }] },
           noDataConfiguration: expect.any(Object),
         }),
       );
