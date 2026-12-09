@@ -10,7 +10,7 @@ from app.conf import Settings
 from app.db.base import session_factory
 from app.db.constants import APP_ACTOR_ID
 from app.db.models import ActivityLog, ActivityNote
-from app.enums import ActivityStatus
+from app.enums import ActivityStatus, NoteType
 from app.telemetry import capture_telemetry_cli_command
 
 logger = logging.getLogger(__name__)
@@ -58,6 +58,7 @@ async def abandon_stale_operations(abandon_after_days: int) -> int:
                 recorded_at=now,
                 recorded_by_id=APP_ACTOR_ID,
                 message=f"Abandoned: no new attempt within {abandon_after_days} days.",
+                type=NoteType.ERROR,
             )
             for entry_id in abandoned_ids
         )

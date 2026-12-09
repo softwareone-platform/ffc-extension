@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+import pytest
 from httpx import AsyncClient
 
 from app.db.models import (
@@ -11,7 +12,7 @@ from app.db.models import (
     System,
     User,
 )
-from app.enums import ActivityStatus
+from app.enums import ActivityStatus, NoteType
 from tests.types import ModelFactory
 
 # ==================
@@ -309,6 +310,72 @@ async def test_get_activity_logs_with_note_at_filter(
     assert data["items"][0]["id"] == recent.id
 
 
+@pytest.mark.parametrize("note_type", [NoteType.ERROR, NoteType.INFO])
+async def test_get_activity_logs_with_note_type_filter(
+    activity_log_factory: ModelFactory[ActivityLog],
+    activity_note_factory: ModelFactory[ActivityNote],
+    admin_client: AsyncClient,
+    note_type: NoteType,
+) -> None:
+    """`any(notes,eq(notes.type,...))` returns the entries with a note of that type."""
+    entries = {
+        NoteType.ERROR: await activity_log_factory(),
+        NoteType.INFO: await activity_log_factory(),
+    }
+    await activity_note_factory(activity_log=entries[NoteType.ERROR], type=NoteType.ERROR)
+    await activity_note_factory(activity_log=entries[NoteType.INFO], type=NoteType.INFO)
+    await activity_log_factory()
+
+    response = await admin_client.get(f"/activity-logs?any(notes,eq(notes.type,{note_type}))")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert [item["id"] for item in data["items"]] == [entries[note_type].id]
+    assert "notes" not in data["items"][0]
+
+
+async def test_get_activity_logs_with_note_type_and_actor_filter(
+    activity_log_factory: ModelFactory[ActivityLog],
+    activity_note_factory: ModelFactory[ActivityNote],
+    user_factory: ModelFactory[User],
+    admin_client: AsyncClient,
+) -> None:
+    """The type and the actor must match on the same note, not on two notes of the entry."""
+    jane = await user_factory()
+    joe = await user_factory()
+    error_by_jane = await activity_log_factory()
+    await activity_note_factory(activity_log=error_by_jane, recorded_by=jane, type=NoteType.ERROR)
+    split = await activity_log_factory()
+    await activity_note_factory(activity_log=split, recorded_by=jane, type=NoteType.INFO)
+    await activity_note_factory(activity_log=split, recorded_by=joe, type=NoteType.ERROR)
+
+    response = await admin_client.get(
+        "/activity-logs?any(notes,and(eq(notes.type,error),"
+        f"eq(notes.events.recorded.by.id,{jane.id})))"
+    )
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()["items"]] == [error_by_jane.id]
+
+
+async def test_get_activity_logs_with_several_error_notes_returns_the_entry_once(
+    activity_log_factory: ModelFactory[ActivityLog],
+    activity_note_factory: ModelFactory[ActivityNote],
+    admin_client: AsyncClient,
+) -> None:
+    """An entry with several error notes appears once in the list."""
+    activity_log = await activity_log_factory()
+    for _ in range(3):
+        await activity_note_factory(activity_log=activity_log, type=NoteType.ERROR)
+
+    response = await admin_client.get("/activity-logs?any(notes,eq(notes.type,error))")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 1
+    assert [item["id"] for item in data["items"]] == [activity_log.id]
+
+
 async def test_get_activity_logs_with_several_matching_notes_returns_the_entry_once(
     activity_log_factory: ModelFactory[ActivityLog],
     activity_note_factory: ModelFactory[ActivityNote],
@@ -470,8 +537,9 @@ async def test_get_activity_log_by_id_includes_operation_fields(
     await activity_note_factory(
         activity_log=activity_log,
         recorded_by=jane,
-        message="Retried by hand.",
+        message="Attempt failed: 502 Bad Gateway",
         recorded_at=datetime(2026, 1, 1, 13, 0, tzinfo=UTC),
+        type=NoteType.ERROR,
     )
 
     response = await admin_client.get(f"/activity-logs/{activity_log.id}")
@@ -493,6 +561,7 @@ async def test_get_activity_log_by_id_includes_operation_fields(
                 },
             },
             "message": "Waiting for the datasource.",
+            "type": "info",
         },
         {
             "events": {
@@ -506,7 +575,8 @@ async def test_get_activity_log_by_id_includes_operation_fields(
                     },
                 },
             },
-            "message": "Retried by hand.",
+            "message": "Attempt failed: 502 Bad Gateway",
+            "type": "error",
         },
     ]
 

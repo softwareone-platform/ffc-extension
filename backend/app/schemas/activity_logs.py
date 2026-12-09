@@ -4,7 +4,7 @@ from typing import Annotated, Any
 from pydantic import Field, model_validator
 
 from app.db.models import ActivityNote
-from app.enums import ActivityStatus
+from app.enums import ActivityStatus, NoteType
 from app.schemas.core import AuditFieldSchema, BaseSchema, IdSchema, convert_model_to_schema
 
 
@@ -23,6 +23,7 @@ class ChangeRecordRead(BaseSchema):
 class ActivityNoteRead(BaseSchema):
     events: RecordedEventsSchema
     message: Annotated[str, Field(examples=["Waiting for the datasource to be created."])]
+    type: NoteType
 
     @model_validator(mode="before")
     @classmethod
