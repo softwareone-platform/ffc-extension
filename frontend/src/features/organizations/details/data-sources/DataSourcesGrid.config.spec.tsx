@@ -232,6 +232,7 @@ describe("DataSourcesGrid.config", () => {
         "azure_tenant",
         "gcp_cnr",
         "gcp_tenant",
+        "focus",
         "unknown",
       ] as const satisfies readonly DatasourceType[];
       expect(typeField.options!.map((option) => option.value)).toEqual(expectedTypes);
