@@ -176,6 +176,7 @@ export function useFields() {
           { value: "azure_tenant", label: tValue("azure_tenant") },
           { value: "gcp_cnr", label: tValue("gcp_cnr") },
           { value: "gcp_tenant", label: tValue("gcp_tenant") },
+          { value: "focus", label: tValue("focus") },
           { value: "unknown", label: tValue("unknown") },
         ],
       },
