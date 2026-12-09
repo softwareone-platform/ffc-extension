@@ -15,7 +15,7 @@ from app.db.base import session_factory
 from app.db.constants import APP_ACTOR_ID
 from app.db.handlers import OrganizationHandler
 from app.db.models import Organization, System, User
-from app.enums import ActivityStatus
+from app.enums import ActivityStatus, NoteType
 from tests.types import ActivityLogFetcher, ModelFactory
 
 KEY = "order:ORD-1234-5678-9012"
@@ -254,6 +254,7 @@ async def test_failing_attempt_adds_a_note_and_reraises_the_same_exception(
     assert entry.status == ActivityStatus.IN_PROGRESS
     (note,) = entry.notes
     assert note.message == "Attempt failed: RuntimeError: 502 Bad Gateway"
+    assert note.type == NoteType.ERROR
     assert note.recorded_by_id == APP_ACTOR_ID
     assert note.recorded_at.tzinfo == UTC
 
@@ -613,3 +614,115 @@ async def test_concurrent_attempts_with_the_same_key_share_one_entry(
 
     (entry,) = await fetch_operation_entries(KEY)
     assert [note.message for note in entry.notes] == ["First attempt", "Second attempt"]
+
+
+# ---------------------------------------------------------------------------
+# Note type: `error` when the operation did not complete, `info` otherwise
+# ---------------------------------------------------------------------------
+
+
+async def test_abandon_note_is_an_error(
+    db_session: AsyncSession, fetch_operation_entries: ActivityLogFetcher
+) -> None:
+    """The reason noted by `abandon()` is an `error` note."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE)
+
+    await operation.abandon("Order cancelled by the client")
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert entry.status == ActivityStatus.ABANDONED
+    assert [(note.message, note.type) for note in entry.notes] == [
+        ("Order cancelled by the client", NoteType.ERROR)
+    ]
+
+
+async def test_complete_note_is_informational(
+    db_session: AsyncSession, fetch_operation_entries: ActivityLogFetcher
+) -> None:
+    """The "Completed." note written by `complete()` is an `info` note."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE)
+
+    await operation.complete("Order completed")
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert [(note.message, note.type) for note in entry.notes] == [("Completed.", NoteType.INFO)]
+
+
+async def test_note_is_informational_by_default(
+    db_session: AsyncSession, fetch_operation_entries: ActivityLogFetcher
+) -> None:
+    """`note(message)` stores an `info` note and leaves the entry in progress."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE)
+
+    await operation.note("Waiting for the datasource")
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert entry.status == ActivityStatus.IN_PROGRESS
+    assert [(note.message, note.type) for note in entry.notes] == [
+        ("Waiting for the datasource", NoteType.INFO)
+    ]
+
+
+async def test_note_can_report_an_error_without_changing_the_status(
+    db_session: AsyncSession, fetch_operation_entries: ActivityLogFetcher
+) -> None:
+    """`note(message, type=NoteType.ERROR)` stores an `error` note; the entry stays in progress."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE)
+
+    await operation.note("Notification failed: 502 Bad Gateway", type=NoteType.ERROR)
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert entry.status == ActivityStatus.IN_PROGRESS
+    assert [(note.message, note.type) for note in entry.notes] == [
+        ("Notification failed: 502 Bad Gateway", NoteType.ERROR)
+    ]
+
+
+async def test_note_rejects_an_unknown_type(
+    db_session: AsyncSession, fetch_operation_entries: ActivityLogFetcher
+) -> None:
+    """`note()` raises `ValueError` for a type other than `info` and `error`, and adds no note."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE)
+
+    with pytest.raises(ValueError, match="'warning' is not a valid NoteType"):
+        await operation.note("Waiting for the datasource", type="warning")  # ty: ignore[invalid-argument-type]
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert entry.notes == []
+
+
+@pytest.mark.transactional_db
+@pytest.mark.parametrize("note_type", [NoteType.INFO, NoteType.ERROR])
+async def test_durable_note_commits_its_type(
+    db_session: AsyncSession,
+    fetch_operation_entries: ActivityLogFetcher,
+    note_type: NoteType,
+) -> None:
+    """In durable mode the type is committed with the note and survives a rollback."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE, durable=True)
+
+    await operation.note("Notification sent", type=note_type)
+    await db_session.rollback()
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert entry.status == ActivityStatus.IN_PROGRESS
+    assert [(note.message, note.type) for note in entry.notes] == [("Notification sent", note_type)]
+
+
+@pytest.mark.transactional_db
+async def test_durable_failed_attempt_commits_an_error_note(
+    db_session: AsyncSession, fetch_operation_entries: ActivityLogFetcher
+) -> None:
+    """In durable mode the note of a failed attempt is committed as an `error` note."""
+    operation = ActivityOperation(db_session, KEY, ACTION, MESSAGE, durable=True)
+
+    with pytest.raises(RuntimeError):
+        async with operation.attempt():
+            raise RuntimeError("502 Bad Gateway")
+    await db_session.rollback()
+
+    (entry,) = await fetch_operation_entries(KEY)
+    assert entry.status == ActivityStatus.IN_PROGRESS
+    assert [(note.message, note.type) for note in entry.notes] == [
+        ("Attempt failed: RuntimeError: 502 Bad Gateway", NoteType.ERROR)
+    ]

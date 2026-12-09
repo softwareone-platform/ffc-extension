@@ -15,7 +15,7 @@ from app.commands import cleanup_activity_logs
 from app.conf import Settings
 from app.db.constants import APP_ACTOR_ID
 from app.db.models import ActivityLog, ActivityNote, ChangeRecord
-from app.enums import ActivityStatus
+from app.enums import ActivityStatus, NoteType
 from tests.types import ActivityLogFetcher, ModelFactory
 
 NOW = datetime(2026, 11, 13, 10, 0, tzinfo=UTC)
@@ -369,6 +369,7 @@ async def test_main_abandons_an_operation_with_no_activity_past_the_threshold(
     assert entry.recorded_at == NOW
     (note,) = entry.notes
     assert note.message == "Abandoned: no new attempt within 90 days."
+    assert note.type == NoteType.ERROR
     assert note.recorded_by_id == APP_ACTOR_ID
     assert note.recorded_at == NOW
 
