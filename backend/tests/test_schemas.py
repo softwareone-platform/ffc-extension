@@ -18,6 +18,7 @@ from app.enums import (
     ActivityStatus,
     ActorType,
     EntitlementStatus,
+    NoteType,
     OrganizationStatus,
     SystemStatus,
 )
@@ -462,6 +463,7 @@ def test_activity_log_detail_read_convert_model_to_schema():
                 recorded_at=datetime(2026, 11, 10, 12, 1, tzinfo=UTC),
                 recorded_by=Actor(id="FUSR-8765-4321", name="Ron Weasley", type=ActorType.USER),
                 message="Waiting for the datasource.",
+                type=NoteType.ERROR,
             )
         ],
         changes=[change],
@@ -484,8 +486,9 @@ def test_activity_log_detail_read_convert_model_to_schema():
     assert activity_log_read.notes[0].events.recorded.by.id == "FUSR-8765-4321"
     assert activity_log_read.notes[0].events.recorded.by.name == "Ron Weasley"
     assert activity_log_read.notes[0].events.recorded.by.type == ActorType.USER
-    assert set(ActivityNoteRead.model_fields) == {"events", "message"}
+    assert set(ActivityNoteRead.model_fields) == {"events", "message", "type"}
     assert activity_log_read.notes[0].message == "Waiting for the datasource."
+    assert activity_log_read.notes[0].type == NoteType.ERROR
 
 
 def test_activity_log_detail_read_without_changes():
@@ -507,3 +510,17 @@ def test_activity_log_detail_read_without_changes():
     assert activity_log_read.notes == []
     assert activity_log_read.operation_key is None
     assert activity_log_read.message == ""
+
+
+@pytest.mark.parametrize("value", ["warning", "ERROR", ""])
+def test_activity_note_read_rejects_an_unknown_type(value: str) -> None:
+    """`ActivityNoteRead` only accepts the types `info` and `error`."""
+    events = {
+        "recorded": {
+            "at": datetime(2026, 11, 10, 12, 1, tzinfo=UTC),
+            "by": {"id": "FUSR-8765-4321", "name": "Ron Weasley", "type": "user"},
+        }
+    }
+
+    with pytest.raises(ValidationError, match="Input should be 'info' or 'error'"):
+        ActivityNoteRead(events=events, message="Waiting for the datasource.", type=value)
