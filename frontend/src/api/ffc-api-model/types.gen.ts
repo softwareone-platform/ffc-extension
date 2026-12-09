@@ -524,6 +524,10 @@ export type ActivityLogDetailRead = {
          * Message
          */
         message: string;
+        /**
+         * NoteType
+         */
+        type: 'info' | 'error';
     }>;
     /**
      * Changes
@@ -650,6 +654,10 @@ export type ActivityNoteRead = {
      * Message
      */
     message: string;
+    /**
+     * NoteType
+     */
+    type: 'info' | 'error';
 };
 
 /**
@@ -3632,6 +3640,11 @@ export type Me = {
         id: string;
     } | null;
 };
+
+/**
+ * NoteType
+ */
+export type NoteType = 'info' | 'error';
 
 /**
  * OrganizationEventRead
@@ -9573,6 +9586,10 @@ export type GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponses = {
              * Message
              */
             message: string;
+            /**
+             * NoteType
+             */
+            type: 'info' | 'error';
         }>;
         /**
          * Changes

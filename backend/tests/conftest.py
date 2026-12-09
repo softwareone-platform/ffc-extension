@@ -68,6 +68,7 @@ from app.enums import (
     ActorType,
     DatasourceType,
     EntitlementStatus,
+    NoteType,
     OrganizationStatus,
     SystemStatus,
     UserStatus,
@@ -548,6 +549,7 @@ def activity_note_factory(
         recorded_by: Actor | None = None,
         message: str | None = None,
         recorded_at: datetime | None = None,
+        type: NoteType | None = None,  # noqa: A002
     ) -> ActivityNote:
         activity_log = activity_log or await activity_log_factory()
         recorded_by = recorded_by or await system_factory()
@@ -558,6 +560,8 @@ def activity_note_factory(
         )
         if recorded_at is not None:
             activity_note.recorded_at = recorded_at
+        if type is not None:
+            activity_note.type = type
         db_session.add(activity_note)
         await db_session.commit()
         await db_session.refresh(activity_note)

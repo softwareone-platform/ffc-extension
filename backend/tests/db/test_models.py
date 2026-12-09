@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pytest_mock import MockerFixture
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError, InvalidRequestError
+from sqlalchemy.exc import DBAPIError, IntegrityError, InvalidRequestError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -21,7 +21,7 @@ from app.db.models import (
     Organization,
     System,
 )
-from app.enums import ActivityStatus, ActorType, EntitlementStatus
+from app.enums import ActivityStatus, ActorType, EntitlementStatus, NoteType
 from tests.types import ModelFactory
 
 
@@ -601,3 +601,41 @@ async def test_deleting_an_activity_log_deletes_its_notes(
 
     remaining = await db_session.scalars(select(ActivityNote.id))
     assert remaining.all() == [kept.id]
+
+
+async def test_activity_note_type_defaults_to_info(
+    db_session: AsyncSession,
+    activity_note_factory: ModelFactory[ActivityNote],
+) -> None:
+    """An activity note created without a type is stored as `info`."""
+    activity_note = await activity_note_factory()
+    db_session.expunge_all()
+
+    loaded = await db_session.get(ActivityNote, activity_note.id)
+
+    assert loaded is not None
+    assert loaded.type == NoteType.INFO
+
+
+async def test_activity_note_stores_the_error_type(
+    db_session: AsyncSession,
+    activity_note_factory: ModelFactory[ActivityNote],
+) -> None:
+    """An activity note created as `error` is stored as `error`."""
+    activity_note = await activity_note_factory(type=NoteType.ERROR)
+    db_session.expunge_all()
+
+    loaded = await db_session.get(ActivityNote, activity_note.id)
+
+    assert loaded is not None
+    assert loaded.type == NoteType.ERROR
+
+
+@pytest.mark.parametrize("value", ["warning", "ERROR", ""])
+async def test_activity_note_rejects_an_unknown_type(
+    activity_note_factory: ModelFactory[ActivityNote],
+    value: str,
+) -> None:
+    """An activity note with a type other than `info` or `error` cannot be stored."""
+    with pytest.raises(DBAPIError, match="invalid input value for enum notetype"):
+        await activity_note_factory(type=value)
