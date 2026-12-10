@@ -6,7 +6,7 @@ import {
   GridColumnDefinition,
   GridEvents,
   GridFieldDefinition,
-  UseAsyncGridConfig,
+  GridInMemoryConfig,
   useGridInMemory,
 } from "@swo/design-system/grid";
 import { Paths } from "@swo/rql-client";
@@ -133,11 +133,13 @@ export function useGridConfig(
         columns,
         fields,
         isDefaultView: true,
-        selectedView: "default",
+        defaultViewConfiguration: {
+          sort: [{ field: "recorded_at", direction: "desc" }],
+        },
         ...gridInfoDialogConfig,
         onEvent: onGridActionEvent,
         isToHideFooter: data.length <= 10,
-      }) as UseAsyncGridConfig<ChangeRecordRead>,
+      }) as GridInMemoryConfig<ChangeRecordRead>,
     [identity, columns, fields, gridInfoDialogConfig, data.length, onGridActionEvent],
   );
 

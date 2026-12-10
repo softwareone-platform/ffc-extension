@@ -509,7 +509,7 @@ export const meOpsV1MeGet = <ThrowOnError extends boolean = false>(options?: Opt
  * |notes.events.recorded.by.id|eq, ilike, in, like, ne, out|yes|
  * |notes.events.recorded.by.type|eq, in, ne, out|yes|
  * |notes.message|eq, ilike, in, like, ne, out|yes|
- * |notes.type|eq, ilike, in, like, ne, out|yes|
+ * |notes.type|eq, in, ne, out|yes|
  * |notes|eq, ne|no|
  * |operation_key|eq, ilike, in, like, ne, out|yes|
  * |status|eq, ilike, in, like, ne, out|yes|
