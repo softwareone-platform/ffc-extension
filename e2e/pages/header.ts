@@ -22,7 +22,26 @@ export class Header extends PlatformPage {
 
   /** Single `portal.root` plug; Organizations/Entitlements live inside it (see ExtensionPage.openNavTab). */
   async openFinOpsForCloud(): Promise<void> {
-    await this.navigationMenuBtn.click();
+    await this.openNavigationMenu();
     await this.navigationMenuFinOpsForCloud.click();
+  }
+
+  /**
+   * The menu button appears before the portal makes it clickable, so early clicks do nothing.
+   * Waits until the menu opens or `timeout` runs out.
+   */
+  private async openNavigationMenu(timeout = 10000): Promise<void> {
+    if (await this.navigationMenu.isVisible()) return;
+
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
+      await this.navigationMenuBtn.click();
+      const menuOpened = await this.navigationMenu.waitFor({ timeout: 1000 }).then(
+        () => true,
+        () => false
+      );
+      if (menuOpened) return;
+    }
+    throw new Error(`Navigation menu did not open within ${timeout}ms`);
   }
 }

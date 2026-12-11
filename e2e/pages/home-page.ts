@@ -9,17 +9,13 @@ export class HomePage extends PlatformPage {
   }
 
   /**
-   * Waits for the first iframe on the page to be attached and ready.
-   *
-   * This is useful after navigation when the app shell or embedded content
-   * is expected to load inside an iframe.
-   *
+   * Navigates to the home page and waits for the authorize request that the login flow sends.
+   * The auth host differs per environment, so only the `/authorize` path is matched.
    * @param timeout - Maximum time to wait (in milliseconds) before failing.
    * Defaults to `10000`.
-   * @returns A promise that resolves when the last iframe is found within the timeout.
    */
-  async waitForIframeLoading(timeout = 10000): Promise<void> {
-    debugLog('Waiting for iframes to load...');
-    await this.page.locator('iframe').last().waitFor({ timeout });
+  async navigateToURLAndWaitForAuthorize(timeout = 10000): Promise<void> {
+    debugLog('Navigating and waiting for authorize response...');
+    await Promise.all([this.page.waitForResponse(/\/authorize/, { timeout }), this.navigateToURL()]);
   }
 }
