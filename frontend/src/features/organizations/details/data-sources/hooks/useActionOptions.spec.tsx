@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import type { DatasourceType } from "~api/ffc-api-model";
 import type { DatasourceAction } from "~features/organizations/api/model";
 import type { ActionsByRole } from "~shared/hooks/useActionsByRole";
-import { makeDatasource } from "~test-utils";
+import { makeDatasource, makeDatasourceParent } from "~test-utils";
 
 import { useActionOptions } from "./useActionOptions";
 
@@ -18,7 +18,7 @@ describe("useActionOptions (data-sources)", () => {
     mockFilterActionsByRole.mockImplementation((actions) => actions);
   });
 
-  it("returns a force_import action for CNR datasources with isDisabled=false", () => {
+  it("returns an enabled force_import action for a root aws_cnr datasource", () => {
     const { result } = renderHook(() => useActionOptions());
     const item = makeDatasource({ type: "aws_cnr" });
 
@@ -41,6 +41,16 @@ describe("useActionOptions (data-sources)", () => {
       expect(result.current(item)[0]).toMatchObject({ isDisabled: true });
     },
   );
+
+  it("disables force_import for a child aws_cnr datasource", () => {
+    const { result } = renderHook(() => useActionOptions());
+    const item = makeDatasource({
+      type: "aws_cnr",
+      parent: makeDatasourceParent(),
+    });
+
+    expect(result.current(item)[0]).toMatchObject({ isDisabled: true });
+  });
 
   it("forwards the built actions to filterActionsByRole and returns its result", () => {
     const filtered = [{ value: "force_import" as const, label: "force_import" }];
