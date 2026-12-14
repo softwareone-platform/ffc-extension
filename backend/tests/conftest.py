@@ -872,6 +872,23 @@ def ffc_api_event_payload_factory(faker: Faker) -> Callable[..., dict[str, Any]]
 
 
 @pytest.fixture
+def ffc_api_datasource_import_payload_factory(faker: Faker) -> Callable[..., dict[str, Any]]:
+    """Build a datasource import payload as returned by the FFC API, with overridable fields."""
+
+    def _ffc_api_datasource_import_payload(**overrides: Any) -> dict[str, Any]:
+        return {
+            "id": faker.uuid4(),
+            "created_at": "2026-12-09T12:02:21Z",
+            "updated_at": "2026-12-09T12:04:10Z",
+            "state": "completed",
+            "state_reason": None,
+            **overrides,
+        }
+
+    return _ffc_api_datasource_import_payload
+
+
+@pytest.fixture
 async def aws_account(account_factory: ModelFactory[Account]) -> Account:
     return await account_factory(
         name="AWS", type=AccountType.AFFILIATE, external_id="ACC-2222-2222"

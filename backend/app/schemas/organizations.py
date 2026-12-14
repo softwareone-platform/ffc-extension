@@ -10,6 +10,7 @@ from app.enums import (
     AwsAccountType,
     AwsAuthenticationType,
     AwsExportType,
+    DatasourceImportState,
     DatasourceImportStatus,
     DatasourceType,
     EventLevel,
@@ -312,6 +313,20 @@ class DatasourceDetailRead(DatasourceRead):
 
         schema = DATASOURCE_DETAILS_SCHEMAS.get(DatasourceType(data.get("type")))
         return {**data, "details": schema.model_validate(data["details"]) if schema else None}
+
+
+class DatasourceImportRead(DatasourceUpstreamSchema):
+    """
+    A billing report import run of a datasource. Field names and casing match the FFC API so
+    the RQL expression the UI builds (`eq(state,failed)`, `ordering(-created_at)`) is valid
+    on both sides without translation.
+    """
+
+    id: Annotated[str, Field(examples=["239f6e66-e1bc-48c0-96b9-d4f892dfb34d"])]
+    created_at: datetime
+    updated_at: datetime | None = None
+    state: DatasourceImportState
+    state_reason: Annotated[str | None, Field(examples=["Bucket not found"])] = None
 
 
 class DatasourceForceReimport(BaseSchema):

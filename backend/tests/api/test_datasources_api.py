@@ -1,4 +1,6 @@
 import uuid
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 from httpx import AsyncClient
@@ -6,7 +8,7 @@ from pytest_httpx import HTTPXMock
 
 from app.conf import Settings
 from app.db.models import Organization, System
-from app.enums import DatasourceType
+from app.enums import DatasourceImportState, DatasourceType
 from tests.types import ActivityLogFetcher, ModelFactory
 
 # ==========================
@@ -767,3 +769,281 @@ async def test_force_reimport_datasource_optscale_error(
 
     assert response.status_code == 502
     assert "Error scheduling import" in response.json()["detail"]
+
+
+# ==========================
+# Datasource imports
+# ==========================
+
+
+def mock_datasource_in_organization(
+    httpx_mock: HTTPXMock,
+    test_settings: Settings,
+    org: Organization,
+    datasource_id: str,
+    status_code: int = 200,
+) -> None:
+    """Mock the FFC API datasource lookup the imports endpoint runs as ownership pre-check."""
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        status_code=status_code,
+        json=ffc_api_aws_cnr_datasource_detail_response_data() if status_code == 200 else None,
+    )
+
+
+async def test_get_datasource_imports_returns_upstream_page(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    ffc_api_datasource_import_payload_factory: Callable[..., dict[str, Any]],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+) -> None:
+    """The imports endpoint returns the FFC API import runs of the datasource as a page."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    scheduled = ffc_api_datasource_import_payload_factory(
+        created_at="2026-12-09T14:02:33Z", updated_at=None, state="scheduled"
+    )
+    completed = ffc_api_datasource_import_payload_factory()
+    failed = ffc_api_datasource_import_payload_factory(
+        created_at="2026-12-08T12:02:05Z",
+        updated_at="2026-12-08T12:02:48Z",
+        state="failed",
+        state_reason="Bucket not found",
+    )
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id)
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/datasources/{datasource_id}/imports?limit=50&offset=0",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        json={"items": [scheduled, completed, failed], "total": 3, "limit": 50, "offset": 0},
+    )
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+    )
+
+    assert response.status_code == 200
+    # Null fields are left out of every response (`response_model_exclude_none`).
+    assert response.json() == {
+        "items": [
+            {k: v for k, v in report_import.items() if v is not None}
+            for report_import in (scheduled, completed, failed)
+        ],
+        "total": 3,
+        "limit": 50,
+        "offset": 0,
+    }
+
+
+async def test_get_datasource_imports_forwards_rql_and_pagination(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+) -> None:
+    """The imports endpoint forwards the RQL expression and pagination to the FFC API as-is."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id)
+    httpx_mock.add_response(
+        method="GET",
+        url=(
+            f"{test_settings.optscale_ffc_api_base_url}/admin/datasources/{datasource_id}/imports"
+            "?limit=5&offset=0&eq(state,failed)=&ordering(-created_at)="
+        ),
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        json={"items": [], "total": 412, "limit": 5, "offset": 0},
+    )
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+        "?eq(state,failed)&ordering(-created_at)&limit=5&offset=0"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "total": 412, "limit": 5, "offset": 0}
+
+
+@pytest.mark.parametrize(
+    ("upstream_state", "expected_state"),
+    [
+        pytest.param("scheduled", DatasourceImportState.SCHEDULED, id="scheduled"),
+        pytest.param("in_progress", DatasourceImportState.IN_PROGRESS, id="in_progress"),
+        pytest.param("completed", DatasourceImportState.COMPLETED, id="completed"),
+        pytest.param("failed", DatasourceImportState.FAILED, id="failed"),
+        pytest.param("cancelled", DatasourceImportState.UNKNOWN, id="unknown"),
+    ],
+)
+async def test_get_datasource_imports_maps_state(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    ffc_api_datasource_import_payload_factory: Callable[..., dict[str, Any]],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+    upstream_state: str,
+    expected_state: DatasourceImportState,
+) -> None:
+    """The imports endpoint maps the upstream state, falling back to `unknown`."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id)
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/datasources/{datasource_id}/imports?limit=50&offset=0",
+        json={
+            "items": [ffc_api_datasource_import_payload_factory(state=upstream_state)],
+            "total": 1,
+            "limit": 50,
+            "offset": 0,
+        },
+    )
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["items"][0]["state"] == expected_state.value
+
+
+async def test_get_datasource_imports_ignores_unknown_upstream_fields(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    ffc_api_datasource_import_payload_factory: Callable[..., dict[str, Any]],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+) -> None:
+    """The imports endpoint drops fields the FFC API adds that aren't part of the schema."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id)
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/datasources/{datasource_id}/imports?limit=50&offset=0",
+        json={
+            "items": [ffc_api_datasource_import_payload_factory(cloud_account_id="abc")],
+            "total": 1,
+            "limit": 50,
+            "offset": 0,
+        },
+    )
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+    )
+
+    assert response.status_code == 200
+    assert "cloud_account_id" not in response.json()["items"][0]
+
+
+async def test_get_datasource_imports_for_datasource_of_another_organization(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+) -> None:
+    """A datasource that doesn't belong to the organization yields 404 before fetching imports."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id, status_code=404)
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": f"Datasource with ID `{datasource_id}` wasn't found."}
+    assert all("/imports" not in str(request.url) for request in httpx_mock.get_requests())
+
+
+async def test_get_datasource_imports_with_datasource_lookup_error(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+) -> None:
+    """A non-404 failure of the ownership pre-check is surfaced as a 502."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id, status_code=500)
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+    )
+
+    assert response.status_code == 502
+    assert f"Error fetching datasource with ID {datasource_id}: 500" in response.json()["detail"]
+
+
+async def test_get_datasource_imports_for_missing_organization(admin_client: AsyncClient) -> None:
+    """The imports endpoint returns 404 when the organization doesn't exist."""
+    org_id = "FORG-1234-5678-9012"
+
+    response = await admin_client.get(f"/organizations/{org_id}/datasources/{uuid.uuid4()}/imports")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": f"Organization with ID `{org_id}` wasn't found."}
+
+
+async def test_get_datasource_imports_for_organization_with_no_linked_organization_id(
+    organization_factory: ModelFactory[Organization],
+    admin_client: AsyncClient,
+) -> None:
+    """The imports endpoint returns 400 when the organization has no linked FFC organization."""
+    org = await organization_factory(linked_organization_id=None)
+
+    response = await admin_client.get(f"/organizations/{org.id}/datasources/{uuid.uuid4()}/imports")
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": f"Organization {org.name} has no associated FinOps for Cloud organization."
+    }
+
+
+@pytest.mark.parametrize("upstream_status_code", [400, 500])
+async def test_get_datasource_imports_with_ffc_api_error(
+    test_settings: Settings,
+    organization_factory: ModelFactory[Organization],
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+    upstream_status_code: int,
+) -> None:
+    """The imports endpoint reports any FFC API error as a 502 carrying the upstream status."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    mock_datasource_in_organization(httpx_mock, test_settings, org, datasource_id)
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/datasources/{datasource_id}/imports?limit=50&offset=0",
+        status_code=upstream_status_code,
+        text="Unsupported filter",
+    )
+
+    response = await admin_client.get(
+        f"/organizations/{org.id}/datasources/{datasource_id}/imports"
+    )
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "detail": (
+            f"Error fetching imports for datasource {datasource_id}: "
+            f"{upstream_status_code} - Unsupported filter."
+        )
+    }
+
+
+async def test_get_datasource_imports_forbidden_for_affiliate(
+    organization_factory: ModelFactory[Organization],
+    affiliate_client: AsyncClient,
+) -> None:
+    """The imports endpoint returns 403 for affiliate accounts."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+
+    response = await affiliate_client.get(
+        f"/organizations/{org.id}/datasources/{uuid.uuid4()}/imports"
+    )
+
+    assert response.status_code == 403

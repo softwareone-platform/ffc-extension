@@ -84,6 +84,22 @@ class DatasourceImportStatus(enum.StrEnum):
 
 
 @enum.unique
+class DatasourceImportState(enum.StrEnum):
+    """State of a single billing report import run, as reported by the FFC API."""
+
+    SCHEDULED = "scheduled"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    UNKNOWN = "unknown"
+
+    @classmethod
+    def _missing_(cls, value):
+        # A new upstream state must not break the imports tab.
+        return cls.UNKNOWN
+
+
+@enum.unique
 class AwsAccountType(enum.StrEnum):
     MEMBER = "member"
     MANAGEMENT_STANDALONE = "management_standalone"

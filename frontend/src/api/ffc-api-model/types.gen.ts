@@ -1574,6 +1574,45 @@ export type DatasourceForceReimport = {
 };
 
 /**
+ * DatasourceImportRead
+ *
+ * A billing report import run of a datasource. Field names and casing match the FFC API so
+ * the RQL expression the UI builds (`eq(state,failed)`, `ordering(-created_at)`) is valid
+ * on both sides without translation.
+ */
+export type DatasourceImportRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * DatasourceImportState
+     *
+     * State of a single billing report import run, as reported by the FFC API.
+     */
+    state: 'scheduled' | 'in_progress' | 'completed' | 'failed' | 'unknown';
+    /**
+     * State Reason
+     */
+    state_reason?: string | null;
+};
+
+/**
+ * DatasourceImportState
+ *
+ * State of a single billing report import run, as reported by the FFC API.
+ */
+export type DatasourceImportState = 'scheduled' | 'in_progress' | 'completed' | 'failed' | 'unknown';
+
+/**
  * DatasourceImportStatus
  */
 export type DatasourceImportStatus = 'completed' | 'failed' | 'unknown';
@@ -2687,6 +2726,51 @@ export type LimitOffsetPageDatasourceExpenseRead = {
          * Total Expenses
          */
         total_expenses: string;
+    }>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Limit
+     */
+    limit: number | null;
+    /**
+     * Offset
+     */
+    offset: number;
+};
+
+/**
+ * LimitOffsetPage[DatasourceImportRead]
+ */
+export type LimitOffsetPageDatasourceImportRead = {
+    /**
+     * Items
+     */
+    items: Array<{
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * Created At
+         */
+        created_at: string;
+        /**
+         * Updated At
+         */
+        updated_at?: string | null;
+        /**
+         * DatasourceImportState
+         *
+         * State of a single billing report import run, as reported by the FFC API.
+         */
+        state: 'scheduled' | 'in_progress' | 'completed' | 'failed' | 'unknown';
+        /**
+         * State Reason
+         */
+        state_reason?: string | null;
     }>;
     /**
      * Total
@@ -7603,6 +7687,121 @@ export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDa
 };
 
 export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostResponse = ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostResponses[keyof ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostResponses];
+
+export type GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Datasource Id
+         */
+        datasource_id: string;
+        /**
+         * Organization Id
+         */
+        organization_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/ops/v1/organizations/{organization_id}/datasources/{datasource_id}/imports';
+};
+
+export type GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetErrors = {
+    /**
+     * HTTPValidationError
+     *
+     * Validation Error
+     */
+    422: {
+        /**
+         * Detail
+         */
+        detail?: Array<{
+            /**
+             * Location
+             */
+            loc: Array<string | number>;
+            /**
+             * Message
+             */
+            msg: string;
+            /**
+             * Error Type
+             */
+            type: string;
+            /**
+             * Input
+             */
+            input?: unknown;
+            /**
+             * Context
+             */
+            ctx?: {
+                [key: string]: unknown;
+            };
+        }>;
+    };
+};
+
+export type GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetError = GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetErrors[keyof GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetErrors];
+
+export type GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetResponses = {
+    /**
+     * LimitOffsetPage[DatasourceImportRead]
+     *
+     * Billing report import runs of the datasource, most recent first
+     */
+    200: {
+        /**
+         * Items
+         */
+        items: Array<{
+            /**
+             * Id
+             */
+            id: string;
+            /**
+             * Created At
+             */
+            created_at: string;
+            /**
+             * Updated At
+             */
+            updated_at?: string | null;
+            /**
+             * DatasourceImportState
+             *
+             * State of a single billing report import run, as reported by the FFC API.
+             */
+            state: 'scheduled' | 'in_progress' | 'completed' | 'failed' | 'unknown';
+            /**
+             * State Reason
+             */
+            state_reason?: string | null;
+        }>;
+        /**
+         * Total
+         */
+        total: number;
+        /**
+         * Limit
+         */
+        limit: number | null;
+        /**
+         * Offset
+         */
+        offset: number;
+    };
+};
+
+export type GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetResponse = GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetResponses[keyof GetDatasourceImportsOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdImportsGetResponses];
 
 export type GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetData = {
     body?: never;
