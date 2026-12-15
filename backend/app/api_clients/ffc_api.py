@@ -121,6 +121,20 @@ class FFCAPIClient(BaseAPIClient):
         response.raise_for_status()
         return response
 
+    async def fetch_imports_for_datasource(
+        self,
+        datasource_id: UUID | str,
+        limit: int | None = None,
+        offset: int | None = None,
+        rql: str | None = None,
+    ) -> httpx.Response:
+        response = await self.httpx_client.get(
+            f"/admin/datasources/{datasource_id}/imports",
+            params=resolve_params(limit=limit, offset=offset, rql=rql),
+        )
+        response.raise_for_status()
+        return response
+
     async def fetch_events_for_organization(
         self,
         organization_id: UUID | str,

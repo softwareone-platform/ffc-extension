@@ -42,6 +42,34 @@ ORGANIZATION_RESPONSE = {
 ORGANIZATION_UPDATE_RESPONSE = ORGANIZATION_RESPONSE.copy()
 ORGANIZATION_UPDATE_RESPONSE["name"] = "red hat"
 
+# Null fields are left out of every response (`response_model_exclude_none`), so a scheduled
+# run has no `updated_at` and only a failed run carries a `state_reason`.
+DATASOURCE_IMPORTS_RESPONSE = {
+    "items": [
+        {
+            "id": "239f6e66-e1bc-48c0-96b9-d4f892dfb34d",
+            "created_at": "2026-12-09T14:02:33Z",
+            "state": "scheduled",
+        },
+        {
+            "id": "8072c416-a69a-4742-94f4-165d4f4f313f",
+            "created_at": "2026-12-09T12:02:21Z",
+            "updated_at": "2026-12-09T12:04:10Z",
+            "state": "completed",
+        },
+        {
+            "id": "c1d0a4f2-3b9e-4d6a-8f1c-5e2b7a9d0c3f",
+            "created_at": "2026-12-08T12:02:05Z",
+            "updated_at": "2026-12-08T12:02:48Z",
+            "state": "failed",
+            "state_reason": "Bucket not found",
+        },
+    ],
+    "total": 412,
+    "limit": 5,
+    "offset": 0,
+}
+
 USER_RESPONSE = {
     "name": "Fred Nerk",
     "email": "fred.nerk@example.com",

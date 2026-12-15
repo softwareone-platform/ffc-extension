@@ -1,7 +1,7 @@
 import logging
 import secrets
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 import httpx
@@ -31,6 +31,7 @@ from app.schemas.organizations import (
     AdditionalAdminRequestCreate,
     DatasourceDetailRead,
     DatasourceForceReimport,
+    DatasourceImportRead,
     DatasourceRead,
     OrganizationEventRead,
     OrganizationRead,
@@ -94,6 +95,35 @@ async def fetch_organization_or_404(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
         ) from e
+
+
+async def fetch_datasource_or_404(
+    ffc_api_client: FFCAPIClient,
+    linked_organization_id: str,
+    datasource_id: UUID,
+) -> dict[str, Any]:
+    """
+    Fetches a datasource of the given FinOps for Cloud organization.
+
+    The FFC API answers 404 both when the datasource doesn't exist and when it belongs to
+    another organization: both are reported as a 404 of the extension, any other FFC API
+    error as a 502.
+    """
+    with wrap_http_error_in_502(f"Error fetching datasource with ID {datasource_id}"):
+        try:
+            response = await ffc_api_client.fetch_datasource_for_organization(
+                organization_id=linked_organization_id,
+                datasource_id=datasource_id,
+            )
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code != httpx.codes.NOT_FOUND:
+                raise
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Datasource with ID `{datasource_id}` wasn't found.",
+            ) from e
+
+    return response.json()
 
 
 @router.get(
@@ -169,22 +199,10 @@ async def get_datasource_by_id(
     ffc_api_client: FFCAPIClient,
 ):
     linked_organization_id = validate_linked_organization_id(organization)
-
-    with wrap_http_error_in_502(f"Error fetching datasource with ID {datasource_id}"):
-        try:
-            response = await ffc_api_client.fetch_datasource_for_organization(
-                organization_id=linked_organization_id,
-                datasource_id=datasource_id,
-            )
-        except httpx.HTTPStatusError as e:
-            if e.response.status_code != httpx.codes.NOT_FOUND:
-                raise
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Datasource with ID `{datasource_id}` wasn't found.",
-            ) from e
-
-    return DatasourceDetailRead(**response.json())
+    datasource = await fetch_datasource_or_404(
+        ffc_api_client, linked_organization_id, datasource_id
+    )
+    return DatasourceDetailRead(**datasource)
 
 
 @router.post(
@@ -200,24 +218,12 @@ async def force_reimport_datasource(
     db_session: DBSession,
     data: DatasourceForceReimport | None = None,
 ):
-    validate_linked_organization_id(organization)
+    linked_organization_id = validate_linked_organization_id(organization)
     # Optscale expects the import timestamps as seconds since the epoch.
     last_import_at = data.last_import_at_timestamp if data is not None else 0
-    datasource = None
-    with wrap_http_error_in_502(f"Error fetching datasource with ID {datasource_id}"):
-        try:
-            response = await ffc_api_client.fetch_datasource_for_organization(
-                organization_id=organization.linked_organization_id,  # ty: ignore[invalid-argument-type]
-                datasource_id=datasource_id,
-            )
-            datasource = response.json()
-        except httpx.HTTPStatusError as e:
-            if e.response.status_code != httpx.codes.NOT_FOUND:
-                raise
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Datasource with ID `{datasource_id}` wasn't found.",
-            ) from e
+    datasource = await fetch_datasource_or_404(
+        ffc_api_client, linked_organization_id, datasource_id
+    )
 
     async with activity_recorder(
         db_session,
@@ -238,6 +244,50 @@ async def force_reimport_datasource(
                 },
             )
             await optscale_client.force_reimport_datasource(datasource_id)
+
+
+@router.get(
+    "/{organization_id}/datasources/{datasource_id}/imports",
+    response_model=LimitOffsetPage[DatasourceImportRead],
+    responses={
+        200: {
+            "description": "Billing report import runs of the datasource, most recent first",
+            "content": {
+                "application/json": {
+                    "example": examples.DATASOURCE_IMPORTS_RESPONSE,
+                }
+            },
+        },
+    },
+    dependencies=[Depends(AuthorizedAccountTypes(AccountType.ADMIN, AccountType.OPERATIONS))],
+)
+async def get_datasource_imports(
+    organization: Annotated[Organization, Depends(fetch_organization_or_404)],
+    datasource_id: UUID,
+    ffc_api_client: FFCAPIClient,
+    params: Annotated[LimitOffsetParams, Depends()],
+    rql: Annotated[str | None, Depends(RQLPassthrough())],
+):
+    linked_organization_id = validate_linked_organization_id(organization)
+
+    # The FFC API imports endpoint ignores the organization in the path: look the datasource
+    # up through the organization first so the 404 contract matches the detail endpoint.
+    await fetch_datasource_or_404(ffc_api_client, linked_organization_id, datasource_id)
+
+    with wrap_http_error_in_502(f"Error fetching imports for datasource {datasource_id}"):
+        response = await ffc_api_client.fetch_imports_for_datasource(
+            datasource_id=datasource_id,
+            limit=params.limit,
+            offset=params.offset,
+            rql=rql,
+        )
+
+    imports = response.json()
+    return create_page(
+        [DatasourceImportRead(**report_import) for report_import in imports["items"]],
+        params=params,
+        total=imports["total"],
+    )
 
 
 @router.get(
