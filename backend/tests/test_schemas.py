@@ -3,9 +3,32 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from app.db.models import Account, Actor, Entitlement, Organization, System
-from app.enums import AccountType, ActorType, EntitlementStatus, OrganizationStatus, SystemStatus
-from app.schemas.core import ActorRead, convert_model_to_schema, convert_schema_to_model
+from app.db.models import (
+    Account,
+    ActivityLog,
+    ActivityNote,
+    Actor,
+    ChangeRecord,
+    Entitlement,
+    Organization,
+    System,
+)
+from app.enums import (
+    AccountType,
+    ActivityStatus,
+    ActorType,
+    EntitlementStatus,
+    NoteType,
+    OrganizationStatus,
+    SystemStatus,
+)
+from app.schemas.activity_logs import ActivityLogDetailRead, ActivityLogRead, ActivityNoteRead
+from app.schemas.core import (
+    ActorRead,
+    ActorReference,
+    convert_model_to_schema,
+    convert_schema_to_model,
+)
 from app.schemas.entitlements import EntitlementCreate, EntitlementRead, EntitlementUpdate
 from app.schemas.organizations import (
     OrganizationBase,
@@ -25,6 +48,21 @@ def test_actor_read_convert_model_to_schema():
 
     assert actor_read.id == test_actor.id
     assert actor_read.type == test_actor.type
+
+
+@pytest.mark.parametrize("icon", ["/v1/accounts/users/USR-1234-5678/icon", None])
+def test_actor_reference_convert_model_to_schema_includes_icon(icon: str | None) -> None:
+    """`ActorReference` exposes the actor's icon, or null when the actor has none."""
+    test_actor = Actor(id="FUSR-1234-5678", type=ActorType.USER, name="Jane", icon=icon)
+
+    actor_reference = convert_model_to_schema(ActorReference, test_actor)
+
+    assert actor_reference.model_dump(mode="json") == {
+        "id": "FUSR-1234-5678",
+        "type": "user",
+        "name": "Jane",
+        "icon": icon,
+    }
 
 
 def test_system_create_convert_schema_to_model():
@@ -376,3 +414,113 @@ def test_organization_invalid_billing_currencies(currency):
     assert len(errors) == 1
     assert errors[0]["loc"] == ("billing_currency",)
     assert str(errors[0]["ctx"]["error"]) == f"Invalid iso4217 currency code: {currency}."
+
+
+def test_activity_log_read_convert_model_to_schema():
+    actor = Actor(id="FUSR-1234-5678", name="Harry Potter", type=ActorType.USER)
+    activity_log = ActivityLog(
+        id="FLOG-1234-5678-9012",
+        recorded_at=datetime(2026, 11, 10, 12, 0, tzinfo=UTC),
+        recorded_by=actor,
+        action="organization.updated",
+        message="Renamed",
+        status=ActivityStatus.IN_PROGRESS,
+    )
+
+    activity_log_read = convert_model_to_schema(ActivityLogRead, activity_log)
+
+    assert activity_log_read.id == "FLOG-1234-5678-9012"
+    assert activity_log_read.events.recorded.at == activity_log.recorded_at
+    assert activity_log_read.events.recorded.by.id == "FUSR-1234-5678"
+    assert activity_log_read.events.recorded.by.name == "Harry Potter"
+    assert activity_log_read.action == "organization.updated"
+    assert activity_log_read.message == "Renamed"
+    assert activity_log_read.status == ActivityStatus.IN_PROGRESS
+    assert "changes" not in ActivityLogRead.model_fields
+    assert "operation_key" not in ActivityLogRead.model_fields
+    assert "notes" not in ActivityLogRead.model_fields
+
+
+def test_activity_log_detail_read_convert_model_to_schema():
+    actor = Actor(id="FUSR-1234-5678", name="Harry Potter", type=ActorType.USER)
+    change = ChangeRecord(
+        object_type="organizations",
+        object_id="FORG-1234-5678",
+        before={"name": "Old"},
+        after={"name": "New"},
+        recorded_at=datetime(2026, 11, 10, 12, 5, tzinfo=UTC),
+    )
+    activity_log = ActivityLog(
+        id="FLOG-1234-5678-9012",
+        recorded_at=datetime(2026, 11, 10, 12, 0, tzinfo=UTC),
+        recorded_by=actor,
+        action="organization.updated",
+        message="Renamed",
+        status=ActivityStatus.IN_PROGRESS,
+        operation_key="order:ORD-1234-5678-9012",
+        notes=[
+            ActivityNote(
+                recorded_at=datetime(2026, 11, 10, 12, 1, tzinfo=UTC),
+                recorded_by=Actor(id="FUSR-8765-4321", name="Ron Weasley", type=ActorType.USER),
+                message="Waiting for the datasource.",
+                type=NoteType.ERROR,
+            )
+        ],
+        changes=[change],
+    )
+
+    activity_log_read = convert_model_to_schema(ActivityLogDetailRead, activity_log)
+
+    assert activity_log_read.id == "FLOG-1234-5678-9012"
+    assert activity_log_read.changes[0].object_type == "organizations"
+    assert activity_log_read.changes[0].object_id == "FORG-1234-5678"
+    assert activity_log_read.changes[0].before == {"name": "Old"}
+    assert activity_log_read.changes[0].after == {"name": "New"}
+    assert activity_log_read.changes[0].recorded_at == datetime(2026, 11, 10, 12, 5, tzinfo=UTC)
+    assert activity_log_read.status == ActivityStatus.IN_PROGRESS
+    assert activity_log_read.operation_key == "order:ORD-1234-5678-9012"
+    assert len(activity_log_read.notes) == 1
+    assert activity_log_read.notes[0].events.recorded.at == datetime(
+        2026, 11, 10, 12, 1, tzinfo=UTC
+    )
+    assert activity_log_read.notes[0].events.recorded.by.id == "FUSR-8765-4321"
+    assert activity_log_read.notes[0].events.recorded.by.name == "Ron Weasley"
+    assert activity_log_read.notes[0].events.recorded.by.type == ActorType.USER
+    assert set(ActivityNoteRead.model_fields) == {"events", "message", "type"}
+    assert activity_log_read.notes[0].message == "Waiting for the datasource."
+    assert activity_log_read.notes[0].type == NoteType.ERROR
+
+
+def test_activity_log_detail_read_without_changes():
+    actor = Actor(id="FUSR-1234-5678", name="Harry Potter", type=ActorType.USER)
+    activity_log = ActivityLog(
+        id="FLOG-1234-5678-9012",
+        recorded_at=datetime(2026, 11, 10, 12, 0, tzinfo=UTC),
+        recorded_by=actor,
+        action="organization.updated",
+        message="",
+        status=ActivityStatus.COMPLETED,
+        notes=[],
+        changes=[],
+    )
+
+    activity_log_read = convert_model_to_schema(ActivityLogDetailRead, activity_log)
+
+    assert activity_log_read.changes == []
+    assert activity_log_read.notes == []
+    assert activity_log_read.operation_key is None
+    assert activity_log_read.message == ""
+
+
+@pytest.mark.parametrize("value", ["warning", "ERROR", ""])
+def test_activity_note_read_rejects_an_unknown_type(value: str) -> None:
+    """`ActivityNoteRead` only accepts the types `info` and `error`."""
+    events = {
+        "recorded": {
+            "at": datetime(2026, 11, 10, 12, 1, tzinfo=UTC),
+            "by": {"id": "FUSR-8765-4321", "name": "Ron Weasley", "type": "user"},
+        }
+    }
+
+    with pytest.raises(ValidationError, match="Input should be 'info' or 'error'"):
+        ActivityNoteRead(events=events, message="Waiting for the datasource.", type=value)

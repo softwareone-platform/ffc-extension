@@ -2,6 +2,7 @@ import type { AccountType } from "~api/ffc-api-model";
 import { renderWithRouter } from "~test-utils";
 
 import {
+  mockActivityDetailsHeader,
   mockDataSourceDetailsHeader,
   mockEntitlementDetailsHeader,
   mockHeader,
@@ -56,8 +57,22 @@ describe("MainLayout", () => {
     });
   });
 
+  it("renders the activity details header on an activity details page", () => {
+    mockUseUserRole.mockReturnValue({ user: null, role: "admin" });
+
+    renderWithRouter(<MainLayout />, {
+      initialUrl: "/activities/act-1",
+      routePath: "/*",
+    });
+
+    expect(mockActivityDetailsHeader).toHaveBeenCalledWith({
+      activityId: "act-1",
+      backUrl: "/activities",
+    });
+  });
+
   it.each<[AccountType, string[]]>([
-    ["admin", ["/organizations", "/entitlements"]],
+    ["admin", ["/organizations", "/entitlements", "/activities"]],
     ["operations", ["/organizations", "/entitlements"]],
     ["affiliate", ["/entitlements"]],
   ])("filters nav items by role '%s' to %j", (role, expectedPaths) => {

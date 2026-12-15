@@ -11,14 +11,15 @@ import sqlalchemy
 from sqlalchemy import ColumnExpressionArgument, Select, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.interfaces import ORMOption
 
 from app.auth.context import auth_context
 from app.db.models import (
     Account,
     AccountUser,
-    AdditionalAdminRequest,
+    ActivityLog,
+    ActivityNote,
     AuditableMixin,
     ClientAccount,
     DatasourceExpense,
@@ -36,6 +37,7 @@ from app.enums import (
     OrganizationStatus,
     TerminationReason,
 )
+from app.utils import resolve_actor_id
 
 
 class DatabaseError(Exception):
@@ -80,13 +82,8 @@ class ModelHandler[M: BaseModel]:
 
     async def create(self, obj: M) -> M:
         if isinstance(obj, AuditableMixin):  # pragma: no branch
-            if obj.created_by is None:
-                with suppress(LookupError):
-                    obj.created_by = auth_context.get().get_actor()
-
-            if obj.updated_by is None:
-                with suppress(LookupError):
-                    obj.updated_by = auth_context.get().get_actor()
+            obj.created_by_id = obj.created_by_id or resolve_actor_id()
+            obj.updated_by_id = obj.updated_by_id or resolve_actor_id()
 
         self.session.add(obj)
         await self._save_changes(obj)
@@ -181,8 +178,7 @@ class ModelHandler[M: BaseModel]:
         if (
             isinstance(obj, AuditableMixin) and data and "updated_by" not in data
         ):  # pragma: no branch
-            with suppress(LookupError):
-                obj.updated_by = auth_context.get().get_actor()
+            obj.updated_by_id = resolve_actor_id()
 
         await self._save_changes(obj)
 
@@ -215,9 +211,7 @@ class ModelHandler[M: BaseModel]:
 
         if isinstance(obj, AuditableMixin):
             column_updates["updated_by"] = obj.updated_by
-            with suppress(LookupError):
-                column_updates["deleted_by"] = auth_context.get().get_actor()
-
+            column_updates["deleted_by_id"] = resolve_actor_id()
         return await self.update(obj, data=column_updates)
 
     async def query_db(
@@ -755,5 +749,25 @@ class DatasourceExpenseHandler(ModelHandler[DatasourceExpense]):
             yield expense
 
 
-class AdditionalAdminRequestHandler(ModelHandler[AdditionalAdminRequest]):
-    pass
+class ActivityLogHandler(ModelHandler[ActivityLog]):
+    """
+    Handles read and create operations for the ActivityLog model.
+    """
+
+    def __init__(self, session):
+        super().__init__(session)
+        self.default_options = [
+            joinedload(ActivityLog.recorded_by),
+        ]
+
+    async def get_with_changes(self, id: str) -> ActivityLog:
+        entry = await self.first(
+            base_query=select(ActivityLog).options(
+                selectinload(ActivityLog.changes),
+                selectinload(ActivityLog.notes).selectinload(ActivityNote.recorded_by),
+            ),
+            where_clauses=[ActivityLog.id == id],
+        )
+        if entry is None:
+            raise NotFoundError(f"ActivityLog with id {id} not found")
+        return entry

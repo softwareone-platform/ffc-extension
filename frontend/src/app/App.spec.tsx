@@ -66,4 +66,11 @@ describe("App", () => {
     expect(await screen.findByTestId("main-layout")).toBeInTheDocument();
     expect(await screen.findByTestId("organizations")).toBeInTheDocument();
   });
+
+  it("renders nested activities routes under MainLayout", async () => {
+    renderAppAt("/activities/act-1", "admin");
+
+    expect(await screen.findByTestId("main-layout")).toBeInTheDocument();
+    expect(await screen.findByTestId("activity-log")).toBeInTheDocument();
+  });
 });

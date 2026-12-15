@@ -68,11 +68,15 @@ export type AccountRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         /**
@@ -91,11 +95,15 @@ export type AccountRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         deleted?: {
@@ -111,11 +119,15 @@ export type AccountRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
     };
@@ -417,6 +429,243 @@ export type AccountUserReferenceWithUser = {
 export type AccountUserStatus = 'invited' | 'invitation-expired' | 'active' | 'deleted';
 
 /**
+ * ActivityLogDetailRead
+ */
+export type ActivityLogDetailRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * RecordedEventsSchema
+     */
+    events: {
+        /**
+         * AuditFieldSchema
+         */
+        recorded: {
+            /**
+             * At
+             */
+            at: string;
+            by: {
+                /**
+                 * Id
+                 */
+                id: string;
+                /**
+                 * ActorType
+                 */
+                type: 'user' | 'system' | 'app';
+                /**
+                 * Name
+                 */
+                name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
+            } | null;
+        };
+    };
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * ActivityStatus
+     */
+    status: 'in_progress' | 'completed' | 'abandoned';
+    /**
+     * Operation Key
+     */
+    operation_key?: string | null;
+    /**
+     * Notes
+     */
+    notes?: Array<{
+        /**
+         * RecordedEventsSchema
+         */
+        events: {
+            /**
+             * AuditFieldSchema
+             */
+            recorded: {
+                /**
+                 * At
+                 */
+                at: string;
+                by: {
+                    /**
+                     * Id
+                     */
+                    id: string;
+                    /**
+                     * ActorType
+                     */
+                    type: 'user' | 'system' | 'app';
+                    /**
+                     * Name
+                     */
+                    name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
+                } | null;
+            };
+        };
+        /**
+         * Message
+         */
+        message: string;
+        /**
+         * NoteType
+         */
+        type: 'info' | 'error';
+    }>;
+    /**
+     * Changes
+     */
+    changes?: Array<{
+        /**
+         * Object Type
+         */
+        object_type: string;
+        /**
+         * Object Id
+         */
+        object_id: string;
+        /**
+         * Before
+         */
+        before?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * After
+         */
+        after?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * Recorded At
+         */
+        recorded_at: string;
+    }>;
+};
+
+/**
+ * ActivityLogRead
+ */
+export type ActivityLogRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * RecordedEventsSchema
+     */
+    events: {
+        /**
+         * AuditFieldSchema
+         */
+        recorded: {
+            /**
+             * At
+             */
+            at: string;
+            by: {
+                /**
+                 * Id
+                 */
+                id: string;
+                /**
+                 * ActorType
+                 */
+                type: 'user' | 'system' | 'app';
+                /**
+                 * Name
+                 */
+                name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
+            } | null;
+        };
+    };
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * ActivityStatus
+     */
+    status: 'in_progress' | 'completed' | 'abandoned';
+};
+
+/**
+ * ActivityNoteRead
+ */
+export type ActivityNoteRead = {
+    /**
+     * RecordedEventsSchema
+     */
+    events: {
+        /**
+         * AuditFieldSchema
+         */
+        recorded: {
+            /**
+             * At
+             */
+            at: string;
+            by: {
+                /**
+                 * Id
+                 */
+                id: string;
+                /**
+                 * ActorType
+                 */
+                type: 'user' | 'system' | 'app';
+                /**
+                 * Name
+                 */
+                name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
+            } | null;
+        };
+    };
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * NoteType
+     */
+    type: 'info' | 'error';
+};
+
+/**
+ * ActivityStatus
+ */
+export type ActivityStatus = 'in_progress' | 'completed' | 'abandoned';
+
+/**
  * ActorReference
  */
 export type ActorReference = {
@@ -427,17 +676,21 @@ export type ActorReference = {
     /**
      * ActorType
      */
-    type: 'user' | 'system';
+    type: 'user' | 'system' | 'app';
     /**
      * Name
      */
     name: string;
+    /**
+     * Icon
+     */
+    icon?: string | null;
 };
 
 /**
  * ActorType
  */
-export type ActorType = 'user' | 'system';
+export type ActorType = 'user' | 'system' | 'app';
 
 /**
  * AdditionalAdminRequestCreate
@@ -477,11 +730,15 @@ export type AuditEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     };
     /**
@@ -500,11 +757,15 @@ export type AuditEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     };
     deleted?: {
@@ -520,11 +781,15 @@ export type AuditEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     } | null;
 };
@@ -545,11 +810,15 @@ export type AuditFieldSchema = {
         /**
          * ActorType
          */
-        type: 'user' | 'system';
+        type: 'user' | 'system' | 'app';
         /**
          * Name
          */
         name: string;
+        /**
+         * Icon
+         */
+        icon?: string | null;
     } | null;
 };
 
@@ -687,6 +956,36 @@ export type AzureTenantDetails = {
      * Client Id
      */
     client_id?: string | null;
+};
+
+/**
+ * ChangeRecordRead
+ */
+export type ChangeRecordRead = {
+    /**
+     * Object Type
+     */
+    object_type: string;
+    /**
+     * Object Id
+     */
+    object_id: string;
+    /**
+     * Before
+     */
+    before?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * After
+     */
+    after?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Recorded At
+     */
+    recorded_at: string;
 };
 
 /**
@@ -1140,11 +1439,15 @@ export type DatasourceExpenseRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         /**
@@ -1163,11 +1466,15 @@ export type DatasourceExpenseRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         deleted?: {
@@ -1183,11 +1490,15 @@ export type DatasourceExpenseRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
     };
@@ -1541,11 +1852,15 @@ export type EntitlementRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         /**
@@ -1564,11 +1879,15 @@ export type EntitlementRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         deleted?: {
@@ -1584,11 +1903,15 @@ export type EntitlementRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
         redeemed?: {
@@ -1627,11 +1950,15 @@ export type EntitlementRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
     };
@@ -1707,11 +2034,15 @@ export type EntitlementsEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     };
     /**
@@ -1730,11 +2061,15 @@ export type EntitlementsEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     };
     deleted?: {
@@ -1750,11 +2085,15 @@ export type EntitlementsEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     } | null;
     redeemed?: {
@@ -1793,11 +2132,15 @@ export type EntitlementsEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     } | null;
 };
@@ -1955,11 +2298,15 @@ export type LimitOffsetPageAccountRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -1978,11 +2325,15 @@ export type LimitOffsetPageAccountRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -1998,11 +2349,15 @@ export type LimitOffsetPageAccountRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -2114,6 +2469,77 @@ export type LimitOffsetPageAccountRead = {
 };
 
 /**
+ * LimitOffsetPage[ActivityLogRead]
+ */
+export type LimitOffsetPageActivityLogRead = {
+    /**
+     * Items
+     */
+    items: Array<{
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * RecordedEventsSchema
+         */
+        events: {
+            /**
+             * AuditFieldSchema
+             */
+            recorded: {
+                /**
+                 * At
+                 */
+                at: string;
+                by: {
+                    /**
+                     * Id
+                     */
+                    id: string;
+                    /**
+                     * ActorType
+                     */
+                    type: 'user' | 'system' | 'app';
+                    /**
+                     * Name
+                     */
+                    name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
+                } | null;
+            };
+        };
+        /**
+         * Action
+         */
+        action: string;
+        /**
+         * Message
+         */
+        message: string;
+        /**
+         * ActivityStatus
+         */
+        status: 'in_progress' | 'completed' | 'abandoned';
+    }>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Limit
+     */
+    limit: number | null;
+    /**
+     * Offset
+     */
+    offset: number;
+};
+
+/**
  * LimitOffsetPage[DatasourceExpenseRead]
  */
 export type LimitOffsetPageDatasourceExpenseRead = {
@@ -2141,11 +2567,15 @@ export type LimitOffsetPageDatasourceExpenseRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -2164,11 +2594,15 @@ export type LimitOffsetPageDatasourceExpenseRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -2184,11 +2618,15 @@ export type LimitOffsetPageDatasourceExpenseRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -2507,11 +2945,15 @@ export type LimitOffsetPageEntitlementRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -2530,11 +2972,15 @@ export type LimitOffsetPageEntitlementRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -2550,11 +2996,15 @@ export type LimitOffsetPageEntitlementRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             redeemed?: {
@@ -2593,11 +3043,15 @@ export type LimitOffsetPageEntitlementRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -2776,11 +3230,15 @@ export type LimitOffsetPageOrganizationRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -2799,11 +3257,15 @@ export type LimitOffsetPageOrganizationRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -2819,11 +3281,15 @@ export type LimitOffsetPageOrganizationRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             terminated?: {
@@ -2839,11 +3305,15 @@ export type LimitOffsetPageOrganizationRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -2945,11 +3415,15 @@ export type LimitOffsetPageUserRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -2968,11 +3442,15 @@ export type LimitOffsetPageUserRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -2988,11 +3466,15 @@ export type LimitOffsetPageUserRead = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -3160,6 +3642,11 @@ export type Me = {
 };
 
 /**
+ * NoteType
+ */
+export type NoteType = 'info' | 'error';
+
+/**
  * OrganizationEventRead
  */
 export type OrganizationEventRead = {
@@ -3245,11 +3732,15 @@ export type OrganizationEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     };
     /**
@@ -3268,11 +3759,15 @@ export type OrganizationEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     };
     deleted?: {
@@ -3288,11 +3783,15 @@ export type OrganizationEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     } | null;
     terminated?: {
@@ -3308,11 +3807,15 @@ export type OrganizationEventsSchema = {
             /**
              * ActorType
              */
-            type: 'user' | 'system';
+            type: 'user' | 'system' | 'app';
             /**
              * Name
              */
             name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
         } | null;
     } | null;
 };
@@ -3412,11 +3915,15 @@ export type OrganizationRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         /**
@@ -3435,11 +3942,15 @@ export type OrganizationRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         deleted?: {
@@ -3455,11 +3966,15 @@ export type OrganizationRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
         terminated?: {
@@ -3475,11 +3990,15 @@ export type OrganizationRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
     };
@@ -3566,6 +4085,39 @@ export type OrganizationUpdate = {
 };
 
 /**
+ * RecordedEventsSchema
+ */
+export type RecordedEventsSchema = {
+    /**
+     * AuditFieldSchema
+     */
+    recorded: {
+        /**
+         * At
+         */
+        at: string;
+        by: {
+            /**
+             * Id
+             */
+            id: string;
+            /**
+             * ActorType
+             */
+            type: 'user' | 'system' | 'app';
+            /**
+             * Name
+             */
+            name: string;
+            /**
+             * Icon
+             */
+            icon?: string | null;
+        } | null;
+    };
+};
+
+/**
  * SystemReference
  */
 export type SystemReference = {
@@ -3644,11 +4196,15 @@ export type UserRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         /**
@@ -3667,11 +4223,15 @@ export type UserRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         deleted?: {
@@ -3687,11 +4247,15 @@ export type UserRead = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
     };
@@ -3974,11 +4538,15 @@ export type LimitOffsetPageOrganizationReadWritable = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -3997,11 +4565,15 @@ export type LimitOffsetPageOrganizationReadWritable = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -4017,11 +4589,15 @@ export type LimitOffsetPageOrganizationReadWritable = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             terminated?: {
@@ -4037,11 +4613,15 @@ export type LimitOffsetPageOrganizationReadWritable = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -4170,11 +4750,15 @@ export type OrganizationReadWritable = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         /**
@@ -4193,11 +4777,15 @@ export type OrganizationReadWritable = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         };
         deleted?: {
@@ -4213,11 +4801,15 @@ export type OrganizationReadWritable = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
         terminated?: {
@@ -4233,11 +4825,15 @@ export type OrganizationReadWritable = {
                 /**
                  * ActorType
                  */
-                type: 'user' | 'system';
+                type: 'user' | 'system' | 'app';
                 /**
                  * Name
                  */
                 name: string;
+                /**
+                 * Icon
+                 */
+                icon?: string | null;
             } | null;
         } | null;
     };
@@ -4318,11 +4914,15 @@ export type ListDatasourceExpensesOpsV1ExpensesGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 /**
@@ -4341,11 +4941,15 @@ export type ListDatasourceExpensesOpsV1ExpensesGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 deleted?: {
@@ -4361,11 +4965,15 @@ export type ListDatasourceExpensesOpsV1ExpensesGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
             };
@@ -4557,11 +5165,15 @@ export type GetEntitlementsOpsV1EntitlementsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 /**
@@ -4580,11 +5192,15 @@ export type GetEntitlementsOpsV1EntitlementsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 deleted?: {
@@ -4600,11 +5216,15 @@ export type GetEntitlementsOpsV1EntitlementsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
                 redeemed?: {
@@ -4643,11 +5263,15 @@ export type GetEntitlementsOpsV1EntitlementsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
             };
@@ -4843,11 +5467,15 @@ export type CreateEntitlementOpsV1EntitlementsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -4866,11 +5494,15 @@ export type CreateEntitlementOpsV1EntitlementsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -4886,11 +5518,15 @@ export type CreateEntitlementOpsV1EntitlementsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             redeemed?: {
@@ -4929,11 +5565,15 @@ export type CreateEntitlementOpsV1EntitlementsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -5155,11 +5795,15 @@ export type GetEntitlementByIdOpsV1EntitlementsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -5178,11 +5822,15 @@ export type GetEntitlementByIdOpsV1EntitlementsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -5198,11 +5846,15 @@ export type GetEntitlementByIdOpsV1EntitlementsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             redeemed?: {
@@ -5241,11 +5893,15 @@ export type GetEntitlementByIdOpsV1EntitlementsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -5407,11 +6063,15 @@ export type TerminateEntitlementOpsV1EntitlementsIdTerminatePostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -5430,11 +6090,15 @@ export type TerminateEntitlementOpsV1EntitlementsIdTerminatePostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -5450,11 +6114,15 @@ export type TerminateEntitlementOpsV1EntitlementsIdTerminatePostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             redeemed?: {
@@ -5493,11 +6161,15 @@ export type TerminateEntitlementOpsV1EntitlementsIdTerminatePostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -5593,11 +6265,15 @@ export type GetOrganizationsOpsV1OrganizationsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 /**
@@ -5616,11 +6292,15 @@ export type GetOrganizationsOpsV1OrganizationsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 deleted?: {
@@ -5636,11 +6316,15 @@ export type GetOrganizationsOpsV1OrganizationsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
                 terminated?: {
@@ -5656,11 +6340,15 @@ export type GetOrganizationsOpsV1OrganizationsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
             };
@@ -5912,11 +6600,15 @@ export type GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -5935,11 +6627,15 @@ export type GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -5955,11 +6651,15 @@ export type GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             terminated?: {
@@ -5975,11 +6675,15 @@ export type GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -6170,11 +6874,15 @@ export type UpdateOrganizationOpsV1OrganizationsOrganizationIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -6193,11 +6901,15 @@ export type UpdateOrganizationOpsV1OrganizationsOrganizationIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -6213,11 +6925,15 @@ export type UpdateOrganizationOpsV1OrganizationsOrganizationIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
             terminated?: {
@@ -6233,11 +6949,15 @@ export type UpdateOrganizationOpsV1OrganizationsOrganizationIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -7285,8 +8005,10 @@ export type AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostRespon
     /**
      * Successful Response
      */
-    200: unknown;
+    204: void;
 };
+
+export type AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostResponse = AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostResponses[keyof AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostResponses];
 
 export type GetAccountsOpsV1AccountsGetData = {
     body?: never;
@@ -7338,11 +8060,15 @@ export type GetAccountsOpsV1AccountsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 /**
@@ -7361,11 +8087,15 @@ export type GetAccountsOpsV1AccountsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 deleted?: {
@@ -7381,11 +8111,15 @@ export type GetAccountsOpsV1AccountsGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
             };
@@ -7605,11 +8339,15 @@ export type CreateAccountOpsV1AccountsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -7628,11 +8366,15 @@ export type CreateAccountOpsV1AccountsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -7648,11 +8390,15 @@ export type CreateAccountOpsV1AccountsPostResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -7843,11 +8589,15 @@ export type GetAccountByIdOpsV1AccountsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -7866,11 +8616,15 @@ export type GetAccountByIdOpsV1AccountsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -7886,11 +8640,15 @@ export type GetAccountByIdOpsV1AccountsIdGetResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -8094,11 +8852,15 @@ export type UpdateAccountOpsV1AccountsIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             /**
@@ -8117,11 +8879,15 @@ export type UpdateAccountOpsV1AccountsIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             };
             deleted?: {
@@ -8137,11 +8903,15 @@ export type UpdateAccountOpsV1AccountsIdPutResponses = {
                     /**
                      * ActorType
                      */
-                    type: 'user' | 'system';
+                    type: 'user' | 'system' | 'app';
                     /**
                      * Name
                      */
                     name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
                 } | null;
             } | null;
         };
@@ -8336,11 +9106,15 @@ export type ListAccountUsersOpsV1AccountsIdUsersGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 /**
@@ -8359,11 +9133,15 @@ export type ListAccountUsersOpsV1AccountsIdUsersGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 };
                 deleted?: {
@@ -8379,11 +9157,15 @@ export type ListAccountUsersOpsV1AccountsIdUsersGetResponses = {
                         /**
                          * ActorType
                          */
-                        type: 'user' | 'system';
+                        type: 'user' | 'system' | 'app';
                         /**
                          * Name
                          */
                         name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
                     } | null;
                 } | null;
             };
@@ -8569,3 +9351,276 @@ export type MeOpsV1MeGetResponses = {
 };
 
 export type MeOpsV1MeGetResponse = MeOpsV1MeGetResponses[keyof MeOpsV1MeGetResponses];
+
+export type GetActivityLogsOpsV1ActivityLogsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/ops/v1/activity-logs';
+};
+
+export type GetActivityLogsOpsV1ActivityLogsGetResponses = {
+    /**
+     * LimitOffsetPage[ActivityLogRead]
+     *
+     * Successful Response
+     */
+    200: {
+        /**
+         * Items
+         */
+        items: Array<{
+            /**
+             * Id
+             */
+            id: string;
+            /**
+             * RecordedEventsSchema
+             */
+            events: {
+                /**
+                 * AuditFieldSchema
+                 */
+                recorded: {
+                    /**
+                     * At
+                     */
+                    at: string;
+                    by: {
+                        /**
+                         * Id
+                         */
+                        id: string;
+                        /**
+                         * ActorType
+                         */
+                        type: 'user' | 'system' | 'app';
+                        /**
+                         * Name
+                         */
+                        name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
+                    } | null;
+                };
+            };
+            /**
+             * Action
+             */
+            action: string;
+            /**
+             * Message
+             */
+            message: string;
+            /**
+             * ActivityStatus
+             */
+            status: 'in_progress' | 'completed' | 'abandoned';
+        }>;
+        /**
+         * Total
+         */
+        total: number;
+        /**
+         * Limit
+         */
+        limit: number | null;
+        /**
+         * Offset
+         */
+        offset: number;
+    };
+};
+
+export type GetActivityLogsOpsV1ActivityLogsGetResponse = GetActivityLogsOpsV1ActivityLogsGetResponses[keyof GetActivityLogsOpsV1ActivityLogsGetResponses];
+
+export type GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Activity Log Id
+         */
+        activity_log_id: string;
+    };
+    query?: never;
+    url: '/ops/v1/activity-logs/{activity_log_id}';
+};
+
+export type GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetErrors = {
+    /**
+     * HTTPValidationError
+     *
+     * Validation Error
+     */
+    422: {
+        /**
+         * Detail
+         */
+        detail?: Array<{
+            /**
+             * Location
+             */
+            loc: Array<string | number>;
+            /**
+             * Message
+             */
+            msg: string;
+            /**
+             * Error Type
+             */
+            type: string;
+            /**
+             * Input
+             */
+            input?: unknown;
+            /**
+             * Context
+             */
+            ctx?: {
+                [key: string]: unknown;
+            };
+        }>;
+    };
+};
+
+export type GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetError = GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetErrors[keyof GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetErrors];
+
+export type GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponses = {
+    /**
+     * ActivityLogDetailRead
+     *
+     * Successful Response
+     */
+    200: {
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * RecordedEventsSchema
+         */
+        events: {
+            /**
+             * AuditFieldSchema
+             */
+            recorded: {
+                /**
+                 * At
+                 */
+                at: string;
+                by: {
+                    /**
+                     * Id
+                     */
+                    id: string;
+                    /**
+                     * ActorType
+                     */
+                    type: 'user' | 'system' | 'app';
+                    /**
+                     * Name
+                     */
+                    name: string;
+                    /**
+                     * Icon
+                     */
+                    icon?: string | null;
+                } | null;
+            };
+        };
+        /**
+         * Action
+         */
+        action: string;
+        /**
+         * Message
+         */
+        message: string;
+        /**
+         * ActivityStatus
+         */
+        status: 'in_progress' | 'completed' | 'abandoned';
+        /**
+         * Operation Key
+         */
+        operation_key?: string | null;
+        /**
+         * Notes
+         */
+        notes?: Array<{
+            /**
+             * RecordedEventsSchema
+             */
+            events: {
+                /**
+                 * AuditFieldSchema
+                 */
+                recorded: {
+                    /**
+                     * At
+                     */
+                    at: string;
+                    by: {
+                        /**
+                         * Id
+                         */
+                        id: string;
+                        /**
+                         * ActorType
+                         */
+                        type: 'user' | 'system' | 'app';
+                        /**
+                         * Name
+                         */
+                        name: string;
+                        /**
+                         * Icon
+                         */
+                        icon?: string | null;
+                    } | null;
+                };
+            };
+            /**
+             * Message
+             */
+            message: string;
+            /**
+             * NoteType
+             */
+            type: 'info' | 'error';
+        }>;
+        /**
+         * Changes
+         */
+        changes?: Array<{
+            /**
+             * Object Type
+             */
+            object_type: string;
+            /**
+             * Object Id
+             */
+            object_id: string;
+            /**
+             * Before
+             */
+            before?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * After
+             */
+            after?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Recorded At
+             */
+            recorded_at: string;
+        }>;
+    };
+};
+
+export type GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponse = GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponses[keyof GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponses];

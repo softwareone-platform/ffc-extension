@@ -1,3 +1,4 @@
+import copy
 import inspect
 import secrets
 import tempfile
@@ -16,11 +17,14 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient, Response
 from pytest_asyncio import is_async_test
 from pytest_httpx import HTTPXMock
-from pytest_mock import MockerFixture
+from pytest_mock import MockerFixture, MockType
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
 )
+from sqlalchemy.orm import selectinload
 
 from app.api_clients.base import BaseAPIClient
 from app.api_clients.ffc_api import FFCAPIClient
@@ -31,6 +35,7 @@ from app.billing.dataclasses import ProcessResultInfo
 from app.billing.enum import ProcessResult
 from app.conf import Settings, get_settings
 from app.db.base import configure_db_engine, session_factory
+from app.db.constants import APP_ACTOR_ID
 from app.db.handlers import (
     ClientAccountHandler,
     EntitlementHandler,
@@ -40,8 +45,12 @@ from app.db.handlers import (
 from app.db.models import (
     Account,
     AccountUser,
+    ActivityLog,
+    ActivityNote,
     Actor,
+    App,
     Base,
+    ChangeRecord,
     ClientAccount,
     CloudProvider,
     DatasourceExpense,
@@ -55,9 +64,11 @@ from app.enums import (
     AccountStatus,
     AccountType,
     AccountUserStatus,
+    ActivityStatus,
     ActorType,
     DatasourceType,
     EntitlementStatus,
+    NoteType,
     OrganizationStatus,
     SystemStatus,
     UserStatus,
@@ -72,22 +83,27 @@ from app.events.orders.constants import (
     PURCHASE_EXISTING_TEMPLATE_NAME,
     PURCHASE_TEMPLATE_NAME,
     QUERYING_TEMPLATE_TYPE,
+    TERMINATE_TEMPLATE_NAME,
 )
 from app.events.orders.processing import (
     OrderEventHandler,
     OrderProcessor,
 )
-from app.events.subscriptions.constants import ACTIVE_SUBSCRIPTION_STATUS
 from app.events.subscriptions.processing import SubscriptionEventHandler
 from app.fastapi import setup_app
+from app.parameters import set_is_new_user
 from app.schemas.core import Details, Event, ExtensionContext, Object, Task
+from app.services.constants import ACTIVE_SUBSCRIPTION_STATUS
 from tests.db.models import ModelForTests, ParentModelForTests  # noqa: F401
 from tests.types import (
+    ActivityLogFetcher,
+    AddAdminMocker,
     ModelFactory,
     MPTAccountFactory,
     MPTAccountMocker,
     MPTSubscriptionFactory,
     OrderFactory,
+    OrderMocker,
     SubscriptionMocker,
 )
 
@@ -156,10 +172,29 @@ def db_engine(test_settings: Settings) -> AsyncEngine:
     return configure_db_engine(test_settings)
 
 
+async def seed_app_actor(db_engine: AsyncEngine) -> None:
+    """Insert the application actor that migration 9f033317274c seeds in real databases."""
+    actors = Base.metadata.tables["actors"]
+    apps = Base.metadata.tables["apps"]
+    async with db_engine.begin() as conn:
+        await conn.execute(
+            pg_insert(actors)
+            .values(
+                id=APP_ACTOR_ID,
+                name="FinOps for Cloud",
+                type=ActorType.APP.value,
+                external_id="ffc-extension",
+            )
+            .on_conflict_do_nothing()
+        )
+        await conn.execute(pg_insert(apps).values(id=APP_ACTOR_ID).on_conflict_do_nothing())
+
+
 @pytest.fixture(scope="session", autouse=True)
 async def setup_db_tables(db_engine: AsyncEngine) -> AsyncGenerator[None]:
     async with db_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    await seed_app_actor(db_engine)
 
     try:
         yield
@@ -210,6 +245,7 @@ async def db_session(
             async with db_engine.begin() as conn:
                 await conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
                 await conn.exec_driver_sql(f"TRUNCATE {tables} RESTART IDENTITY CASCADE")
+            await seed_app_actor(db_engine)
 
 
 @pytest.fixture(scope="session")
@@ -413,6 +449,160 @@ def client_account_factory(faker: Faker, db_session: AsyncSession) -> ModelFacto
 
 
 @pytest.fixture
+def app_factory(faker: Faker, db_session: AsyncSession) -> ModelFactory[App]:
+    async def _app(
+        name: str | None = None,
+        external_id: str | None = None,
+        description: str | None = None,
+    ) -> App:
+        app = App(
+            name=name or faker.company(),
+            external_id=external_id or str(uuid.uuid4()),
+            description=description,
+        )
+        db_session.add(app)
+        await db_session.commit()
+        await db_session.refresh(app)
+        return app
+
+    return _app
+
+
+@pytest.fixture
+def fetch_activity_logs(db_session: AsyncSession) -> ActivityLogFetcher:
+    """Return a coroutine that loads every activity log with its change records."""
+
+    async def _fetch(action: str | None = None) -> list[ActivityLog]:
+        query = (
+            select(ActivityLog)
+            .options(selectinload(ActivityLog.changes))
+            .order_by(ActivityLog.recorded_at, ActivityLog.id)
+        )
+        if action is not None:
+            query = query.where(ActivityLog.action == action)
+        return list((await db_session.scalars(query)).all())
+
+    return _fetch
+
+
+@pytest.fixture
+def fetch_operation_entries(db_session: AsyncSession) -> ActivityLogFetcher:
+    """Return a coroutine that loads the entries of an operation key, oldest first, with
+    their change records and notes as they are in the database."""
+
+    async def _fetch(key: str) -> list[ActivityLog]:
+        query = (
+            select(ActivityLog)
+            .where(ActivityLog.operation_key == key)
+            .options(selectinload(ActivityLog.changes), selectinload(ActivityLog.notes))
+            .order_by(ActivityLog.recorded_at, ActivityLog.id)
+            .execution_options(populate_existing=True)
+        )
+        return list((await db_session.scalars(query)).all())
+
+    return _fetch
+
+
+@pytest.fixture
+def activity_log_factory(
+    faker: Faker, db_session: AsyncSession, system_factory: ModelFactory[System]
+) -> ModelFactory[ActivityLog]:
+    async def _activity_log(
+        recorded_by: Actor | None = None,
+        action: str = "organization.updated",
+        message: str | None = None,
+        recorded_at: datetime | None = None,
+        changes: list[ChangeRecord] | None = None,
+        status: ActivityStatus | None = None,
+        operation_key: str | None = None,
+        notes: list[ActivityNote] | None = None,
+    ) -> ActivityLog:
+        activity_log = ActivityLog(
+            recorded_by=recorded_by or await system_factory(),
+            action=action,
+            message=message or faker.sentence(),
+            changes=changes or [],
+            notes=notes or [],
+            operation_key=operation_key,
+        )
+        if recorded_at is not None:
+            activity_log.recorded_at = recorded_at
+        if status is not None:
+            activity_log.status = status
+        db_session.add(activity_log)
+        await db_session.commit()
+        await db_session.refresh(activity_log)
+        return activity_log
+
+    return _activity_log
+
+
+@pytest.fixture
+def activity_note_factory(
+    faker: Faker,
+    db_session: AsyncSession,
+    activity_log_factory: ModelFactory[ActivityLog],
+    system_factory: ModelFactory[System],
+) -> ModelFactory[ActivityNote]:
+    async def _activity_note(
+        activity_log: ActivityLog | None = None,
+        recorded_by: Actor | None = None,
+        message: str | None = None,
+        recorded_at: datetime | None = None,
+        type: NoteType | None = None,  # noqa: A002
+    ) -> ActivityNote:
+        activity_log = activity_log or await activity_log_factory()
+        recorded_by = recorded_by or await system_factory()
+        activity_note = ActivityNote(
+            activity_log_id=activity_log.id,
+            recorded_by_id=recorded_by.id,
+            message=message or faker.sentence(),
+        )
+        if recorded_at is not None:
+            activity_note.recorded_at = recorded_at
+        if type is not None:
+            activity_note.type = type
+        db_session.add(activity_note)
+        await db_session.commit()
+        await db_session.refresh(activity_note)
+        return activity_note
+
+    return _activity_note
+
+
+@pytest.fixture
+def change_record_factory(
+    faker: Faker,
+    db_session: AsyncSession,
+    activity_log_factory: ModelFactory[ActivityLog],
+) -> ModelFactory[ChangeRecord]:
+    async def _change_record(
+        activity_log: ActivityLog | None = None,
+        object_type: str = "organization",
+        object_id: str | None = None,
+        before: dict | None = None,
+        after: dict | None = None,
+        recorded_at: datetime | None = None,
+    ) -> ChangeRecord:
+        activity_log = activity_log or await activity_log_factory()
+        change_record = ChangeRecord(
+            activity_log_id=activity_log.id,
+            object_type=object_type,
+            object_id=object_id or f"FORG-{faker.numerify('####-####-####')}",
+            before=before,
+            after={"name": faker.company()} if after is None else after,
+        )
+        if recorded_at is not None:
+            change_record.recorded_at = recorded_at
+        db_session.add(change_record)
+        await db_session.commit()
+        await db_session.refresh(change_record)
+        return change_record
+
+    return _change_record
+
+
+@pytest.fixture
 async def build_test_organization(organization_factory):
     organization_data = await organization_factory(
         name="SoftwareOne (Test Environment)",
@@ -482,6 +672,7 @@ def user_factory(
         status: UserStatus = UserStatus.ACTIVE,
         account: Account | None = None,
         accountuser_status: AccountUserStatus = AccountUserStatus.ACTIVE,
+        icon: str | None = None,
     ) -> User:
         account = account or await account_factory()
         user = User(
@@ -489,6 +680,7 @@ def user_factory(
             email=email or faker.email(),
             external_id=external_id or str(uuid.uuid4()),
             status=status,
+            icon=icon,
         )
 
         db_session.add(user)
@@ -769,6 +961,17 @@ async def ffc_extension_auth_context(
     context = AuthenticationContext(
         account=admin_account, actor_type=ActorType.SYSTEM, system=ffc_extension
     )
+    token = auth_context.set(context)
+    yield context
+    auth_context.reset(token)
+
+
+@pytest.fixture
+async def actorless_auth_context(
+    admin_account: Account,
+) -> AsyncGenerator[AuthenticationContext]:
+    """An authentication context with an account but no actor, for the duration of the test."""
+    context = AuthenticationContext(account=admin_account)
     token = auth_context.set(context)
     yield context
     auth_context.reset(token)
@@ -2586,6 +2789,7 @@ def order_event_handler(
         ext_client=mpt_client,
         optscale_auth_client=OptscaleAuthClient(test_settings),
         optscale_client=OptscaleClient(test_settings),
+        db_session=db_session,
         organization_repo=OrganizationHandler(db_session),
         entitlement_repo=EntitlementHandler(db_session),
         termination_feedback_repo=TerminationFeedbackHandler(db_session),
@@ -2602,11 +2806,19 @@ def organization_provisioning_mocker(
 ) -> Callable[..., None]:
     """
     Register the marketplace and OptScale responses `get_or_create_organization` needs
-    for `purchase_order`; with `provision=False` only the read calls are registered.
+    for `purchase_order`; with `provision=False` the OptScale organization is not created.
+    `vendor_id` is the organization the agreement is already linked to: without one, the
+    agreement is linked, as many times as it is read.
     """
 
-    def _mock(provision: bool = True) -> None:
+    def _mock(provision: bool = True, vendor_id: str | None = None) -> None:
         agreement_id = purchase_order["agreement"]["id"]
+        agreement: dict[str, Any] = {
+            "id": agreement_id,
+            "authorization": {"id": "AUT-3727-1184", "currency": "USD"},
+        }
+        if vendor_id is not None:
+            agreement["externalIds"] = {"vendor": vendor_id}
         httpx_mock.add_response(
             method="GET",
             url=f"{test_settings.mpt_api_base_url}/commerce/orders/{purchase_order['id']}",
@@ -2616,8 +2828,8 @@ def organization_provisioning_mocker(
         httpx_mock.add_response(
             method="GET",
             url=f"{test_settings.mpt_api_base_url}/commerce/agreements/{agreement_id}",
-            match_params={"select": "authorization"},
-            json={"id": agreement_id, "authorization": {"id": "AUT-3727-1184", "currency": "USD"}},
+            match_params={"select": "authorization,externalIds"},
+            json=agreement,
             is_reusable=True,
         )
         if provision:
@@ -2627,13 +2839,241 @@ def organization_provisioning_mocker(
                 json={"id": "OPT-ORG-0001"},
                 status_code=201,
             )
+        if vendor_id is None:
             httpx_mock.add_response(
                 method="PUT",
                 url=f"{test_settings.mpt_api_base_url}/commerce/agreements/{agreement_id}",
                 json={"id": agreement_id},
+                is_reusable=True,
             )
 
     return _mock
+
+
+@pytest.fixture
+def purchase_order_mocker(
+    test_settings: Settings,
+    httpx_mock: HTTPXMock,
+    purchase_order: dict[str, Any],
+    product_templates: list[dict[str, Any]],
+) -> OrderMocker:
+    """
+    Register the Marketplace and FinOps for Cloud responses of one processing of
+    `purchase_order`, up to its completion.
+
+    * `new_user`: the admin contact has no FinOps for Cloud user yet (`employee-id` is
+      created, and sent a password reset); else it is the existing `employee-id`.
+    * `provision`: the FinOps for Cloud organization `OPT-ORG-0001` is created; else the
+      organization is already linked to it.
+    * `agreement_update_status`: the status of the agreement update. On an error, the
+      processing stops there and nothing after it is registered.
+    * `reset_password_status`: the status of the password reset of a new user.
+    """
+
+    def _mock(
+        *,
+        new_user: bool = True,
+        provision: bool = True,
+        agreement_update_status: int = 200,
+        reset_password_status: int = 200,
+    ) -> None:
+        mpt_url = test_settings.mpt_api_base_url
+        order_id = purchase_order["id"]
+        agreement_id = purchase_order["agreement"]["id"]
+        processing_order = copy.deepcopy(purchase_order)
+        processing_order["template"]["id"] = "TPL-0001"
+        provisioned_order = set_is_new_user(processing_order, is_new=new_user)
+
+        httpx_mock.add_response(
+            method="GET",
+            url=f"{mpt_url}/commerce/orders/{order_id}",
+            match_params={"select": "subscriptions.lines"},
+            json=purchase_order,
+        )
+        httpx_mock.add_response(
+            method="GET",
+            url=(
+                f"{mpt_url}/catalog/products/{test_settings.mpt_product_id}/templates"
+                f"?limit={test_settings.mpt_api_rows_per_page}&offset=0"
+            ),
+            json={
+                "data": product_templates,
+                "$meta": {"pagination": {"total": len(product_templates)}},
+            },
+        )
+        httpx_mock.add_response(
+            method="PUT",
+            url=f"{mpt_url}/commerce/orders/{order_id}",
+            match_json={"template": {"id": "TPL-0001"}},
+            json=processing_order,
+        )
+        httpx_mock.add_response(
+            method="PUT",
+            url=f"{mpt_url}/commerce/orders/{order_id}",
+            match_json={"parameters": provisioned_order["parameters"]},
+            json=provisioned_order,
+        )
+        if new_user:
+            httpx_mock.add_response(
+                method="GET",
+                url=f"{test_settings.optscale_auth_api_base_url}/user_existence",
+                match_params={"email": "pl@example.com", "user_info": "true"},
+                json={"exists": False},
+            )
+            httpx_mock.add_response(
+                method="POST",
+                url=f"{test_settings.optscale_ffc_api_base_url}/admin/users",
+                json={"id": "employee-id", "email": "pl@example.com"},
+            )
+        else:
+            httpx_mock.add_response(
+                method="GET",
+                url=f"{test_settings.optscale_auth_api_base_url}/user_existence",
+                match_params={"email": "pl@example.com", "user_info": "true"},
+                json={"exists": True, "user_info": {"id": "employee-id"}},
+            )
+        httpx_mock.add_response(
+            method="GET",
+            url=f"{mpt_url}/commerce/agreements/{agreement_id}",
+            match_params={"select": "authorization,externalIds"},
+            json={"id": agreement_id, "authorization": {"id": "AUT-3727-1184", "currency": "USD"}},
+        )
+        if provision:
+            httpx_mock.add_response(
+                method="POST",
+                url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations",
+                match_json={"name": "ACME Inc", "user_id": "employee-id", "currency": "USD"},
+                json={"id": "OPT-ORG-0001"},
+                status_code=201,
+            )
+        httpx_mock.add_response(
+            method="PUT",
+            url=f"{mpt_url}/commerce/agreements/{agreement_id}",
+            json={"id": agreement_id},
+            status_code=agreement_update_status,
+        )
+        if agreement_update_status >= 400:
+            return
+        httpx_mock.add_response(
+            method="POST",
+            url=f"{mpt_url}/commerce/orders/{order_id}/complete",
+            match_json={
+                "template": {"id": "TPL-0005" if new_user else "TPL-0006"},
+                "parameters": {"fulfillment": [{"externalId": "dueDate", "value": None}]},
+            },
+            json=provisioned_order,
+        )
+        if new_user:
+            httpx_mock.add_response(
+                method="POST",
+                url=f"{test_settings.optscale_rest_api_base_url}/restore_password",
+                match_json={"email": "pl@example.com"},
+                json={"email": "pl@example.com"},
+                status_code=reset_password_status,
+            )
+
+    return _mock
+
+
+@pytest.fixture
+def termination_order_mocker(
+    test_settings: Settings,
+    httpx_mock: HTTPXMock,
+    terminate_order: dict[str, Any],
+) -> OrderMocker:
+    """
+    Register the Marketplace and FinOps for Cloud responses of one processing of
+    `terminate_order` for `organization`, the one its agreement is linked to.
+
+    * `disabled`: the FinOps for Cloud organization is already suspended; else it is
+      suspended.
+    * `complete_status`: the status of the order completion in Marketplace.
+    """
+
+    def _mock(
+        organization: Organization, *, disabled: bool = False, complete_status: int = 200
+    ) -> None:
+        mpt_url = test_settings.mpt_api_base_url
+        order_id = terminate_order["id"]
+        optscale_organization_url = (
+            f"{test_settings.optscale_rest_api_base_url}"
+            f"/organizations/{organization.linked_organization_id}"
+        )
+        httpx_mock.add_response(
+            method="GET",
+            url=f"{mpt_url}/commerce/orders/{order_id}",
+            match_params={"select": "subscriptions.lines"},
+            json=terminate_order,
+        )
+        httpx_mock.add_response(
+            method="GET",
+            url=f"{mpt_url}/commerce/agreements/{terminate_order['agreement']['id']}",
+            json={"externalIds": {"client": "", "vendor": organization.id}},
+        )
+        httpx_mock.add_response(
+            method="GET",
+            url=optscale_organization_url,
+            json={"id": organization.linked_organization_id, "disabled": disabled},
+        )
+        httpx_mock.add_response(
+            method="GET",
+            url=(
+                f"{mpt_url}/catalog/products/{test_settings.mpt_product_id}/templates"
+                f"?limit={test_settings.mpt_api_rows_per_page}&offset=0"
+            ),
+            json={
+                "data": [
+                    {
+                        "id": "TPL-1234-5678-0001",
+                        "type": COMPLETED_TEMPLATE_TYPE,
+                        "name": TERMINATE_TEMPLATE_NAME,
+                        "default": True,
+                    }
+                ],
+                "$meta": {"pagination": {"total": 1}},
+            },
+        )
+        if not disabled:
+            httpx_mock.add_response(
+                method="PATCH",
+                url=optscale_organization_url,
+                match_json={"disabled": True},
+                json={"disabled": True},
+            )
+        httpx_mock.add_response(
+            method="POST",
+            url=f"{mpt_url}/commerce/orders/{order_id}/complete",
+            match_json={
+                "template": {"id": "TPL-1234-5678-0001"},
+                "parameters": {"fulfillment": [{"externalId": "dueDate", "value": None}]},
+            },
+            json=terminate_order,
+            status_code=complete_status,
+        )
+
+    return _mock
+
+
+@pytest.fixture
+async def organization_to_terminate(
+    terminate_order: dict[str, Any],
+    termination_parameters_factory: Callable[..., list[dict]],
+    organization_factory: ModelFactory[Organization],
+    entitlement_factory: ModelFactory[Entitlement],
+) -> Organization:
+    """The organization `terminate_order` terminates, with two active entitlements; the
+    order carries a termination reason."""
+    terminate_order["parameters"]["ordering"] = termination_parameters_factory(
+        reason="cost_or_pricing"
+    )
+    organization = await organization_factory(
+        name="ACME Inc",
+        operations_external_id=terminate_order["agreement"]["id"],
+        linked_organization_id="OPT-ORG-0001",
+    )
+    for _ in range(2):
+        await entitlement_factory(status=EntitlementStatus.ACTIVE, redeemed_by=organization)
+    return organization
 
 
 @pytest.fixture
@@ -2832,3 +3272,106 @@ def mock_installation_client(
         return_value=mpt_client,
     )
     return mpt_client
+
+
+# ---------------------------------------------------------------------------
+# sync-users command
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def mock_sync_users_installation_client(mocker: MockerFixture, mpt_client: MPTClient) -> MockType:
+    """Make the sync-users command resolve its installation client to the test `MPTClient`."""
+    return mocker.patch(
+        "app.commands.sync_users.get_installation_client",
+        return_value=mpt_client,
+    )
+
+
+@pytest.fixture
+async def operations_account(account_factory: ModelFactory[Account]) -> Account:
+    """The Operations account whose installation is used to sync users."""
+    return await account_factory(type=AccountType.OPERATIONS, external_id="ACC-0000-OPS")
+
+
+@pytest.fixture
+async def add_admin_organization(organization_factory: ModelFactory[Organization]) -> Organization:
+    """The organization that `add_admin_mocker` adds Peter Parker to as admin."""
+    return await organization_factory(
+        name="ACME CO", currency="EUR", linked_organization_id="1bf8f888-d88b-8d88-8e8f-88fefa8f888"
+    )
+
+
+@pytest.fixture
+def add_admin_mocker(httpx_mock: HTTPXMock, test_settings: Settings) -> AddAdminMocker:
+    """
+    Mock, in order, the FinOps for Cloud calls that adding Peter Parker as admin of an
+    organization makes. Each call answers the given status, and the calls after a failed
+    one are not mocked. Returns the FinOps for Cloud id of the user.
+    """
+    user_id = "1bf6f063-d90b-4d45-8e7f-62fefa9f5471"
+
+    def _mock(
+        organization: Organization,
+        *,
+        email: str = "peter.parker@spiderman.com",
+        user_exists: bool = True,
+        create_user_status: int = 201,
+        employee_status: int = 201,
+        admin_role_status: int = 201,
+        reset_password_status: int = 201,
+    ) -> str:
+        user = {"id": user_id, "email": email, "display_name": "Peter Parker"}
+        httpx_mock.add_response(
+            method="GET",
+            url=f"{test_settings.optscale_auth_api_base_url}/user_existence",
+            match_params={"email": email, "user_info": "true"},
+            match_headers={"Secret": test_settings.optscale_cluster_secret},
+            json={"exists": True, "user_info": user} if user_exists else {"exists": False},
+        )
+        if not user_exists:
+            if create_user_status >= 400:
+                httpx_mock.add_response(
+                    method="POST",
+                    url=f"{test_settings.optscale_ffc_api_base_url}/admin/users",
+                    status_code=create_user_status,
+                    text="Error",
+                )
+                return user_id
+            httpx_mock.add_response(
+                method="POST",
+                url=f"{test_settings.optscale_ffc_api_base_url}/admin/users",
+                status_code=create_user_status,
+                json=user,
+            )
+        httpx_mock.add_response(
+            method="POST",
+            url=(
+                f"{test_settings.optscale_rest_api_base_url}/organizations/"
+                f"{organization.linked_organization_id}/employees"
+            ),
+            match_json={"name": "Peter Parker", "auth_user_id": user_id},
+            status_code=employee_status,
+            text="Error" if employee_status >= 400 else "",
+        )
+        # 409: the user is already an employee of the organization, which is tolerated.
+        if employee_status >= 400 and employee_status != 409:
+            return user_id
+        httpx_mock.add_response(
+            method="POST",
+            url=f"{test_settings.optscale_auth_api_base_url}/users/{user_id}/assignment_register",
+            status_code=admin_role_status,
+            text="Error" if admin_role_status >= 400 else "",
+        )
+        if admin_role_status >= 400 or user_exists:
+            return user_id
+        httpx_mock.add_response(
+            method="POST",
+            url=f"{test_settings.optscale_rest_api_base_url}/restore_password",
+            match_json={"email": email},
+            status_code=reset_password_status,
+            text="Error" if reset_password_status >= 400 else "",
+        )
+        return user_id
+
+    return _mock

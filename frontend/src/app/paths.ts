@@ -1,3 +1,4 @@
+import { PATHS as activities } from "~features/activities/paths";
 import { PATHS as entitlements } from "~features/entitlements/paths";
 import { PATHS as organizations } from "~features/organizations/paths";
 
@@ -8,4 +9,5 @@ export const PATHS = {
   root: "/",
   entitlements,
   organizations,
+  activities,
 } as const;

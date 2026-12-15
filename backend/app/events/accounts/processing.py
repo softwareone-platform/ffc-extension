@@ -1,6 +1,8 @@
 import logging
+from contextlib import nullcontext
 from typing import Any
 
+from app.activity import system_activity_recorder
 from app.api_clients.mpt import MPTClient
 from app.db.models import ClientAccount
 from app.dependencies.db import ClientAccountRepository
@@ -49,10 +51,22 @@ class ClientAccountProcessor(EventProcessor):
         if client_account is None:
             return self.completed(f"The client account {self.object_id} does not exist.")
 
-        client_account = await self.client_account_repo.update(
-            client_account,
-            {"name": self.account["name"], "icon": self.account.get("icon")},
+        data = {"name": self.account["name"], "icon": self.account.get("icon")}
+        changed = any(getattr(client_account, field) != value for field, value in data.items())
+        # An event that changes neither field is not an activity: the update still runs,
+        # as it always did, but outside a recorder so it leaves no entry.
+        recorder = (
+            system_activity_recorder(
+                self.client_account_repo.session,
+                "client_account.updated",
+                f"Client account '{client_account.name}' ({client_account.id}) updated from "
+                "Marketplace.",
+            )
+            if changed
+            else nullcontext()
         )
+        async with recorder:
+            client_account = await self.client_account_repo.update(client_account, data)
         return self.completed(
             f"The client account {client_account.id} was updated: "
             f"name={client_account.name!r}, icon={client_account.icon!r}."

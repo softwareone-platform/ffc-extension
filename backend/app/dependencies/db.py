@@ -47,11 +47,10 @@ SystemRepository = Annotated[
 DatasourceExpenseRepository = Annotated[
     handlers.DatasourceExpenseHandler, Depends(HandlerFactory(handlers.DatasourceExpenseHandler))
 ]
-AdditionalAdminRequestRepository = Annotated[
-    handlers.AdditionalAdminRequestHandler,
-    Depends(HandlerFactory(handlers.AdditionalAdminRequestHandler)),
-]
 TerminationFeedbackRepository = Annotated[
     handlers.TerminationFeedbackHandler,
     Depends(HandlerFactory(handlers.TerminationFeedbackHandler)),
+]
+ActivityLogRepository = Annotated[
+    handlers.ActivityLogHandler, Depends(HandlerFactory(handlers.ActivityLogHandler))
 ]

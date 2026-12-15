@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostData, AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostErrors, AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostResponses, CreateAccountOpsV1AccountsPostData, CreateAccountOpsV1AccountsPostErrors, CreateAccountOpsV1AccountsPostResponses, CreateEntitlementOpsV1EntitlementsPostData, CreateEntitlementOpsV1EntitlementsPostErrors, CreateEntitlementOpsV1EntitlementsPostResponses, DeleteEntitlementByIdOpsV1EntitlementsIdDeleteData, DeleteEntitlementByIdOpsV1EntitlementsIdDeleteErrors, DeleteEntitlementByIdOpsV1EntitlementsIdDeleteResponses, DeleteOrganizationByIdOpsV1OrganizationsOrganizationIdDeleteData, DeleteOrganizationByIdOpsV1OrganizationsOrganizationIdDeleteErrors, DeleteOrganizationByIdOpsV1OrganizationsOrganizationIdDeleteResponses, ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostData, ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostErrors, ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostResponses, GetAccountByIdOpsV1AccountsIdGetData, GetAccountByIdOpsV1AccountsIdGetErrors, GetAccountByIdOpsV1AccountsIdGetResponses, GetAccountsOpsV1AccountsGetData, GetAccountsOpsV1AccountsGetResponses, GetDatasourceByIdOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdGetData, GetDatasourceByIdOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdGetErrors, GetDatasourceByIdOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdGetResponses, GetDatasourcesByOrganizationIdOpsV1OrganizationsOrganizationIdDatasourcesGetData, GetDatasourcesByOrganizationIdOpsV1OrganizationsOrganizationIdDatasourcesGetErrors, GetDatasourcesByOrganizationIdOpsV1OrganizationsOrganizationIdDatasourcesGetResponses, GetEmployeesByOrganizationIdOpsV1OrganizationsOrganizationIdEmployeesGetData, GetEmployeesByOrganizationIdOpsV1OrganizationsOrganizationIdEmployeesGetErrors, GetEmployeesByOrganizationIdOpsV1OrganizationsOrganizationIdEmployeesGetResponses, GetEntitlementByIdOpsV1EntitlementsIdGetData, GetEntitlementByIdOpsV1EntitlementsIdGetErrors, GetEntitlementByIdOpsV1EntitlementsIdGetResponses, GetEntitlementsOpsV1EntitlementsGetData, GetEntitlementsOpsV1EntitlementsGetResponses, GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetData, GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetErrors, GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetResponses, GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetData, GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetErrors, GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetResponses, GetOrganizationsOpsV1OrganizationsGetData, GetOrganizationsOpsV1OrganizationsGetResponses, ListAccountUsersOpsV1AccountsIdUsersGetData, ListAccountUsersOpsV1AccountsIdUsersGetErrors, ListAccountUsersOpsV1AccountsIdUsersGetResponses, ListDatasourceExpensesOpsV1ExpensesGetData, ListDatasourceExpensesOpsV1ExpensesGetResponses, MakeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesUserIdMakeAdminPostData, MakeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesUserIdMakeAdminPostErrors, MakeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesUserIdMakeAdminPostResponses, MeOpsV1MeGetData, MeOpsV1MeGetResponses, TerminateEntitlementOpsV1EntitlementsIdTerminatePostData, TerminateEntitlementOpsV1EntitlementsIdTerminatePostErrors, TerminateEntitlementOpsV1EntitlementsIdTerminatePostResponses, UpdateAccountOpsV1AccountsIdPutData, UpdateAccountOpsV1AccountsIdPutErrors, UpdateAccountOpsV1AccountsIdPutResponses, UpdateOrganizationOpsV1OrganizationsOrganizationIdPutData, UpdateOrganizationOpsV1OrganizationsOrganizationIdPutErrors, UpdateOrganizationOpsV1OrganizationsOrganizationIdPutResponses } from './types.gen';
+import type { AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostData, AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostErrors, AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostResponses, CreateAccountOpsV1AccountsPostData, CreateAccountOpsV1AccountsPostErrors, CreateAccountOpsV1AccountsPostResponses, CreateEntitlementOpsV1EntitlementsPostData, CreateEntitlementOpsV1EntitlementsPostErrors, CreateEntitlementOpsV1EntitlementsPostResponses, DeleteEntitlementByIdOpsV1EntitlementsIdDeleteData, DeleteEntitlementByIdOpsV1EntitlementsIdDeleteErrors, DeleteEntitlementByIdOpsV1EntitlementsIdDeleteResponses, DeleteOrganizationByIdOpsV1OrganizationsOrganizationIdDeleteData, DeleteOrganizationByIdOpsV1OrganizationsOrganizationIdDeleteErrors, DeleteOrganizationByIdOpsV1OrganizationsOrganizationIdDeleteResponses, ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostData, ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostErrors, ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostResponses, GetAccountByIdOpsV1AccountsIdGetData, GetAccountByIdOpsV1AccountsIdGetErrors, GetAccountByIdOpsV1AccountsIdGetResponses, GetAccountsOpsV1AccountsGetData, GetAccountsOpsV1AccountsGetResponses, GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetData, GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetErrors, GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponses, GetActivityLogsOpsV1ActivityLogsGetData, GetActivityLogsOpsV1ActivityLogsGetResponses, GetDatasourceByIdOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdGetData, GetDatasourceByIdOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdGetErrors, GetDatasourceByIdOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdGetResponses, GetDatasourcesByOrganizationIdOpsV1OrganizationsOrganizationIdDatasourcesGetData, GetDatasourcesByOrganizationIdOpsV1OrganizationsOrganizationIdDatasourcesGetErrors, GetDatasourcesByOrganizationIdOpsV1OrganizationsOrganizationIdDatasourcesGetResponses, GetEmployeesByOrganizationIdOpsV1OrganizationsOrganizationIdEmployeesGetData, GetEmployeesByOrganizationIdOpsV1OrganizationsOrganizationIdEmployeesGetErrors, GetEmployeesByOrganizationIdOpsV1OrganizationsOrganizationIdEmployeesGetResponses, GetEntitlementByIdOpsV1EntitlementsIdGetData, GetEntitlementByIdOpsV1EntitlementsIdGetErrors, GetEntitlementByIdOpsV1EntitlementsIdGetResponses, GetEntitlementsOpsV1EntitlementsGetData, GetEntitlementsOpsV1EntitlementsGetResponses, GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetData, GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetErrors, GetEventsByOrganizationIdOpsV1OrganizationsOrganizationIdEventsGetResponses, GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetData, GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetErrors, GetOrganizationByIdOpsV1OrganizationsOrganizationIdGetResponses, GetOrganizationsOpsV1OrganizationsGetData, GetOrganizationsOpsV1OrganizationsGetResponses, ListAccountUsersOpsV1AccountsIdUsersGetData, ListAccountUsersOpsV1AccountsIdUsersGetErrors, ListAccountUsersOpsV1AccountsIdUsersGetResponses, ListDatasourceExpensesOpsV1ExpensesGetData, ListDatasourceExpensesOpsV1ExpensesGetResponses, MakeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesUserIdMakeAdminPostData, MakeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesUserIdMakeAdminPostErrors, MakeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesUserIdMakeAdminPostResponses, MeOpsV1MeGetData, MeOpsV1MeGetResponses, TerminateEntitlementOpsV1EntitlementsIdTerminatePostData, TerminateEntitlementOpsV1EntitlementsIdTerminatePostErrors, TerminateEntitlementOpsV1EntitlementsIdTerminatePostResponses, UpdateAccountOpsV1AccountsIdPutData, UpdateAccountOpsV1AccountsIdPutErrors, UpdateAccountOpsV1AccountsIdPutResponses, UpdateOrganizationOpsV1OrganizationsOrganizationIdPutData, UpdateOrganizationOpsV1OrganizationsOrganizationIdPutErrors, UpdateOrganizationOpsV1OrganizationsOrganizationIdPutResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -363,6 +363,10 @@ export const makeOrganizationUserAdminOpsV1OrganizationsOrganizationIdEmployeesU
  * If the user to be added as an admin does not exist, it will be created and added to
  * the given organization's id, and the reset flow will also be triggered
  * to allow the user to set a new password.
+ *
+ * The request is recorded in the Activity Log as one operation per organization and
+ * email: a failed request leaves the entry in progress, with a note saying what failed,
+ * and the request that succeeds completes it.
  */
 export const addAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPost = <ThrowOnError extends boolean = false>(options: Options<AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostData, ThrowOnError>) => (options.client ?? client).post<AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostResponses, AddAdditionalAdminOpsV1OrganizationsOrganizationIdAddAdminPostErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -480,5 +484,47 @@ export const listAccountUsersOpsV1AccountsIdUsersGet = <ThrowOnError extends boo
 export const meOpsV1MeGet = <ThrowOnError extends boolean = false>(options?: Options<MeOpsV1MeGetData, ThrowOnError>) => (options?.client ?? client).get<MeOpsV1MeGetResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/ops/v1/me',
+    ...options
+});
+
+/**
+ * Get Activity Logs
+ *
+ * ## Available RQL filters
+ *
+ * | Field | Operators | Order By |
+ * |-------|-----------|----------|
+ * |action|eq, ilike, in, like, ne, out|yes|
+ * |changes.object_id|eq, ilike, in, like, ne, out|yes|
+ * |changes.object_type|eq, ilike, in, like, ne, out|yes|
+ * |changes|eq, ne|no|
+ * |events.recorded.at|eq, gt, gte, lt, lte, ne|yes|
+ * |events.recorded.by.id|eq, ilike, in, like, ne, out|yes|
+ * |events.recorded.by.name|eq, ilike, in, like, ne, out|yes|
+ * |events.recorded.by.type|eq, in, ne, out|yes|
+ * |events.recorded.by|eq, ne|no|
+ * |id|eq, ilike, in, like, ne, out|yes|
+ * |message|eq, ilike, in, like, ne, out|yes|
+ * |notes.events.recorded.at|eq, gt, gte, lt, lte, ne|yes|
+ * |notes.events.recorded.by.id|eq, ilike, in, like, ne, out|yes|
+ * |notes.events.recorded.by.type|eq, in, ne, out|yes|
+ * |notes.message|eq, ilike, in, like, ne, out|yes|
+ * |notes.type|eq, in, ne, out|yes|
+ * |notes|eq, ne|no|
+ * |operation_key|eq, ilike, in, like, ne, out|yes|
+ * |status|eq, ilike, in, like, ne, out|yes|
+ */
+export const getActivityLogsOpsV1ActivityLogsGet = <ThrowOnError extends boolean = false>(options?: Options<GetActivityLogsOpsV1ActivityLogsGetData, ThrowOnError>) => (options?.client ?? client).get<GetActivityLogsOpsV1ActivityLogsGetResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/ops/v1/activity-logs',
+    ...options
+});
+
+/**
+ * Get Activity Log By Id
+ */
+export const getActivityLogByIdOpsV1ActivityLogsActivityLogIdGet = <ThrowOnError extends boolean = false>(options: Options<GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetData, ThrowOnError>) => (options.client ?? client).get<GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetResponses, GetActivityLogByIdOpsV1ActivityLogsActivityLogIdGetErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/ops/v1/activity-logs/{activity_log_id}',
     ...options
 });

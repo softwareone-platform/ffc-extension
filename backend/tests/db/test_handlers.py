@@ -1,14 +1,17 @@
 from datetime import UTC, datetime
 
 import pytest
+import sqlalchemy
 from pytest_mock import MockerFixture
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.auth.context import AuthenticationContext
+from app.db.constants import APP_ACTOR_ID
 from app.db.handlers import (
     AccountUserHandler,
+    ActivityLogHandler,
     CannotDeleteError,
     ClientAccountHandler,
     ConstraintViolationError,
@@ -16,7 +19,17 @@ from app.db.handlers import (
     NotFoundError,
     TerminationFeedbackHandler,
 )
-from app.db.models import Account, AccountUser, Base, ClientAccount, Organization, System, User
+from app.db.models import (
+    Account,
+    AccountUser,
+    ActivityLog,
+    Base,
+    ChangeRecord,
+    ClientAccount,
+    Organization,
+    System,
+    User,
+)
 from app.enums import AccountStatus, AccountUserStatus, TerminationReason, UserStatus
 from tests.db.models import (
     DeletableAuditModelForTests,
@@ -399,6 +412,107 @@ async def test_deleted_by_user_id(
     assert result.deleted_by_id == user_actor.id
 
 
+async def test_create_sets_app_actor_without_auth_context(db_session: AsyncSession) -> None:
+    """`create` attributes the object to the app actor when no auth context is set."""
+    handler = DeletableAuditModelForTestsHandler(db_session)
+
+    created = await handler.create(DeletableAuditModelForTests(name="No Context Create"))
+
+    assert created.created_by_id == APP_ACTOR_ID
+    assert created.updated_by_id == APP_ACTOR_ID
+
+
+async def test_create_sets_app_actor_with_actorless_auth_context(
+    db_session: AsyncSession, actorless_auth_context: AuthenticationContext
+) -> None:
+    """`create` attributes the object to the app actor when the auth context has no actor."""
+    handler = DeletableAuditModelForTestsHandler(db_session)
+
+    created = await handler.create(DeletableAuditModelForTests(name="Actorless Create"))
+
+    assert created.created_by_id == APP_ACTOR_ID
+    assert created.updated_by_id == APP_ACTOR_ID
+
+
+async def test_create_keeps_explicit_actor_without_auth_context(
+    db_session: AsyncSession, user_factory: ModelFactory[User]
+) -> None:
+    """`create` keeps an explicitly given creator and updater instead of the app actor."""
+    user = await user_factory()
+    handler = DeletableAuditModelForTestsHandler(db_session)
+
+    created = await handler.create(
+        DeletableAuditModelForTests(
+            name="Explicit Actor Create", created_by_id=user.id, updated_by_id=user.id
+        )
+    )
+
+    assert created.created_by_id == user.id
+    assert created.updated_by_id == user.id
+
+
+async def test_update_sets_app_actor_without_auth_context(
+    db_session: AsyncSession, user_factory: ModelFactory[User]
+) -> None:
+    """`update` sets `updated_by` to the app actor when no auth context is set."""
+    user = await user_factory()
+    handler = DeletableAuditModelForTestsHandler(db_session)
+    obj = await handler.create(
+        DeletableAuditModelForTests(
+            name="No Context Update", created_by_id=user.id, updated_by_id=user.id
+        )
+    )
+
+    updated = await handler.update(obj, {"name": "No Context Update Renamed"})
+
+    assert updated.updated_by_id == APP_ACTOR_ID
+    assert updated.created_by_id == user.id
+
+
+async def test_update_sets_app_actor_with_actorless_auth_context(
+    db_session: AsyncSession,
+    user_factory: ModelFactory[User],
+    actorless_auth_context: AuthenticationContext,
+) -> None:
+    """`update` sets `updated_by` to the app actor when the auth context has no actor."""
+    user = await user_factory()
+    handler = DeletableAuditModelForTestsHandler(db_session)
+    obj = await handler.create(
+        DeletableAuditModelForTests(
+            name="Actorless Update", created_by_id=user.id, updated_by_id=user.id
+        )
+    )
+
+    updated = await handler.update(obj, {"name": "Actorless Update Renamed"})
+
+    assert updated.updated_by_id == APP_ACTOR_ID
+    assert updated.created_by_id == user.id
+
+
+async def test_delete_sets_app_actor_without_auth_context(db_session: AsyncSession) -> None:
+    """`delete` sets `deleted_by` to the app actor when no auth context is set."""
+    handler = DeletableAuditModelForTestsHandler(db_session)
+    obj = await handler.create(DeletableAuditModelForTests(name="No Context Delete"))
+
+    deleted = await handler.delete(obj)
+
+    assert deleted.status == DeletableModelStatus.DELETED
+    assert deleted.deleted_by_id == APP_ACTOR_ID
+
+
+async def test_delete_sets_app_actor_with_actorless_auth_context(
+    db_session: AsyncSession, actorless_auth_context: AuthenticationContext
+) -> None:
+    """`delete` sets `deleted_by` to the app actor when the auth context has no actor."""
+    handler = DeletableAuditModelForTestsHandler(db_session)
+    obj = await handler.create(DeletableAuditModelForTests(name="Actorless Delete"))
+
+    deleted = await handler.delete(obj)
+
+    assert deleted.status == DeletableModelStatus.DELETED
+    assert deleted.deleted_by_id == APP_ACTOR_ID
+
+
 async def test_termination_feedback_upsert_for_organization_creates(
     db_session: AsyncSession,
     organization_factory: ModelFactory[Organization],
@@ -539,3 +653,67 @@ async def test_client_account_external_id_unique_for_non_deleted(
 
     with pytest.raises(IntegrityError, match="ix_client_accounts_external_id_for_non_deleted"):
         await client_account_factory(external_id="ACC-1234-5678")
+
+
+async def test_activity_log_handler_get_with_changes_loads_actor_and_changes(
+    db_session: AsyncSession, ffc_extension: System
+) -> None:
+    """`ActivityLogHandler.get_with_changes()` returns the entry with actor and changes loaded."""
+    handler = ActivityLogHandler(db_session)
+    created = await handler.create(
+        ActivityLog(
+            recorded_by=ffc_extension,
+            action="organization.updated",
+            message="Renamed",
+            changes=[
+                ChangeRecord(
+                    object_type="organizations",
+                    object_id="FORG-1234-5678",
+                    before={"name": "Old"},
+                    after={"name": "New"},
+                )
+            ],
+        )
+    )
+    db_session.expunge_all()
+
+    fetched = await handler.get_with_changes(created.id)
+
+    assert fetched.id.startswith(ActivityLog.PK_PREFIX)
+    assert fetched.recorded_by.id == ffc_extension.id
+    assert [change.object_id for change in fetched.changes] == ["FORG-1234-5678"]
+    assert fetched.changes[0].before == {"name": "Old"}
+    assert fetched.changes[0].after == {"name": "New"}
+
+
+async def test_activity_log_handler_get_with_changes_raises_when_missing(
+    db_session: AsyncSession,
+) -> None:
+    """`ActivityLogHandler.get_with_changes()` raises `NotFoundError` for an unknown id."""
+    handler = ActivityLogHandler(db_session)
+
+    with pytest.raises(NotFoundError):
+        await handler.get_with_changes("FLOG-0000-0000-0000")
+
+
+async def test_activity_log_handler_query_db_loads_actor_but_not_changes(
+    db_session: AsyncSession, ffc_extension: System
+) -> None:
+    """`ActivityLogHandler.query_db()` eagerly loads `recorded_by` and leaves `changes` unloaded."""
+    handler = ActivityLogHandler(db_session)
+    for index in range(2):
+        await handler.create(
+            ActivityLog(
+                recorded_by=ffc_extension,
+                action="organization.updated",
+                message=f"Entry {index}",
+                changes=[ChangeRecord(object_type="organizations", object_id=f"FORG-{index}")],
+            )
+        )
+    db_session.expunge_all()
+
+    entries = await handler.query_db(order_by=[ActivityLog.message])
+
+    assert [entry.message for entry in entries] == ["Entry 0", "Entry 1"]
+    assert all(entry.recorded_by.id == ffc_extension.id for entry in entries)
+    assert all("changes" in sqlalchemy.inspect(entry).unloaded for entry in entries)

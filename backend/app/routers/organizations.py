@@ -9,19 +9,17 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi_pagination import create_page
 from sqlalchemy import Select
 
+from app.activity import ActivityOperation, activity_recorder
 from app.api_clients.optscale import UserDoesNotExist
-from app.db.handlers import ConstraintViolationError, NotFoundError
-from app.db.models import AdditionalAdminRequest, Organization
+from app.db.handlers import ConstraintViolationError, NotFoundError, OrganizationHandler
+from app.db.models import Organization
 from app.dependencies.api_clients import (
     FFCAPIClient,
     OptscaleAuthClient,
     OptscaleClient,
 )
 from app.dependencies.auth import AuthorizedAccountTypes
-from app.dependencies.db import (
-    AdditionalAdminRequestRepository,
-    OrganizationRepository,
-)
+from app.dependencies.db import DBSession, OrganizationRepository
 from app.dependencies.path import OrganizationId
 from app.enums import AccountType, OrganizationStatus
 from app.openapi import examples
@@ -31,7 +29,6 @@ from app.schemas.core import convert_model_to_schema
 from app.schemas.employees import EmployeeRead
 from app.schemas.organizations import (
     AdditionalAdminRequestCreate,
-    AdditionalAdminRequestRead,
     DatasourceDetailRead,
     DatasourceForceReimport,
     DatasourceRead,
@@ -199,22 +196,48 @@ async def force_reimport_datasource(
     organization: Annotated[Organization, Depends(fetch_organization_or_404)],
     datasource_id: UUID,
     optscale_client: OptscaleClient,
+    ffc_api_client: FFCAPIClient,
+    db_session: DBSession,
     data: DatasourceForceReimport | None = None,
 ):
     validate_linked_organization_id(organization)
     # Optscale expects the import timestamps as seconds since the epoch.
     last_import_at = data.last_import_at_timestamp if data is not None else 0
-    with wrap_http_error_in_502(
-        f"Error scheduling import of cloud account with ID {datasource_id}"
+    datasource = None
+    with wrap_http_error_in_502(f"Error fetching datasource with ID {datasource_id}"):
+        try:
+            response = await ffc_api_client.fetch_datasource_for_organization(
+                organization_id=organization.linked_organization_id,  # ty: ignore[invalid-argument-type]
+                datasource_id=datasource_id,
+            )
+            datasource = response.json()
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code != httpx.codes.NOT_FOUND:
+                raise
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Datasource with ID `{datasource_id}` wasn't found.",
+            ) from e
+
+    async with activity_recorder(
+        db_session,
+        "organization.datasource_reimported",
+        (
+            f"Datasource '{datasource['name']}' ({datasource['account_id']}) re-import triggered "
+            f"for organization '{organization.name}' ({organization.id})."
+        ),
     ):
-        await optscale_client.update_datasource(
-            datasource_id=datasource_id,
-            payload={
-                "last_import_at": last_import_at,
-                "last_import_modified_at": last_import_at,
-            },
-        )
-        await optscale_client.force_reimport_datasource(datasource_id)
+        with wrap_http_error_in_502(
+            f"Error scheduling import of cloud account with ID {datasource_id}"
+        ):
+            await optscale_client.update_datasource(
+                datasource_id=datasource_id,
+                payload={
+                    "last_import_at": last_import_at,
+                    "last_import_modified_at": last_import_at,
+                },
+            )
+            await optscale_client.force_reimport_datasource(datasource_id)
 
 
 @router.get(
@@ -295,16 +318,27 @@ async def make_organization_user_admin(
     user_id: UUID,
     optscale_auth_client: OptscaleAuthClient,
     optscale_client: OptscaleClient,
+    db_session: DBSession,
 ):
-    with wrap_http_error_in_502("Error making employee admin in FinOps for Cloud"):
+    user = None
+    with wrap_http_error_in_502("Error fetching employee from FinOps for Cloud"):
         # check user exists in optscale
         response = await optscale_client.fetch_user_by_id(user_id)
         user = response.json()
-        # assign admin role of current organization to the user
-        await optscale_auth_client.make_user_admin(
-            organization.linked_organization_id,  # type: ignore
-            user["auth_user_id"],
-        )
+    with wrap_http_error_in_502("Error making employee admin in FinOps for Cloud"):
+        async with activity_recorder(
+            db_session,
+            "user.promoted_to_admin",
+            (
+                f"User '{user['name']}' ({user_id}) promoted to admin for the "
+                f"organization '{organization.name}' ({organization.id})."
+            ),
+        ):
+            # assign admin role of current organization to the user
+            await optscale_auth_client.make_user_admin(
+                organization.linked_organization_id,  # type: ignore
+                user["auth_user_id"],
+            )
 
 
 @router.put(
@@ -326,8 +360,23 @@ async def update_organization(
     db_organization: Annotated[Organization, Depends(fetch_organization_or_404)],
     organization_repo: OrganizationRepository,
     optscale_client: OptscaleClient,
+    db_session: DBSession,
     data: OrganizationUpdate,
 ):
+    async with activity_recorder(
+        db_session,
+        "organization.updated",
+        f"Organization '{db_organization.name}' ({db_organization.id}) updated.",
+    ):
+        return await _update_organization(db_organization, organization_repo, optscale_client, data)
+
+
+async def _update_organization(
+    db_organization: Organization,
+    organization_repo: OrganizationHandler,
+    optscale_client: OptscaleClient,
+    data: OrganizationUpdate,
+) -> OrganizationRead:
     original_external_id = db_organization.operations_external_id
     external_id_changed = (
         data.operations_external_id is not None
@@ -400,6 +449,7 @@ async def delete_organization_by_id(
     db_organization: Annotated[Organization, Depends(fetch_organization_or_404)],
     organization_repo: OrganizationRepository,
     optscale_client: OptscaleClient,
+    db_session: DBSession,
 ):
     if db_organization.status == OrganizationStatus.DELETED:
         raise HTTPException(
@@ -430,13 +480,17 @@ async def delete_organization_by_id(
         await optscale_client.delete_organization(
             organization_id=db_organization.linked_organization_id,  # type: ignore
         )
-
-    await organization_repo.delete(db_organization)
+    async with activity_recorder(
+        db_session,
+        "organization.deleted",
+        f"Organization '{db_organization.name}' ({db_organization.id}) deleted.",
+    ):
+        await organization_repo.delete(db_organization)
 
 
 @router.post(
     "/{organization_id}/add-admin",
-    status_code=status.HTTP_200_OK,
+    status_code=status.HTTP_204_NO_CONTENT,
     dependencies=[Depends(AuthorizedAccountTypes(AccountType.ADMIN))],
 )
 async def add_additional_admin(
@@ -444,14 +498,18 @@ async def add_additional_admin(
     optscale_client: OptscaleClient,
     optscale_auth_client: OptscaleAuthClient,
     ffc_api_client: FFCAPIClient,
-    additional_admin_repo: AdditionalAdminRequestRepository,
+    db_session: DBSession,
     data: AdditionalAdminRequestCreate,
-):
+) -> None:
     """
     This endpoint adds additional admins to FinOps for Cloud.
     If the user to be added as an admin does not exist, it will be created and added to
     the given organization's id, and the reset flow will also be triggered
     to allow the user to set a new password.
+
+    The request is recorded in the Activity Log as one operation per organization and
+    email: a failed request leaves the entry in progress, with a note saying what failed,
+    and the request that succeeds completes it.
     """
     new_user_created = False
     if db_organization.status == OrganizationStatus.DELETED:
@@ -459,58 +517,86 @@ async def add_additional_admin(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot add administrator: organization {db_organization.name} is deleted.",
         )
-    # fetch user by email
-    with wrap_http_error_in_502("Error checking or creating user in FinOps for Cloud"):
-        try:
-            response = await optscale_auth_client.get_existing_user_info(data.email)
-            user_data = response.json()["user_info"]
-        except UserDoesNotExist:
-            response = await ffc_api_client.create_user(
-                email=data.email,
-                display_name=data.display_name,
-                password=secrets.token_urlsafe(128),
+    # Durable: a failed request rolls back, but the entry and its notes must stay to show
+    # what was left behind in FinOps for Cloud.
+    operation = ActivityOperation(
+        db_session,
+        key=f"add-admin:{db_organization.id}:{data.email.lower()}",
+        action="organization.admin_added",
+        message=(
+            f"Adding '{data.display_name}' ({data.email}) as admin of '{db_organization.name}'."
+        ),
+        durable=True,
+    )
+    async with operation.attempt():
+        # fetch user by email
+        with wrap_http_error_in_502("Error checking or creating user in FinOps for Cloud"):
+            try:
+                response = await optscale_auth_client.get_existing_user_info(data.email)
+                user_data = response.json()["user_info"]
+            except UserDoesNotExist:
+                response = await ffc_api_client.create_user(
+                    email=data.email,
+                    display_name=data.display_name,
+                    password=secrets.token_urlsafe(128),
+                )
+
+                logger.info(f"User {data.display_name} - {data.email} created in FinOps for Cloud.")
+                new_user_created = True
+                user_data = response.json()
+        user_id = user_data["id"]
+        linked_organization_id = db_organization.linked_organization_id
+        if new_user_created:
+            await operation.note(f"FinOps for Cloud user {user_id} ({data.email}) created.")
+        else:
+            await operation.note(f"FinOps for Cloud user {user_id} ({data.email}) already exists.")
+
+        with wrap_http_error_in_502(
+            f"Error Adding Employee {data.display_name} "
+            f"to FinOps for Cloud Organization {db_organization.name}."
+        ):
+            response = await optscale_client.create_org_employee(
+                organization_id=linked_organization_id,  # type: ignore
+                user_id=user_id,
+                name=data.display_name,
+            )
+        if response.status_code == httpx.codes.CONFLICT:
+            await operation.note(
+                f"User {user_id} is already an employee of FinOps for Cloud organization "
+                f"{linked_organization_id}."
+            )
+        else:
+            await operation.note(
+                f"User {user_id} added as employee of FinOps for Cloud organization "
+                f"{linked_organization_id}."
             )
 
-            logger.info(f"User {data.display_name} - {data.email} created in FinOps for Cloud.")
-            new_user_created = True
-            user_data = response.json()
-
-    with wrap_http_error_in_502(
-        f"Error Adding Employee {data.display_name} "
-        f"to FinOps for Cloud Organization {db_organization.name}."
-    ):
-        await optscale_client.create_org_employee(
-            organization_id=db_organization.linked_organization_id,  # type: ignore
-            user_id=user_data["id"],
-            name=data.display_name,
-        )
-
-    with wrap_http_error_in_502(
-        f"Error Promoting User {data.display_name} "
-        f"to Admin in FinOps for Cloud {db_organization.name}."
-    ):
-        # promote the new user to admin
-        await optscale_auth_client.make_user_admin(
-            organization_id=db_organization.linked_organization_id,  # type: ignore
-            user_id=user_data["id"],
-        )
-    if new_user_created:
-        # start the reset password processes for the new created user
         with wrap_http_error_in_502(
-            "Error resetting the password for employee in FinOps for Cloud"
+            f"Error Promoting User {data.display_name} "
+            f"to Admin in FinOps for Cloud {db_organization.name}."
         ):
-            await optscale_client.reset_password(data.email)
+            # promote the new user to admin
+            await optscale_auth_client.make_user_admin(
+                organization_id=linked_organization_id,  # type: ignore
+                user_id=user_id,
+            )
+        await operation.note(
+            f"User {user_id} made admin of FinOps for Cloud organization {linked_organization_id}."
+        )
 
-    logger.info(
-        f"The user {data.display_name} - {data.email} has been successfully added as "
-        f"admin to the organization {db_organization.id} ."
-    )
+        if new_user_created:
+            # start the reset password processes for the new created user
+            with wrap_http_error_in_502(
+                "Error resetting the password for employee in FinOps for Cloud"
+            ):
+                await optscale_client.reset_password(data.email)
+            await operation.note(f"Password reset email sent to {data.email}.")
 
-    user_admin_data = AdditionalAdminRequest(
-        email=data.email,
-        display_name=data.display_name,
-        notes=data.notes,
-        organization_id=db_organization.id,
-    )
-    additional_admin = await additional_admin_repo.create(user_admin_data)
-    return convert_model_to_schema(AdditionalAdminRequestRead, additional_admin)
+        logger.info(
+            f"The user {data.display_name} - {data.email} has been successfully added as "
+            f"admin to the organization {db_organization.id} ."
+        )
+        await operation.complete(
+            f"'{data.display_name}' ({data.email}) added as admin of "
+            f"'{db_organization.name}' ({db_organization.id}). Reason: {data.notes}"
+        )

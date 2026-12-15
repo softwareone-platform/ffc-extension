@@ -26,16 +26,18 @@ from app.commands.sync_subscriptions import (
     sync_subscription,
 )
 from app.conf import Settings
+from app.db.constants import APP_ACTOR_ID
 from app.db.handlers import EntitlementHandler
 from app.db.models import Account, CloudProvider, Entitlement
 from app.enums import AccountStatus, AccountType, EntitlementStatus
-from app.events.subscriptions.constants import (
+from app.notifications import ColumnHeader
+from app.services.constants import (
     ACTIVE_SUBSCRIPTION_STATUS,
     EXPIRED_SUBSCRIPTION_STATUS,
     TERMINATED_SUBSCRIPTION_STATUS,
 )
-from app.notifications import ColumnHeader
 from tests.types import (
+    ActivityLogFetcher,
     ModelFactory,
     MPTSubscriptionFactory,
     SubscriptionMocker,
@@ -1002,3 +1004,177 @@ async def test_sync_page_stores_the_entitlement_and_provider_with_their_pk_prefi
     assert stored.datasource_id == matching_id
     assert provider.id.startswith(f"{CloudProvider.PK_PREFIX}-")
     assert re.fullmatch(CloudProvider.build_id_regex(), provider.id)
+
+
+# -- activity log --
+
+
+async def test_sync_subscription_records_the_created_entitlement(
+    mpt_client: MPTClient,
+    entitlement_handler: EntitlementHandler,
+    subscription_account: Account,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    db_session: AsyncSession,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """The job records a created entitlement with the same action and message as the
+    subscription event, done by the application."""
+    subscription = mpt_subscription_factory()
+
+    await sync_subscription(mpt_client, entitlement_handler, subscription_account, subscription, [])
+
+    (created,) = await get_entitlements(db_session, subscription_account)
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.created"
+    assert entry.message == (
+        f"Entitlement '{subscription['name']}' ({created.id}) created for subscription "
+        f"{SUBSCRIPTION_ID} of '{subscription_account.name}' ({subscription_account.id}), "
+        f"datasource {DATASOURCE_ID}."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [(change.object_type, change.object_id) for change in entry.changes] == [
+        ("entitlements", created.id)
+    ]
+
+
+async def test_sync_subscription_records_one_activity_per_ended_entitlement(
+    mpt_client: MPTClient,
+    entitlement_handler: EntitlementHandler,
+    subscription_account: Account,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_live_subscription_lookup: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """An ended subscription writes one entry per entitlement: deleted for the one never
+    redeemed, terminated for the one in use, each with that entitlement's change record."""
+    new_ent = await entitlement_factory(
+        name="Unredeemed",
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        affiliate_external_id=SUBSCRIPTION_ID,
+        status=EntitlementStatus.NEW,
+    )
+    active_ent = await entitlement_factory(
+        name="In use",
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        affiliate_external_id=SUBSCRIPTION_ID,
+        status=EntitlementStatus.ACTIVE,
+    )
+    subscription = mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS)
+    mock_live_subscription_lookup([])
+
+    await sync_subscription(
+        mpt_client, entitlement_handler, subscription_account, subscription, [new_ent, active_ent]
+    )
+
+    entries = {entry.action: entry for entry in await fetch_activity_logs()}
+    assert set(entries) == {"entitlement.deleted", "entitlement.terminated"}
+    assert entries["entitlement.deleted"].message == (
+        f"Entitlement 'Unredeemed' ({new_ent.id}) deleted: subscription {SUBSCRIPTION_ID} "
+        "ended and it was never redeemed."
+    )
+    assert entries["entitlement.terminated"].message == (
+        f"Entitlement 'In use' ({active_ent.id}) terminated: subscription {SUBSCRIPTION_ID} ended."
+    )
+    for action, entitlement in (
+        ("entitlement.deleted", new_ent),
+        ("entitlement.terminated", active_ent),
+    ):
+        assert entries[action].recorded_by_id == APP_ACTOR_ID
+        assert [change.object_id for change in entries[action].changes] == [entitlement.id]
+
+
+async def test_sync_subscription_records_the_moved_entitlement(
+    mpt_client: MPTClient,
+    entitlement_handler: EntitlementHandler,
+    subscription_account: Account,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    mock_live_subscription_lookup: SubscriptionMocker,
+    entitlement_factory: ModelFactory[Entitlement],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """The job records a moved entitlement with the same action and message as the event."""
+    entitlement = await entitlement_factory(
+        name="Moved",
+        owner=subscription_account,
+        datasource_id=DATASOURCE_ID,
+        affiliate_external_id=SUBSCRIPTION_ID,
+    )
+    subscription = mpt_subscription_factory(status=TERMINATED_SUBSCRIPTION_STATUS)
+    mock_live_subscription_lookup([mpt_subscription_factory(subscription_id=REPLACEMENT_ID)])
+
+    await sync_subscription(
+        mpt_client, entitlement_handler, subscription_account, subscription, [entitlement]
+    )
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.moved"
+    assert entry.message == (
+        f"Entitlement 'Moved' ({entitlement.id}) moved from subscription {SUBSCRIPTION_ID} "
+        f"to {REPLACEMENT_ID}."
+    )
+    assert entry.recorded_by_id == APP_ACTOR_ID
+    assert [change.object_id for change in entry.changes] == [entitlement.id]
+
+
+async def test_sync_page_records_only_the_subscriptions_that_change_something(
+    mpt_client: MPTClient,
+    mock_subscriptions_api: SubscriptionsPageMocker,
+    subscription_account: Account,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    entitlement_factory: ModelFactory[Entitlement],
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A committed page writes an entry for the subscription that got an entitlement and
+    none for the one already in sync or the ended one with nothing bound."""
+    await entitlement_factory(
+        owner=subscription_account, datasource_id=DATASOURCE_ID, status=EntitlementStatus.ACTIVE
+    )
+    in_sync = mpt_subscription_factory()
+    missing = mpt_subscription_factory(subscription_id="SUB-0000-0001", datasource_id="ds0000001")
+    ended = mpt_subscription_factory(
+        subscription_id="SUB-0000-0002",
+        datasource_id="ds0000002",
+        status=TERMINATED_SUBSCRIPTION_STATUS,
+    )
+    mock_subscriptions_api([in_sync, missing, ended])
+
+    await sync_page(
+        mpt_client,
+        "and(...)",
+        offset=0,
+        page_size=50,
+        account_id=subscription_account.id,
+        dry_run=False,
+        semaphore=asyncio.Semaphore(1),
+    )
+
+    (entry,) = await fetch_activity_logs()
+    assert entry.action == "entitlement.created"
+    assert "for subscription SUB-0000-0001 of" in entry.message
+
+
+async def test_sync_page_dry_run_records_no_activity(
+    mpt_client: MPTClient,
+    mock_subscriptions_api: SubscriptionsPageMocker,
+    subscription_account: Account,
+    mpt_subscription_factory: MPTSubscriptionFactory,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """A dry run reports the entitlement it would create and leaves no entry."""
+    mock_subscriptions_api([mpt_subscription_factory()])
+
+    results = await sync_page(
+        mpt_client,
+        "and(...)",
+        offset=0,
+        page_size=50,
+        account_id=subscription_account.id,
+        dry_run=True,
+        semaphore=asyncio.Semaphore(1),
+    )
+
+    assert len(results) == 1
+    assert await fetch_activity_logs() == []

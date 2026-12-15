@@ -5,6 +5,7 @@ import enum
 class ActorType(enum.StrEnum):
     USER = "user"
     SYSTEM = "system"
+    APP = "app"
 
 
 @enum.unique
@@ -137,3 +138,16 @@ class TagType(enum.StrEnum):
     USER = "user"
     ORGANIZATION = "organization"
     DATA_SOURCE = "data_source"
+
+
+@enum.unique
+class ActivityStatus(enum.StrEnum):
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    ABANDONED = "abandoned"
+
+
+@enum.unique
+class NoteType(enum.StrEnum):
+    INFO = "info"
+    ERROR = "error"
