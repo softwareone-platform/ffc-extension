@@ -53,12 +53,25 @@ describe("ActivityNotes", () => {
 
     render(<ActivityNotes activity={makeActivity({ notes })} />);
 
-    expect(latestListConfig().inputData).toBe(notes);
+    expect(latestListConfig().inputData).toEqual(notes);
     expect(latestListConfig().columns.map(({ name }) => name)).toEqual([
       "recorded_at",
       "recorded_by",
       "message",
     ]);
+  });
+
+  it("feeds the notes into the list from oldest to newest", () => {
+    const newest = makeActivityNote({
+      events: { recorded: { at: "2026-03-01T10:00:00Z", by: null } },
+    });
+    const oldest = makeActivityNote({
+      events: { recorded: { at: "2026-01-01T10:00:00Z", by: null } },
+    });
+
+    render(<ActivityNotes activity={makeActivity({ notes: [newest, oldest] })} />);
+
+    expect(latestListConfig().inputData).toEqual([oldest, newest]);
   });
 
   it("renders the list headless and without filters or selection", () => {
