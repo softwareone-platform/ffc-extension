@@ -1,6 +1,5 @@
 import logging
 from collections.abc import Generator
-from typing import Any
 from uuid import UUID
 
 import httpx
@@ -108,18 +107,6 @@ class OptscaleClient(BaseAPIClient):
         response.raise_for_status()
         return response
 
-    async def update_datasource(
-        self,
-        datasource_id: UUID | str,
-        payload: dict[str, Any],
-    ) -> httpx.Response:
-        response = await self.httpx_client.patch(
-            f"/cloud_accounts/{datasource_id}",
-            json=payload,
-        )
-        response.raise_for_status()
-        return response
-
     async def fetch_user_by_id(self, user_id: UUID | str) -> httpx.Response:
         response = await self.httpx_client.get(
             f"/employees/{user_id}?roles=true",
@@ -163,12 +150,22 @@ class OptscaleClient(BaseAPIClient):
         response.raise_for_status()
         return response
 
-    async def force_reimport_datasource(self, datasource_id: UUID | str):
+    async def force_reimport_datasource(
+        self,
+        datasource_id: UUID | str,
+        import_from: int,
+    ) -> httpx.Response:
+        """
+        Schedule a reimport of the datasource's expenses starting from `import_from`,
+        given as seconds since the epoch.
+        """
         response = await self.httpx_client.post(
             "/schedule_imports",
             json={
                 "cloud_account_id": str(datasource_id),
                 "priority": 5,
+                "reimport": True,
+                "import_from": import_from,
             },
         )
         response.raise_for_status()

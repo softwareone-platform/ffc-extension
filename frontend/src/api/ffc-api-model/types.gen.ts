@@ -1566,11 +1566,11 @@ export type DatasourceExpenseRead = {
  */
 export type DatasourceForceReimport = {
     /**
-     * Last Import At
+     * Import From
      *
-     * Date, in ISO format, to set as the datasource's last import timestamp before scheduling the reimport. When omitted it defaults to the epoch (0), which reimports all the available expenses.
+     * Date, in ISO format, from which the datasource's expenses are reimported. When omitted it defaults to the 1st day of the month three months before the current one (UTC).
      */
-    last_import_at?: string | null;
+    import_from?: string | null;
 };
 
 /**
@@ -7536,11 +7536,11 @@ export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDa
      */
     body?: {
         /**
-         * Last Import At
+         * Import From
          *
-         * Date, in ISO format, to set as the datasource's last import timestamp before scheduling the reimport. When omitted it defaults to the epoch (0), which reimports all the available expenses.
+         * Date, in ISO format, from which the datasource's expenses are reimported. When omitted it defaults to the 1st day of the month three months before the current one (UTC).
          */
-        last_import_at?: string | null;
+        import_from?: string | null;
     } | null;
     path: {
         /**
@@ -7557,6 +7557,10 @@ export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDa
 };
 
 export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostErrors = {
+    /**
+     * The organization has no linked FinOps for Cloud organization, or another import is already scheduled or in progress for the datasource
+     */
+    400: unknown;
     /**
      * HTTPValidationError
      *
