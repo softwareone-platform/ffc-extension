@@ -23,8 +23,8 @@ function primeController(overrides: Partial<Controller> = {}): Controller {
     isPending: false,
     error: null,
     reset: jest.fn(),
-    lastImportAt: undefined,
-    setLastImportAt: jest.fn(),
+    importFrom: undefined,
+    setImportFrom: jest.fn(),
     ...overrides,
   };
   mockUseForceImportController.mockReturnValue(controller);
@@ -120,8 +120,8 @@ describe("DataSourceForceImportModal", () => {
 
   describe("Modal / DatePicker wiring", () => {
     it("reflects the controller state in the modal and date picker", () => {
-      const lastImportAt = new Date("2026-01-15T00:00:00Z");
-      primeController({ isPending: true, lastImportAt });
+      const importFrom = new Date("2026-01-15T00:00:00Z");
+      primeController({ isPending: true, importFrom });
       renderModal({ datasource, organizationId, className: "force-import-modal" });
 
       const modalProps = mockModal.mock.lastCall![0];
@@ -133,7 +133,7 @@ describe("DataSourceForceImportModal", () => {
         isSubmitting: true,
       });
       expect(datePickerProps).toMatchObject({
-        value: lastImportAt,
+        value: importFrom,
         isDisabled: true,
       });
     });
@@ -147,7 +147,7 @@ describe("DataSourceForceImportModal", () => {
       mockDatePicker.mock.lastCall![0].onChange!(picked);
 
       expect(controller.cancel).toHaveBeenCalledTimes(1);
-      expect(controller.setLastImportAt).toHaveBeenCalledWith(picked);
+      expect(controller.setImportFrom).toHaveBeenCalledWith(picked);
     });
   });
 

@@ -4,6 +4,7 @@ from decimal import Decimal
 from typing import Annotated, Any
 
 import pycountry
+from dateutil.relativedelta import relativedelta
 from pydantic import ConfigDict, Field, computed_field, field_validator, model_validator
 
 from app.enums import (
@@ -315,26 +316,32 @@ class DatasourceDetailRead(DatasourceRead):
 
 
 class DatasourceForceReimport(BaseSchema):
-    last_import_at: Annotated[
+    import_from: Annotated[
         date | None,
         Field(
             default=None,
             examples=["2026-09-01"],
             description=(
-                "Date, in ISO format, to set as the datasource's last import timestamp before "
-                "scheduling the reimport. When omitted it defaults to the epoch (0), which "
-                "reimports all the available expenses."
+                "Date, in ISO format, from which the datasource's expenses are reimported. "
+                "When omitted it defaults to the 1st day of the month three months before "
+                "the current one (UTC)."
             ),
         ),
     ] = None
 
     @property
-    def last_import_at_timestamp(self) -> int:
-        """`last_import_at` as seconds since the epoch at UTC midnight, or 0 when not provided."""
-        if self.last_import_at is None:
-            return 0
+    def import_from_timestamp(self) -> int:
+        """
+        The date to reimport from, as seconds since the epoch at UTC midnight.
 
-        return int(datetime.combine(self.last_import_at, time.min, tzinfo=UTC).timestamp())
+        Defaults to the 1st day of the month three months before the current one,
+        e.g. 2026-09-01 for a request made on 2026-12-16.
+        """
+        import_from = self.import_from
+        if import_from is None:
+            import_from = datetime.now(UTC).date() - relativedelta(months=3, day=1)
+
+        return int(datetime.combine(import_from, time.min, tzinfo=UTC).timestamp())
 
 
 class OrganizationEventRead(BaseSchema):

@@ -1,7 +1,7 @@
 import logging
 import secrets
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 import httpx
@@ -94,6 +94,35 @@ async def fetch_organization_or_404(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
         ) from e
+
+
+async def fetch_datasource_or_404(
+    ffc_api_client: FFCAPIClient,
+    linked_organization_id: str,
+    datasource_id: UUID,
+) -> dict[str, Any]:
+    """
+    Fetches a datasource of the given FinOps for Cloud organization.
+
+    The FFC API answers 404 both when the datasource doesn't exist and when it belongs to
+    another organization: both are reported as a 404 of the extension, any other FFC API
+    error as a 502.
+    """
+    with wrap_http_error_in_502(f"Error fetching datasource with ID {datasource_id}"):
+        try:
+            response = await ffc_api_client.fetch_datasource_for_organization(
+                organization_id=linked_organization_id,
+                datasource_id=datasource_id,
+            )
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code != httpx.codes.NOT_FOUND:
+                raise
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Datasource with ID `{datasource_id}` wasn't found.",
+            ) from e
+
+    return response.json()
 
 
 @router.get(
@@ -190,6 +219,24 @@ async def get_datasource_by_id(
 @router.post(
     "/{organization_id}/datasources/{datasource_id}/force-reimport",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        400: {
+            "description": (
+                "The organization has no linked FinOps for Cloud organization, or another "
+                "import is already scheduled or in progress for the datasource"
+            ),
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": (
+                            "Another import is already scheduled or in progress "
+                            "for this datasource."
+                        )
+                    },
+                }
+            },
+        },
+    },
     dependencies=[Depends(AuthorizedAccountTypes(AccountType.ADMIN))],
 )
 async def force_reimport_datasource(
@@ -200,24 +247,11 @@ async def force_reimport_datasource(
     db_session: DBSession,
     data: DatasourceForceReimport | None = None,
 ):
-    validate_linked_organization_id(organization)
-    # Optscale expects the import timestamps as seconds since the epoch.
-    last_import_at = data.last_import_at_timestamp if data is not None else 0
-    datasource = None
-    with wrap_http_error_in_502(f"Error fetching datasource with ID {datasource_id}"):
-        try:
-            response = await ffc_api_client.fetch_datasource_for_organization(
-                organization_id=organization.linked_organization_id,  # ty: ignore[invalid-argument-type]
-                datasource_id=datasource_id,
-            )
-            datasource = response.json()
-        except httpx.HTTPStatusError as e:
-            if e.response.status_code != httpx.codes.NOT_FOUND:
-                raise
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Datasource with ID `{datasource_id}` wasn't found.",
-            ) from e
+    linked_organization_id = validate_linked_organization_id(organization)
+    import_from = (data or DatasourceForceReimport()).import_from_timestamp
+    datasource = await fetch_datasource_or_404(
+        ffc_api_client, linked_organization_id, datasource_id
+    )
 
     async with activity_recorder(
         db_session,
@@ -230,14 +264,16 @@ async def force_reimport_datasource(
         with wrap_http_error_in_502(
             f"Error scheduling import of cloud account with ID {datasource_id}"
         ):
-            await optscale_client.update_datasource(
-                datasource_id=datasource_id,
-                payload={
-                    "last_import_at": last_import_at,
-                    "last_import_modified_at": last_import_at,
-                },
+            response = await optscale_client.force_reimport_datasource(
+                datasource_id, import_from=import_from
             )
-            await optscale_client.force_reimport_datasource(datasource_id)
+
+        # Optscale schedules nothing when the datasource already has an import queued or running.
+        if not response.json().get("report_imports"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Another import is already scheduled or in progress for this datasource.",
+            )
 
 
 @router.get(

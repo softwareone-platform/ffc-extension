@@ -1,6 +1,8 @@
 import uuid
+from typing import Any
 
 import pytest
+import time_machine
 from httpx import AsyncClient
 from pytest_httpx import HTTPXMock
 
@@ -12,6 +14,20 @@ from tests.types import ActivityLogFetcher, ModelFactory
 # ==========================
 # FFC API Mock responses
 # ==========================
+
+
+def schedule_imports_response_data(datasource_id: str) -> dict[str, Any]:
+    """Optscale `POST /schedule_imports` response with one import scheduled for the datasource."""
+    return {
+        "report_imports": [
+            {
+                "id": str(uuid.uuid4()),
+                "cloud_account_id": datasource_id,
+                "state": "scheduled",
+                "is_recalculation": False,
+            }
+        ]
+    }
 
 
 def ffc_api_aws_cnr_datasource_detail_response_data():
@@ -500,12 +516,26 @@ async def test_get_datasource_by_id_for_organization_with_no_organization_id(
     }
 
 
+@pytest.mark.parametrize(
+    ("now", "expected_import_from"),
+    [
+        # 2026-09-01T00:00:00Z
+        ("2026-12-16T15:30:00Z", 1788220800),
+        # 2026-11-01T00:00:00Z: three months back crosses into the previous year
+        ("2027-02-01T00:00:00Z", 1793491200),
+        # 2025-10-01T00:00:00Z: the last second of a month still counts as that month
+        ("2026-01-31T23:59:59Z", 1759276800),
+    ],
+)
 async def test_force_reimport_datasource(
     organization_factory: ModelFactory[Organization],
     test_settings: Settings,
     httpx_mock: HTTPXMock,
     admin_client: AsyncClient,
-):
+    now: str,
+    expected_import_from: int,
+) -> None:
+    """Without a date, the reimport starts on the 1st of the month three months ago (UTC)."""
     org = await organization_factory(
         linked_organization_id=str(uuid.uuid4()),
     )
@@ -517,37 +547,37 @@ async def test_force_reimport_datasource(
         json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
     )
     httpx_mock.add_response(
-        method="PATCH",
-        url=f"{test_settings.optscale_rest_api_base_url}/cloud_accounts/{datasource_id}",
-        match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
-    )
-    httpx_mock.add_response(
         method="POST",
         url=f"{test_settings.optscale_rest_api_base_url}/schedule_imports",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
+        match_json={
+            "cloud_account_id": datasource_id,
+            "priority": 5,
+            "reimport": True,
+            "import_from": expected_import_from,
+        },
+        json=schedule_imports_response_data(datasource_id),
     )
 
-    response = await admin_client.post(
-        f"/organizations/{org.id}/datasources/{datasource_id}/force-reimport",
-    )
+    with time_machine.travel(now, tick=False):
+        response = await admin_client.post(
+            f"/organizations/{org.id}/datasources/{datasource_id}/force-reimport",
+        )
 
     assert response.status_code == 204
 
 
-async def test_force_reimport_datasource_with_last_import_at(
+async def test_force_reimport_datasource_with_import_from(
     organization_factory: ModelFactory[Organization],
     test_settings: Settings,
     httpx_mock: HTTPXMock,
     admin_client: AsyncClient,
-):
+) -> None:
+    """A date sent by the UI is passed to Optscale as `import_from` at midnight UTC."""
     org = await organization_factory(
         linked_organization_id=str(uuid.uuid4()),
     )
     datasource_id = str(uuid.uuid4())
-    # 2025-09-01T00:00:00+00:00 expressed as seconds since the epoch
-    expected_timestamp = 1756684800
     httpx_mock.add_response(
         method="GET",
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
@@ -555,28 +585,59 @@ async def test_force_reimport_datasource_with_last_import_at(
         json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
     )
     httpx_mock.add_response(
-        method="PATCH",
-        url=f"{test_settings.optscale_rest_api_base_url}/cloud_accounts/{datasource_id}",
+        method="POST",
+        url=f"{test_settings.optscale_rest_api_base_url}/schedule_imports",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
         match_json={
-            "last_import_at": expected_timestamp,
-            "last_import_modified_at": expected_timestamp,
+            "cloud_account_id": datasource_id,
+            "priority": 5,
+            "reimport": True,
+            # 2025-09-01T00:00:00Z
+            "import_from": 1756684800,
         },
-        status_code=200,
+        json=schedule_imports_response_data(datasource_id),
+    )
+
+    response = await admin_client.post(
+        f"/organizations/{org.id}/datasources/{datasource_id}/force-reimport",
+        json={"import_from": "2025-09-01"},
+    )
+
+    assert response.status_code == 204
+
+
+async def test_force_reimport_datasource_already_scheduled(
+    organization_factory: ModelFactory[Organization],
+    test_settings: Settings,
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+    fetch_activity_logs: ActivityLogFetcher,
+) -> None:
+    """When Optscale schedules no import, the endpoint answers 400 and logs no activity."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
     )
     httpx_mock.add_response(
         method="POST",
         url=f"{test_settings.optscale_rest_api_base_url}/schedule_imports",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
+        json={"report_imports": []},
     )
 
     response = await admin_client.post(
         f"/organizations/{org.id}/datasources/{datasource_id}/force-reimport",
-        json={"last_import_at": "2025-09-01"},
     )
 
-    assert response.status_code == 204
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": "Another import is already scheduled or in progress for this datasource."
+    }
+    assert await fetch_activity_logs() == []
 
 
 async def test_force_reimport_datasource_no_linked_organization_id(
@@ -616,16 +677,10 @@ async def test_force_reimport_datasource_records_an_activity_log_entry(
         json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
     )
     httpx_mock.add_response(
-        method="PATCH",
-        url=f"{test_settings.optscale_rest_api_base_url}/cloud_accounts/{datasource_id}",
-        match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
-    )
-    httpx_mock.add_response(
         method="POST",
         url=f"{test_settings.optscale_rest_api_base_url}/schedule_imports",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
+        json=schedule_imports_response_data(datasource_id),
     )
 
     response = await admin_client.post(
@@ -658,12 +713,6 @@ async def test_force_reimport_datasource_records_nothing_when_optscale_fails(
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
         json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
-    )
-    httpx_mock.add_response(
-        method="PATCH",
-        url=f"{test_settings.optscale_rest_api_base_url}/cloud_accounts/{datasource_id}",
-        match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
     )
     httpx_mock.add_response(
         method="POST",
@@ -747,12 +796,6 @@ async def test_force_reimport_datasource_optscale_error(
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
         json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
-    )
-    httpx_mock.add_response(
-        method="PATCH",
-        url=f"{test_settings.optscale_rest_api_base_url}/cloud_accounts/{datasource_id}",
-        match_headers={"Secret": test_settings.optscale_cluster_secret},
-        status_code=200,
     )
     httpx_mock.add_response(
         method="POST",
