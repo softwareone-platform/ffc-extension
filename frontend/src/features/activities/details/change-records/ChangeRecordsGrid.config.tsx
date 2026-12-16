@@ -5,7 +5,6 @@ import {
   GridCellSimple,
   GridColumnDefinition,
   GridEvents,
-  GridFieldDefinition,
   GridInMemoryConfig,
   useGridInMemory,
 } from "@swo/design-system/grid";
@@ -34,28 +33,28 @@ export function useColumns(): Columns {
       {
         name: "recordedAt",
         title: tColumns("recordedAt"),
-        fields: ["recorded_at"],
+        fields: [],
         cell: (item: ChangeRecordRead) => <GridCellDateTime date={item.recorded_at} />,
         initialWidth: 250,
       },
       {
         name: "objectType",
         title: tColumns("objectType"),
-        fields: ["object_type"],
+        fields: [],
         cell: (item: ChangeRecordRead) => <GridCellSimple>{item.object_type}</GridCellSimple>,
         initialWidth: 250,
       },
       {
         name: "objectId",
         title: tColumns("objectId"),
-        fields: ["object_id"],
+        fields: [],
         cell: (item: ChangeRecordRead) => <GridCellSimple>{item.object_id}</GridCellSimple>,
         initialWidth: 250,
       },
       {
         name: "status",
         title: tColumns("status"),
-        fields: ["before", "after"],
+        fields: [],
         cell: (item: ChangeRecordRead) => (
           <GridCellSimple>
             <ChangeRecordStatus changeRecord={item} />
@@ -85,35 +84,11 @@ export function useColumns(): Columns {
   }, [tColumns, tActions]);
 }
 
-export function useFields() {
-  const tFields = useFixedT("shared:grid:fields");
-
-  return useMemo(
-    (): GridFieldDefinition[] => [
-      {
-        title: tFields("recorded_at"),
-        name: "recorded_at",
-        type: "date",
-      },
-      {
-        title: tFields("object_type"),
-        name: "object_type",
-      },
-      {
-        title: tFields("object_id"),
-        name: "object_id",
-      },
-    ],
-    [tFields],
-  );
-}
-
 export function useGridConfig(
   data: ChangeRecordRead[],
   onAction?: (action: ChangeRecordAction, item: ChangeRecordRead) => void,
 ) {
   const columns = useColumns();
-  const fields = useFields();
   const gridInfoDialogConfig = useGridInfoDialogConfiguration();
   const identity = useGridIdentity("change-records-list");
 
@@ -131,16 +106,15 @@ export function useGridConfig(
       ({
         ...identity,
         columns,
-        fields,
+        fields: [],
         isDefaultView: true,
-        defaultViewConfiguration: {
-          sort: [{ field: "recorded_at", direction: "desc" }],
-        },
+        isToHideToolbar: true,
         ...gridInfoDialogConfig,
         onEvent: onGridActionEvent,
-        isToHideFooter: data.length <= 10,
+        paging: { pageSize: data.length < 5 ? 5 : data.length },
+        isToHideFooter: true,
       }) as GridInMemoryConfig<ChangeRecordRead>,
-    [identity, columns, fields, gridInfoDialogConfig, data.length, onGridActionEvent],
+    [identity, columns, gridInfoDialogConfig, data.length, onGridActionEvent],
   );
 
   return useGridInMemory(data ?? [], config);

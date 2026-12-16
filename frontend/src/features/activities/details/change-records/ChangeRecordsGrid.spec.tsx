@@ -44,6 +44,15 @@ describe("ChangeRecordsGrid", () => {
     expect(mockGridProps).toHaveBeenCalledWith(expect.objectContaining({ id: "grid-props" }));
   });
 
+  it("feeds the change records into the grid from oldest to newest", () => {
+    const newest = makeChangeRecord({ recorded_at: "2026-03-01T10:00:00Z" });
+    const oldest = makeChangeRecord({ recorded_at: "2026-01-01T10:00:00Z" });
+
+    renderGrid(makeActivity({ changes: [newest, oldest] }));
+
+    expect(mockUseGridConfig).toHaveBeenCalledWith([oldest, newest], expect.any(Function));
+  });
+
   it("feeds an empty list into the grid when the activity has no changes", () => {
     renderGrid(makeActivity({ changes: undefined }));
 
