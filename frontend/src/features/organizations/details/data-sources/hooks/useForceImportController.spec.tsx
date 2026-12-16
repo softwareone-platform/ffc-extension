@@ -33,15 +33,15 @@ function renderController(onClose?: (result?: { success?: boolean }) => void) {
 describe("useForceImportController", () => {
   const datasource = makeDatasource({ id: "ds-1" });
 
-  it("initializes with no error, no lastImportAt, and isPending=false", () => {
+  it("initializes with no error, no importFrom, and isPending=false", () => {
     const { result } = renderController();
 
     expect(result.current.error).toBeNull();
-    expect(result.current.lastImportAt).toBeUndefined();
+    expect(result.current.importFrom).toBeUndefined();
     expect(result.current.isPending).toBe(false);
   });
 
-  it("forceImport calls forceReimportDatasource without body when lastImportAt is unset", async () => {
+  it("forceImport calls forceReimportDatasource without body when importFrom is unset", async () => {
     mockForceReimportDatasource.mockResolvedValueOnce(OK_RESPONSE);
     const { result } = renderController();
 
@@ -54,11 +54,11 @@ describe("useForceImportController", () => {
     );
   });
 
-  it("forceImport sends last_import_at as an ISO date string when lastImportAt is set", async () => {
+  it("forceImport sends import_from as an ISO date string when importFrom is set", async () => {
     mockForceReimportDatasource.mockResolvedValueOnce(OK_RESPONSE);
     const { result } = renderController();
     act(() => {
-      result.current.setLastImportAt(new Date(2026, 2, 15));
+      result.current.setImportFrom(new Date(2026, 2, 15));
     });
     act(() => {
       result.current.forceImport({ organizationId: "org-1", datasource });
@@ -66,7 +66,7 @@ describe("useForceImportController", () => {
 
     await waitFor(() =>
       expect(mockForceReimportDatasource).toHaveBeenCalledWith("org-1", "ds-1", {
-        last_import_at: "2026-03-15",
+        import_from: "2026-03-15",
       }),
     );
   });
@@ -94,7 +94,7 @@ describe("useForceImportController", () => {
     const onClose = jest.fn();
     const { result } = renderController(onClose);
     act(() => {
-      result.current.setLastImportAt(new Date(2026, 2, 15));
+      result.current.setImportFrom(new Date(2026, 2, 15));
     });
 
     act(() => {
@@ -102,7 +102,7 @@ describe("useForceImportController", () => {
     });
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith({ success: true }));
-    expect(result.current.lastImportAt).toBeUndefined();
+    expect(result.current.importFrom).toBeUndefined();
     expect(result.current.error).toBeNull();
   });
 
@@ -136,7 +136,7 @@ describe("useForceImportController", () => {
     const onClose = jest.fn();
     const { result } = renderController(onClose);
     act(() => {
-      result.current.setLastImportAt(new Date(2026, 2, 15));
+      result.current.setImportFrom(new Date(2026, 2, 15));
     });
 
     act(() => {
@@ -144,29 +144,29 @@ describe("useForceImportController", () => {
     });
 
     expect(onClose).toHaveBeenCalledWith();
-    expect(result.current.lastImportAt).toBeUndefined();
+    expect(result.current.importFrom).toBeUndefined();
     expect(result.current.error).toBeNull();
   });
 
   it("cancel only resets state when onClose is not provided", () => {
     const { result } = renderController();
     act(() => {
-      result.current.setLastImportAt(new Date(2026, 2, 15));
+      result.current.setImportFrom(new Date(2026, 2, 15));
     });
 
     act(() => {
       result.current.cancel();
     });
 
-    expect(result.current.lastImportAt).toBeUndefined();
+    expect(result.current.importFrom).toBeUndefined();
   });
 
-  it("reset clears both error and lastImportAt", async () => {
+  it("reset clears both error and importFrom", async () => {
     mockGetErrorMessage.mockReturnValue("boom");
     mockForceReimportDatasource.mockRejectedValueOnce(new Error("boom") as AxiosError);
     const { result } = renderController();
     act(() => {
-      result.current.setLastImportAt(new Date(2026, 2, 15));
+      result.current.setImportFrom(new Date(2026, 2, 15));
     });
     act(() => {
       result.current.forceImport({ organizationId: "org-1", datasource });
@@ -178,6 +178,6 @@ describe("useForceImportController", () => {
     });
 
     expect(result.current.error).toBeNull();
-    expect(result.current.lastImportAt).toBeUndefined();
+    expect(result.current.importFrom).toBeUndefined();
   });
 });

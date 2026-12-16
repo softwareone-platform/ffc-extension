@@ -216,7 +216,7 @@
           "name": "Name",
           "linked_datasource_id": "Linked datasource ID:"
         },
-        "confirm_line2": "*If no date is provided, the latest 4 billing reports available from the cloud provider are imported.",
+        "confirm_line2": "*If no date is provided, expenses are imported starting from the 1st day of the month three months before the current one.",
         "confirm_line3": "The import is queued with high priority and takes time to complete.",
         "use_last_import_at": "Import from a specific date*",
         "last_import_at": "Import expenses from",

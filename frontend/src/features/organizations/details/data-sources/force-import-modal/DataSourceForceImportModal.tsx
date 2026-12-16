@@ -38,7 +38,7 @@ export function DataSourceForceImportModal({
   const tForceImport = useFixedT("organization:dataSources:force_import");
   const tProperties = useFixedT("organization:dataSources:force_import:properties");
 
-  const { cancel, forceImport, isPending, error, reset, lastImportAt, setLastImportAt } =
+  const { cancel, forceImport, isPending, error, reset, importFrom, setImportFrom } =
     useForceImportController({ onClose });
 
   // The modal stays mounted between openings, so clear the previous input and error each time.
@@ -91,8 +91,8 @@ export function DataSourceForceImportModal({
         <DatePicker<Date>
           label={tForceImport("last_import_at")}
           description={tForceImport("last_import_at_description")}
-          value={lastImportAt}
-          onChange={setLastImportAt}
+          value={importFrom}
+          onChange={setImportFrom}
           maxDate={new Date()}
           placeholder={tForceImport("last_import_at_placeholder")}
           isDisabled={isPending}
