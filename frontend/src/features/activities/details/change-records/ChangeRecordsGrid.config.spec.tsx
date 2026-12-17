@@ -1,7 +1,5 @@
 import { renderHook, screen } from "@testing-library/react";
 
-import type { GridEvents } from "@swo/design-system/grid";
-
 import type { useGridInfoDialogConfiguration } from "~shared/hooks/useGridInfoDialogConfiguration";
 import { columnByName, makeChangeRecord, renderColumnCell } from "~test-utils";
 
@@ -12,15 +10,9 @@ import {
   mockUseGridInMemory,
 } from "./ChangeRecordsGrid.config.spec.mocks";
 
-import { useColumns, useFields, useGridConfig } from "./ChangeRecordsGrid.config";
+import { useColumns, useGridConfig } from "./ChangeRecordsGrid.config";
 
-const COLUMN_FIELDS = [
-  ["recordedAt", ["recorded_at"]],
-  ["objectType", ["object_type"]],
-  ["objectId", ["object_id"]],
-  ["status", ["before", "after"]],
-  ["actions", []],
-] as const;
+const COLUMN_NAMES = ["recordedAt", "objectType", "objectId", "status", "actions"];
 
 function getColumns() {
   return renderHook(() => useColumns()).result.current;
@@ -28,11 +20,6 @@ function getColumns() {
 
 function getLatestGridInMemoryArgs() {
   return mockUseGridInMemory.mock.lastCall!;
-}
-
-function getOnEvent(onAction?: Parameters<typeof useGridConfig>[1]) {
-  renderHook(() => useGridConfig([], onAction));
-  return getLatestGridInMemoryArgs()[1].onEvent!;
 }
 
 describe("ChangeRecordsGrid.config", () => {
@@ -44,11 +31,11 @@ describe("ChangeRecordsGrid.config", () => {
 
   describe("useColumns", () => {
     it("returns columns in fixed order", () => {
-      expect(getColumns().map((c) => c.name)).toEqual(COLUMN_FIELDS.map(([name]) => name));
+      expect(getColumns().map((c) => c.name)).toEqual(COLUMN_NAMES);
     });
 
-    it.each(COLUMN_FIELDS)("column '%s' maps to fields %j", (name, expectedFields) => {
-      expect(columnByName(getColumns(), name).fields).toEqual(expectedFields);
+    it.each(COLUMN_NAMES)("column '%s' exposes no sortable or filterable fields", (name) => {
+      expect(columnByName(getColumns(), name).fields).toEqual([]);
     });
 
     it("renders the record timestamp in the 'recordedAt' column", () => {
@@ -94,18 +81,6 @@ describe("ChangeRecordsGrid.config", () => {
     });
   });
 
-  describe("useFields", () => {
-    it("exposes recorded_at as a date field followed by the object fields", () => {
-      const fields = renderHook(() => useFields()).result.current;
-
-      expect(fields.map(({ name, type }) => [name, type])).toEqual([
-        ["recorded_at", "date"],
-        ["object_type", undefined],
-        ["object_id", undefined],
-      ]);
-    });
-  });
-
   describe("useGridConfig", () => {
     it("builds an in-memory grid over the records with the change-records identity", () => {
       const records = [makeChangeRecord()];
@@ -118,11 +93,27 @@ describe("ChangeRecordsGrid.config", () => {
         expect.objectContaining({
           id: "change-records-list",
           isDefaultView: true,
-          defaultViewConfiguration: { sort: [{ field: "recorded_at", direction: "desc" }] },
           noDataConfiguration: expect.any(Object),
         }),
       );
-      expect(config.columns).toHaveLength(COLUMN_FIELDS.length);
+      expect(config.columns).toHaveLength(COLUMN_NAMES.length);
+    });
+
+    it("keeps the record order by omitting fields and a default sort", () => {
+      renderHook(() => useGridConfig([makeChangeRecord()]));
+
+      const [, config] = getLatestGridInMemoryArgs();
+      expect(config.fields).toEqual([]);
+      expect(config).not.toHaveProperty("defaultViewConfiguration");
+    });
+
+    it("hides the toolbar and footer", () => {
+      renderHook(() => useGridConfig([makeChangeRecord()]));
+
+      expect(getLatestGridInMemoryArgs()[1]).toMatchObject({
+        isToHideToolbar: true,
+        isToHideFooter: true,
+      });
     });
 
     it("returns the in-memory grid props", () => {
@@ -134,51 +125,24 @@ describe("ChangeRecordsGrid.config", () => {
     });
 
     it.each([
-      [0, true],
-      [10, true],
-      [11, false],
-    ])(
-      "hides the footer for %s records only when they fit on one page",
-      (count, isToHideFooter) => {
-        const records = Array.from({ length: count }, (_, i) =>
-          makeChangeRecord({ object_id: `obj-${i}` }),
-        );
+      [0, 5],
+      [4, 5],
+      [5, 5],
+      [12, 12],
+    ])("shows all %s records on a single page of size %s", (count, pageSize) => {
+      const records = Array.from({ length: count }, (_, i) =>
+        makeChangeRecord({ object_id: `obj-${i}` }),
+      );
 
-        renderHook(() => useGridConfig(records));
+      renderHook(() => useGridConfig(records));
 
-        expect(getLatestGridInMemoryArgs()[1]).toMatchObject({ isToHideFooter });
-      },
-    );
-
-    it("reports a triggered row action to onAction with the action and record", () => {
-      const onAction = jest.fn();
-      const record = makeChangeRecord();
-
-      getOnEvent(onAction)({
-        type: "RowActionTriggered",
-        data: { action: "review", item: record },
-      });
-
-      expect(onAction).toHaveBeenCalledWith("review", record);
+      expect(getLatestGridInMemoryArgs()[1]).toMatchObject({ paging: { pageSize } });
     });
 
-    it("ignores grid events that are not row actions", () => {
-      const onAction = jest.fn();
+    it("leaves grid event handling to the consumer", () => {
+      renderHook(() => useGridConfig([makeChangeRecord()]));
 
-      getOnEvent(onAction)({ type: "SomethingElse", data: {} } as unknown as GridEvents);
-
-      expect(onAction).not.toHaveBeenCalled();
-    });
-
-    it("does not throw when a row action is triggered without an onAction handler", () => {
-      const onEvent = getOnEvent();
-
-      expect(() =>
-        onEvent({
-          type: "RowActionTriggered",
-          data: { action: "review", item: makeChangeRecord() },
-        }),
-      ).not.toThrow();
+      expect(getLatestGridInMemoryArgs()[1]).not.toHaveProperty("onEvent");
     });
   });
 });

@@ -15,7 +15,13 @@ import {
   mockUseReactQueryRqlGrid,
 } from "./ActivitiesGrid.config.spec.mocks";
 
-import { useAsyncOptions, useColumns, useFields, useGridConfig } from "./ActivitiesGrid.config";
+import {
+  useAsyncOptions,
+  useColumns,
+  useFields,
+  useGridConfig,
+  useViews,
+} from "./ActivitiesGrid.config";
 
 const COLUMN_FIELDS = [
   ["id", ["id"]],
@@ -34,6 +40,10 @@ function getColumns() {
 
 function getFields() {
   return renderHook(() => useFields()).result.current;
+}
+
+function getViews() {
+  return renderHook(() => useViews()).result.current;
 }
 
 function makeActivityRecordedBy(by: Actor) {
@@ -132,6 +142,19 @@ describe("ActivitiesGrid.config", () => {
     });
   });
 
+  describe("useViews", () => {
+    it("returns a single recentLogs view", () => {
+      expect(getViews().map((v) => v.name)).toEqual(["recentLogs"]);
+    });
+
+    it("sorts the recentLogs view by most recently recorded activity without filters", () => {
+      expect(getViews()[0].configuration).toEqual({
+        filters: null,
+        sort: [{ field: "events.recorded.at", direction: "desc" }],
+      });
+    });
+  });
+
   describe("useAsyncOptions", () => {
     it("initializes useReactQueryRqlGrid with the ActivitiesList base query key", () => {
       renderHook(() => useAsyncOptions());
@@ -163,7 +186,7 @@ describe("ActivitiesGrid.config", () => {
       mockUseReactQueryRqlGrid.mockReturnValue({ silentRefresh, refresh });
     });
 
-    it("wires the activities identity, columns and async options into useGridAsync", () => {
+    it("wires the activities identity, columns, views and async options into useGridAsync", () => {
       mockUseGridAsync.mockReturnValue({});
 
       renderHook(() => useGridConfig());
@@ -172,13 +195,23 @@ describe("ActivitiesGrid.config", () => {
       expect(config).toEqual(
         expect.objectContaining({
           id: "activities-list",
-          isDefaultView: true,
-          selectedView: "default",
+          isDefaultView: false,
+          selectedView: "recentLogs",
           silentRefresh,
           noDataConfiguration: expect.any(Object),
         }),
       );
       expect(config.columns).toHaveLength(COLUMN_FIELDS.length);
+      expect(config.views!.map((v) => v.name)).toEqual(["recentLogs"]);
+    });
+
+    it("selects a view that exists in the views list", () => {
+      mockUseGridAsync.mockReturnValue({});
+
+      renderHook(() => useGridConfig());
+
+      const config = mockUseGridAsync.mock.lastCall![0];
+      expect(config.views!.map((v) => v.name)).toContain(config.selectedView);
     });
 
     it("exposes refresh and silentRefresh alongside the useGridAsync result", () => {
