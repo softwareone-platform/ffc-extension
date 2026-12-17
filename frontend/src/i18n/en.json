@@ -342,7 +342,8 @@
         "mainOrganizations": "Default",
         "logEventInfo": "Info Logs",
         "logEventWarning": "Warning Logs",
-        "logEventError": "Error Logs"
+        "logEventError": "Error Logs",
+        "default": "Default"
       },
       "columns": {
         "actions": "Actions",

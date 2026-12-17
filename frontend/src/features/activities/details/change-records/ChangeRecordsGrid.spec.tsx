@@ -1,6 +1,8 @@
 import { act, render } from "@testing-library/react";
 
-import type { ActivityLogDetailRead } from "~api/ffc-api-model";
+import type { GridEvents } from "@swo/design-system/grid";
+
+import type { ActivityLogDetailRead, ChangeRecordRead } from "~api/ffc-api-model";
 import { makeActivity, makeChangeRecord } from "~test-utils";
 
 import {
@@ -22,8 +24,12 @@ function renderGrid(activity: ActivityLogDetailRead) {
   render(<ChangeRecordsGrid activity={activity} />);
 }
 
-function getOnAction() {
-  return mockUseGridConfig.mock.lastCall![1]!;
+function fireGridEvent(event: GridEvents) {
+  act(() => mockGridProps.mock.lastCall![0].onEvent!(event));
+}
+
+function fireRowAction(action: string, item: ChangeRecordRead) {
+  fireGridEvent({ type: "RowActionTriggered", data: { action, item } });
 }
 
 function lastModalProps() {
@@ -40,8 +46,10 @@ describe("ChangeRecordsGrid", () => {
 
     renderGrid(makeActivity({ changes }));
 
-    expect(mockUseGridConfig).toHaveBeenCalledWith(changes, expect.any(Function));
-    expect(mockGridProps).toHaveBeenCalledWith(expect.objectContaining({ id: "grid-props" }));
+    expect(mockUseGridConfig).toHaveBeenCalledWith(changes);
+    expect(mockGridProps).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "grid-props", onEvent: expect.any(Function) }),
+    );
   });
 
   it("feeds the change records into the grid from oldest to newest", () => {
@@ -50,19 +58,19 @@ describe("ChangeRecordsGrid", () => {
 
     renderGrid(makeActivity({ changes: [newest, oldest] }));
 
-    expect(mockUseGridConfig).toHaveBeenCalledWith([oldest, newest], expect.any(Function));
+    expect(mockUseGridConfig).toHaveBeenCalledWith([oldest, newest]);
   });
 
   it("feeds an empty list into the grid when the activity has no changes", () => {
     renderGrid(makeActivity({ changes: undefined }));
 
-    expect(mockUseGridConfig).toHaveBeenCalledWith([], expect.any(Function));
+    expect(mockUseGridConfig).toHaveBeenCalledWith([]);
   });
 
   it("feeds an empty list into the grid while the activity is loading", () => {
     renderGrid(undefined as unknown as ActivityLogDetailRead);
 
-    expect(mockUseGridConfig).toHaveBeenCalledWith([], expect.any(Function));
+    expect(mockUseGridConfig).toHaveBeenCalledWith([]);
   });
 
   it("keeps the change record modal closed until a record is reviewed", () => {
@@ -75,14 +83,30 @@ describe("ChangeRecordsGrid", () => {
     const record = makeChangeRecord({ object_id: "org-9" });
     renderGrid(makeActivity());
 
-    act(() => getOnAction()("review", record));
+    fireRowAction("review", record);
 
     expect(lastModalProps()).toMatchObject({ isOpen: true, changeRecord: record });
   });
 
+  it("keeps the change record modal closed for row actions other than 'review'", () => {
+    renderGrid(makeActivity());
+
+    fireRowAction("delete", makeChangeRecord());
+
+    expect(lastModalProps()).toMatchObject({ isOpen: false, changeRecord: null });
+  });
+
+  it("keeps the change record modal closed for grid events that are not row actions", () => {
+    renderGrid(makeActivity());
+
+    fireGridEvent({ type: "SomethingElse", data: {} } as unknown as GridEvents);
+
+    expect(lastModalProps()).toMatchObject({ isOpen: false, changeRecord: null });
+  });
+
   it("closes the change record modal when it requests close", () => {
     renderGrid(makeActivity());
-    act(() => getOnAction()("review", makeChangeRecord()));
+    fireRowAction("review", makeChangeRecord());
 
     act(() => lastModalProps().onClose());
 
