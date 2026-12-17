@@ -7642,7 +7642,7 @@ export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDa
 
 export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostErrors = {
     /**
-     * The organization has no linked FinOps for Cloud organization, or another import is already scheduled or in progress for the datasource
+     * The organization has no linked FinOps for Cloud organization, the datasource doesn't import billing data itself (only AWS root accounts, Azure subscriptions and GCP projects can be force-imported), or another import is already scheduled or in progress for the datasource
      */
     400: unknown;
     /**
