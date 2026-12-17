@@ -8,6 +8,7 @@ import {
   GridCellSimple,
   GridColumnDefinition,
   GridFieldDefinition,
+  GridViewDefinition,
   UseAsyncGridConfig,
   useGridAsync,
 } from "@swo/design-system/grid";
@@ -161,6 +162,24 @@ export function useFields() {
   );
 }
 
+export function useViews() {
+  const tViews = useFixedT("shared:grid:views");
+
+  return useMemo(
+    (): GridViewDefinition[] => [
+      {
+        name: "recentLogs",
+        title: tViews("default"),
+        configuration: {
+          filters: null,
+          sort: [{ field: "events.recorded.at", direction: "desc" }],
+        },
+      },
+    ],
+    [tViews],
+  );
+}
+
 export function useAsyncOptions() {
   const { list } = useActivitiesApi();
   const baseQueryKey: unknown[] = ["ActivitiesList"];
@@ -177,6 +196,7 @@ export function useAsyncOptions() {
 export function useGridConfig() {
   const columns = useColumns();
   const fields = useFields();
+  const views = useViews();
   const asyncOptions = useAsyncOptions();
   const gridInfoDialogConfig = useGridInfoDialogConfiguration();
   const identity = useGridIdentity("activities-list");
@@ -187,12 +207,13 @@ export function useGridConfig() {
         ...identity,
         columns,
         fields,
-        isDefaultView: true,
-        selectedView: "default",
+        views,
+        isDefaultView: false,
+        selectedView: "recentLogs",
         ...gridInfoDialogConfig,
         ...asyncOptions,
       }) as UseAsyncGridConfig<ActivityLogRead>,
-    [identity, columns, fields, asyncOptions, gridInfoDialogConfig],
+    [identity, columns, fields, asyncOptions, gridInfoDialogConfig, views],
   );
 
   const gridProps = useGridAsync(config);

@@ -1,17 +1,15 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 
 import {
   GridCellDateTime,
   GridCellSimple,
   GridColumnDefinition,
-  GridEvents,
   GridInMemoryConfig,
   useGridInMemory,
 } from "@swo/design-system/grid";
 import { Paths } from "@swo/rql-client";
 
 import { ChangeRecordRead } from "~api/ffc-api-model/types.gen";
-import { ChangeRecordAction } from "~features/activities/api/model";
 import { ChangeRecordStatus } from "~features/activities/components/ChangeRecordStatus";
 import { GridCellDynamicActions } from "~shared/components/grid/GridCellDynamicActions";
 import { useFixedT } from "~shared/hooks/useFixedT";
@@ -84,22 +82,10 @@ export function useColumns(): Columns {
   }, [tColumns, tActions]);
 }
 
-export function useGridConfig(
-  data: ChangeRecordRead[],
-  onAction?: (action: ChangeRecordAction, item: ChangeRecordRead) => void,
-) {
+export function useGridConfig(data: ChangeRecordRead[]) {
   const columns = useColumns();
   const gridInfoDialogConfig = useGridInfoDialogConfiguration();
   const identity = useGridIdentity("change-records-list");
-
-  const onGridActionEvent = useCallback(
-    (event: GridEvents) => {
-      if (event.type === "RowActionTriggered") {
-        onAction?.(event.data.action as ChangeRecordAction, event.data.item as ChangeRecordRead);
-      }
-    },
-    [onAction],
-  );
 
   const config = useMemo(
     () =>
@@ -110,11 +96,10 @@ export function useGridConfig(
         isDefaultView: true,
         isToHideToolbar: true,
         ...gridInfoDialogConfig,
-        onEvent: onGridActionEvent,
         paging: { pageSize: data.length < 5 ? 5 : data.length },
         isToHideFooter: true,
       }) as GridInMemoryConfig<ChangeRecordRead>,
-    [identity, columns, gridInfoDialogConfig, data.length, onGridActionEvent],
+    [identity, columns, gridInfoDialogConfig, data],
   );
 
   return useGridInMemory(data ?? [], config);

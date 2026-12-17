@@ -1,7 +1,5 @@
 import { renderHook, screen } from "@testing-library/react";
 
-import type { GridEvents } from "@swo/design-system/grid";
-
 import type { useGridInfoDialogConfiguration } from "~shared/hooks/useGridInfoDialogConfiguration";
 import { columnByName, makeChangeRecord, renderColumnCell } from "~test-utils";
 
@@ -22,11 +20,6 @@ function getColumns() {
 
 function getLatestGridInMemoryArgs() {
   return mockUseGridInMemory.mock.lastCall!;
-}
-
-function getOnEvent(onAction?: Parameters<typeof useGridConfig>[1]) {
-  renderHook(() => useGridConfig([], onAction));
-  return getLatestGridInMemoryArgs()[1].onEvent!;
 }
 
 describe("ChangeRecordsGrid.config", () => {
@@ -146,35 +139,10 @@ describe("ChangeRecordsGrid.config", () => {
       expect(getLatestGridInMemoryArgs()[1]).toMatchObject({ paging: { pageSize } });
     });
 
-    it("reports a triggered row action to onAction with the action and record", () => {
-      const onAction = jest.fn();
-      const record = makeChangeRecord();
+    it("leaves grid event handling to the consumer", () => {
+      renderHook(() => useGridConfig([makeChangeRecord()]));
 
-      getOnEvent(onAction)({
-        type: "RowActionTriggered",
-        data: { action: "review", item: record },
-      });
-
-      expect(onAction).toHaveBeenCalledWith("review", record);
-    });
-
-    it("ignores grid events that are not row actions", () => {
-      const onAction = jest.fn();
-
-      getOnEvent(onAction)({ type: "SomethingElse", data: {} } as unknown as GridEvents);
-
-      expect(onAction).not.toHaveBeenCalled();
-    });
-
-    it("does not throw when a row action is triggered without an onAction handler", () => {
-      const onEvent = getOnEvent();
-
-      expect(() =>
-        onEvent({
-          type: "RowActionTriggered",
-          data: { action: "review", item: makeChangeRecord() },
-        }),
-      ).not.toThrow();
+      expect(getLatestGridInMemoryArgs()[1]).not.toHaveProperty("onEvent");
     });
   });
 });
