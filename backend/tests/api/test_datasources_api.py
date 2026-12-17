@@ -9,6 +9,7 @@ from pytest_httpx import HTTPXMock
 from app.conf import Settings
 from app.db.models import Organization, System
 from app.enums import DatasourceImportState, DatasourceType
+from app.routers.organizations import is_force_import_allowed
 from tests.types import ActivityLogFetcher, ModelFactory
 
 # ==========================
@@ -516,7 +517,13 @@ async def test_force_reimport_datasource(
         method="GET",
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
+        json={
+            "id": datasource_id,
+            "name": "AWS prod",
+            "type": "aws_cnr",
+            "account_id": "123456789012",
+            "parent": None,
+        },
     )
     httpx_mock.add_response(
         method="PATCH",
@@ -554,7 +561,13 @@ async def test_force_reimport_datasource_with_last_import_at(
         method="GET",
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
+        json={
+            "id": datasource_id,
+            "name": "AWS prod",
+            "type": "aws_cnr",
+            "account_id": "123456789012",
+            "parent": None,
+        },
     )
     httpx_mock.add_response(
         method="PATCH",
@@ -615,7 +628,13 @@ async def test_force_reimport_datasource_records_an_activity_log_entry(
         method="GET",
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
+        json={
+            "id": datasource_id,
+            "name": "AWS prod",
+            "type": "aws_cnr",
+            "account_id": "123456789012",
+            "parent": None,
+        },
     )
     httpx_mock.add_response(
         method="PATCH",
@@ -659,7 +678,13 @@ async def test_force_reimport_datasource_records_nothing_when_optscale_fails(
         method="GET",
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
+        json={
+            "id": datasource_id,
+            "name": "AWS prod",
+            "type": "aws_cnr",
+            "account_id": "123456789012",
+            "parent": None,
+        },
     )
     httpx_mock.add_response(
         method="PATCH",
@@ -734,6 +759,160 @@ async def test_force_reimport_datasource_fetch_error(
     assert await fetch_activity_logs() == []
 
 
+AWS_ROOT_PARENT = {
+    "id": "02a91d52-58b7-412b-92cf-ae4354703ae0",
+    "name": "AWS root",
+    "type": "aws_cnr",
+    "account_id": "203589795269",
+}
+AZURE_TENANT_PARENT = {
+    "id": "6b1f0c7e-2d4a-4f3b-9e8c-5a7d1b2c3d4e",
+    "name": "Contoso tenant",
+    "type": "azure_tenant",
+    "account_id": "8b1d7e4a-3c2f-4a9b-8e6d-1f0a5c7b9d2e",
+}
+GCP_TENANT_PARENT = {
+    "id": "9c2e1d3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f",
+    "name": "Contoso GCP tenant",
+    "type": "gcp_tenant",
+    "account_id": "contoso-gcp-tenant",
+}
+
+
+@pytest.mark.parametrize(
+    ("datasource_type", "parent"),
+    [
+        pytest.param("aws_cnr", None, id="aws-root"),
+        pytest.param("azure_cnr", None, id="azure-subscription-standalone"),
+        pytest.param("azure_cnr", AZURE_TENANT_PARENT, id="azure-subscription-of-tenant"),
+        pytest.param("gcp_cnr", None, id="gcp-project-standalone"),
+        pytest.param("gcp_cnr", GCP_TENANT_PARENT, id="gcp-project-of-tenant"),
+    ],
+)
+async def test_force_reimport_datasource_allowed_types(
+    organization_factory: ModelFactory[Organization],
+    test_settings: Settings,
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+    datasource_type: str,
+    parent: dict[str, str] | None,
+) -> None:
+    """Datasources that import billing data themselves can be force-imported."""
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        json={
+            "id": datasource_id,
+            "name": "prod",
+            "type": datasource_type,
+            "account_id": "116522376142",
+            "parent": parent,
+        },
+    )
+    httpx_mock.add_response(
+        method="PATCH",
+        url=f"{test_settings.optscale_rest_api_base_url}/cloud_accounts/{datasource_id}",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        status_code=200,
+    )
+    httpx_mock.add_response(
+        method="POST",
+        url=f"{test_settings.optscale_rest_api_base_url}/schedule_imports",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        status_code=200,
+    )
+
+    response = await admin_client.post(
+        f"/organizations/{org.id}/datasources/{datasource_id}/force-reimport",
+    )
+
+    assert response.status_code == 204
+
+
+@pytest.mark.parametrize(
+    ("datasource_type", "parent"),
+    [
+        pytest.param("aws_cnr", AWS_ROOT_PARENT, id="aws-linked-account"),
+        pytest.param("azure_tenant", None, id="azure-tenant"),
+        pytest.param("gcp_tenant", None, id="gcp-tenant"),
+        pytest.param("focus", None, id="focus"),
+        pytest.param("alibaba_cnr", None, id="unknown-type"),
+    ],
+)
+async def test_force_reimport_datasource_refused_types(
+    organization_factory: ModelFactory[Organization],
+    test_settings: Settings,
+    httpx_mock: HTTPXMock,
+    admin_client: AsyncClient,
+    fetch_activity_logs: ActivityLogFetcher,
+    datasource_type: str,
+    parent: dict[str, str] | None,
+) -> None:
+    """A datasource that doesn't import billing data itself is refused with a 400.
+
+    Optscale is never called and no activity log entry is written.
+    """
+    org = await organization_factory(linked_organization_id=str(uuid.uuid4()))
+    datasource_id = str(uuid.uuid4())
+    httpx_mock.add_response(
+        method="GET",
+        url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
+        match_headers={"Secret": test_settings.optscale_cluster_secret},
+        json={
+            "id": datasource_id,
+            "name": "rdcmprod",
+            "type": datasource_type,
+            "account_id": "116522376142",
+            "parent": parent,
+        },
+    )
+
+    response = await admin_client.post(
+        f"/organizations/{org.id}/datasources/{datasource_id}/force-reimport",
+        json={"last_import_at": "2025-09-01"},
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": "Force import is not available for datasource 'rdcmprod' (116522376142)."
+    }
+    # The only upstream call is the datasource lookup on the FFC API.
+    assert [str(request.url) for request in httpx_mock.get_requests()] == [
+        f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}"
+    ]
+    assert await fetch_activity_logs() == []
+
+
+@pytest.mark.parametrize(
+    ("datasource", "expected"),
+    [
+        pytest.param({"type": "aws_cnr", "parent": None}, True, id="aws-root"),
+        pytest.param({"type": "aws_cnr"}, True, id="aws-root-without-parent-key"),
+        pytest.param({"type": "aws_cnr", "parent": AWS_ROOT_PARENT}, False, id="aws-linked"),
+        pytest.param({"type": "azure_cnr", "parent": None}, True, id="azure-cnr-standalone"),
+        pytest.param(
+            {"type": "azure_cnr", "parent": AZURE_TENANT_PARENT}, True, id="azure-cnr-of-tenant"
+        ),
+        pytest.param({"type": "gcp_cnr", "parent": None}, True, id="gcp-cnr-standalone"),
+        pytest.param(
+            {"type": "gcp_cnr", "parent": GCP_TENANT_PARENT}, True, id="gcp-cnr-of-tenant"
+        ),
+        pytest.param({"type": "azure_tenant", "parent": None}, False, id="azure-tenant"),
+        pytest.param({"type": "gcp_tenant", "parent": None}, False, id="gcp-tenant"),
+        pytest.param({"type": "focus", "parent": None}, False, id="focus"),
+        pytest.param({"type": "unknown", "parent": None}, False, id="unknown"),
+        pytest.param({"type": "alibaba_cnr", "parent": None}, False, id="unmapped-type"),
+        pytest.param({"parent": None}, False, id="missing-type"),
+    ],
+)
+def test_is_force_import_allowed(datasource: dict[str, object], expected: bool) -> None:
+    """Only AWS roots, Azure subscriptions and GCP projects qualify for a force import."""
+    assert is_force_import_allowed(datasource) is expected
+
+
 async def test_force_reimport_datasource_optscale_error(
     organization_factory: ModelFactory[Organization],
     test_settings: Settings,
@@ -748,7 +927,13 @@ async def test_force_reimport_datasource_optscale_error(
         method="GET",
         url=f"{test_settings.optscale_ffc_api_base_url}/admin/organizations/{org.linked_organization_id}/datasources/{datasource_id}",
         match_headers={"Secret": test_settings.optscale_cluster_secret},
-        json={"id": datasource_id, "name": "AWS prod", "account_id": "123456789012"},
+        json={
+            "id": datasource_id,
+            "name": "AWS prod",
+            "type": "aws_cnr",
+            "account_id": "123456789012",
+            "parent": None,
+        },
     )
     httpx_mock.add_response(
         method="PATCH",

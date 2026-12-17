@@ -7642,6 +7642,15 @@ export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDa
 
 export type ForceReimportDatasourceOpsV1OrganizationsOrganizationIdDatasourcesDatasourceIdForceReimportPostErrors = {
     /**
+     * The organization has no FinOps for Cloud organization, or the datasource doesn't import billing data itself: only AWS root accounts, Azure subscriptions and GCP projects can be force-imported.
+     */
+    400: {
+        /**
+         * Detail
+         */
+        detail: string;
+    };
+    /**
      * HTTPValidationError
      *
      * Validation Error

@@ -70,6 +70,10 @@ DATASOURCE_IMPORTS_RESPONSE = {
     "offset": 0,
 }
 
+DATASOURCE_FORCE_REIMPORT_NOT_AVAILABLE_RESPONSE = {
+    "detail": "Force import is not available for datasource 'rdcmprod' (116522376142).",
+}
+
 USER_RESPONSE = {
     "name": "Fred Nerk",
     "email": "fred.nerk@example.com",
