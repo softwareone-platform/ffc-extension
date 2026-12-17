@@ -1,8 +1,9 @@
+import { useCallback } from "react";
+
 import { Card } from "@swo/design-system/card";
-import { Grid } from "@swo/design-system/grid";
+import { Grid, GridEvents } from "@swo/design-system/grid";
 
 import { ActivityLogDetailRead, ChangeRecordRead } from "~api/ffc-api-model/types.gen";
-import { ChangeRecordAction } from "~features/activities/api/model";
 import { CardSection } from "~shared/components/CardSection";
 import { useDataSortedByDate } from "~shared/hooks/useDataSortedByDate";
 import { useFixedT } from "~shared/hooks/useFixedT";
@@ -23,13 +24,18 @@ export function ChangeRecordsGrid({ activity }: { readonly activity: ActivityLog
   });
 
   const editChangeRecordModal = useModalToggle<ChangeRecordRead>();
-  const { ...gridProps } = useGridConfig(data, onAction);
+  const { ...gridProps } = useGridConfig(data ?? NO_CHANGES);
 
-  function onAction(action: ChangeRecordAction, item: ChangeRecordRead) {
-    if (action === "review") {
-      editChangeRecordModal.open(item);
-    }
-  }
+  const onEvent = useCallback(
+    (event: GridEvents) => {
+      if (event.type === "RowActionTriggered") {
+        if (event.data.action === "review") {
+          editChangeRecordModal.open(event.data.item as ChangeRecordRead);
+        }
+      }
+    },
+    [editChangeRecordModal],
+  );
 
   return (
     <>
@@ -38,7 +44,7 @@ export function ChangeRecordsGrid({ activity }: { readonly activity: ActivityLog
         title={tProperties("changeRecords")}
       >
         <CardSection title={tShared("changeRecords:title")}>
-          <Grid<ChangeRecordRead> {...gridProps}></Grid>
+          <Grid<ChangeRecordRead> {...gridProps} onEvent={onEvent}></Grid>
         </CardSection>
       </Card>
       <ChangeRecordModal

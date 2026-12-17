@@ -200,6 +200,7 @@ static/*
 
 # frontend local files
 frontend/test-results/
+frontend/src/mocks/*
 frontend/coverage/
 frontend/src/api/*.json
 
