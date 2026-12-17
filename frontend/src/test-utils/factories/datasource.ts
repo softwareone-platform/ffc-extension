@@ -29,3 +29,14 @@ export function makeDatasourceDetail(
     ...overrides,
   };
 }
+
+export function makeDatasourceParent(
+  overrides: Partial<NonNullable<DatasourceRead["parent"]>> = {},
+): NonNullable<DatasourceRead["parent"]> {
+  return {
+    id: "ds-parent",
+    name: "AWS Root",
+    type: "aws_cnr",
+    ...overrides,
+  };
+}

@@ -19,7 +19,7 @@ export function useActionOptions(): (entity: DatasourceRead) => ListOption<Datas
         {
           label: tActions("force_import"),
           value: "force_import",
-          isDisabled: !isForceImportEnabled(item.type),
+          isDisabled: !isForceImportEnabled(item),
           requiredRoles: ["admin"],
         },
       ];

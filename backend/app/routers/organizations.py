@@ -257,8 +257,7 @@ async def force_reimport_datasource(
     data: DatasourceForceReimport | None = None,
 ):
     linked_organization_id = validate_linked_organization_id(organization)
-    # Optscale expects the import timestamps as seconds since the epoch.
-    last_import_at = data.last_import_at_timestamp if data is not None else 0
+    import_from = (data or DatasourceForceReimport()).import_from_timestamp
     datasource = await fetch_datasource_or_404(
         ffc_api_client, linked_organization_id, datasource_id
     )
@@ -283,14 +282,16 @@ async def force_reimport_datasource(
         with wrap_http_error_in_502(
             f"Error scheduling import of cloud account with ID {datasource_id}"
         ):
-            await optscale_client.update_datasource(
-                datasource_id=datasource_id,
-                payload={
-                    "last_import_at": last_import_at,
-                    "last_import_modified_at": last_import_at,
-                },
+            response = await optscale_client.force_reimport_datasource(
+                datasource_id, import_from=import_from
             )
-            await optscale_client.force_reimport_datasource(datasource_id)
+
+        # Optscale schedules nothing when the datasource already has an import queued or running.
+        if not response.json().get("report_imports"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Another import is already scheduled or in progress for this datasource.",
+            )
 
 
 @router.get(

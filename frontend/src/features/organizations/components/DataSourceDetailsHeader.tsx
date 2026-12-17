@@ -26,7 +26,7 @@ export function DataSourceDetailsHeader({
   const tDataSource = useFixedT("datasource");
   const title = <span>{entity?.datasource_id}</span>;
   const { role } = useUserRole();
-  const isNotEnabledByType = entity?.type !== undefined && !isForceImportEnabled(entity?.type);
+  const isNotEnabledByType = entity?.type !== undefined && !isForceImportEnabled(entity);
 
   return (
     <>

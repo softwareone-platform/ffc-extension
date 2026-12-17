@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { makeDatasourceDetail } from "~test-utils/factories";
+import { makeDatasourceDetail, makeDatasourceParent } from "~test-utils/factories";
 
 import {
   mockForceImportModal,
@@ -148,7 +148,7 @@ describe("DataSourceDetailsHeader", () => {
     },
   );
 
-  it.each(["azure_tenant", "gcp_tenant", "unknown"] as const)(
+  it.each(["azure_tenant", "gcp_tenant", "focus", "unknown"] as const)(
     "disables the force-import action for non-importable type '%s'",
     (type) => {
       primeEntity(makeDatasourceDetail({ type }));
@@ -158,6 +158,19 @@ describe("DataSourceDetailsHeader", () => {
       expect(screen.getByRole("button", { name: "force_import" })).toBeDisabled();
     },
   );
+
+  it("disables the force-import action for a child aws_cnr data source", () => {
+    primeEntity(
+      makeDatasourceDetail({
+        type: "aws_cnr",
+        parent: makeDatasourceParent(),
+      }),
+    );
+
+    renderHeader();
+
+    expect(screen.getByRole("button", { name: "force_import" })).toBeDisabled();
+  });
 
   it("disables the force-import action when the data source is not loaded", () => {
     primeEntity(undefined);

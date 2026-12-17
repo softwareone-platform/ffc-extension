@@ -114,7 +114,7 @@ describe("useOrganizationsApi", () => {
 
   it("requests a data-source reimport with the provided payload", async () => {
     const { result } = renderHook(() => useOrganizationsApi());
-    const body = { last_import_at: "2026-03-15" };
+    const body = { import_from: "2026-03-15" };
 
     await result.current.forceReimportDatasource("org-1", "ds-1", body);
 
