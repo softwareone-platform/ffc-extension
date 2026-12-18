@@ -70,6 +70,14 @@ DATASOURCE_IMPORTS_RESPONSE = {
     "offset": 0,
 }
 
+DATASOURCE_FORCE_REIMPORT_NOT_AVAILABLE_RESPONSE = {
+    "detail": "Force import is not available for datasource 'demo' (000000000000).",
+}
+
+DATASOURCE_FORCE_REIMPORT_ALREADY_SCHEDULED_RESPONSE = {
+    "detail": "Another import is already scheduled or in progress for this datasource.",
+}
+
 USER_RESPONSE = {
     "name": "Fred Nerk",
     "email": "fred.nerk@example.com",

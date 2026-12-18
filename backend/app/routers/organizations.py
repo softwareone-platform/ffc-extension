@@ -21,7 +21,7 @@ from app.dependencies.api_clients import (
 from app.dependencies.auth import AuthorizedAccountTypes
 from app.dependencies.db import DBSession, OrganizationRepository
 from app.dependencies.path import OrganizationId
-from app.enums import AccountType, OrganizationStatus
+from app.enums import AccountType, DatasourceType, OrganizationStatus
 from app.openapi import examples
 from app.pagination import LimitOffsetPage, LimitOffsetParams, paginate
 from app.rql import OrganizationRules, RQLPassthrough, RQLQuery
@@ -126,6 +126,26 @@ async def fetch_datasource_or_404(
     return response.json()
 
 
+def is_force_import_allowed(datasource: dict[str, Any]) -> bool:
+    """
+    Tells whether a force import can be scheduled for the given FFC API datasource.
+
+    Only datasources that import billing data themselves qualify:
+
+    * AWS root accounts (`aws_cnr` with no `parent`): the root reads the CUR for itself and
+      its linked accounts, which carry the root as `parent` and never import on their own;
+    * Azure subscriptions and GCP projects (`azure_cnr`, `gcp_cnr`), standalone or children
+      of a tenant.
+
+    Tenants don't import on their own, FOCUS data is uploaded manually and unknown types
+    can't be trusted, so none of them qualifies.
+    """
+    datasource_type = DatasourceType(datasource.get("type"))
+    if datasource_type == DatasourceType.AWS_CNR:
+        return datasource.get("parent") is None
+    return datasource_type in (DatasourceType.AZURE_CNR, DatasourceType.GCP_CNR)
+
+
 @router.get(
     "/{organization_id}",
     response_model=OrganizationRead,
@@ -211,16 +231,22 @@ async def get_datasource_by_id(
     responses={
         400: {
             "description": (
-                "The organization has no linked FinOps for Cloud organization, or another "
-                "import is already scheduled or in progress for the datasource"
+                "The organization has no linked FinOps for Cloud organization, the datasource "
+                "doesn't import billing data itself (only AWS root accounts, Azure "
+                "subscriptions and GCP projects can be force-imported), or another import "
+                "is already scheduled or in progress for the datasource"
             ),
             "content": {
                 "application/json": {
-                    "example": {
-                        "detail": (
-                            "Another import is already scheduled or in progress "
-                            "for this datasource."
-                        )
+                    "examples": {
+                        "not_available": {
+                            "summary": "Datasource type can't be force-imported",
+                            "value": examples.DATASOURCE_FORCE_REIMPORT_NOT_AVAILABLE_RESPONSE,
+                        },
+                        "already_scheduled": {
+                            "summary": "Another import is already scheduled or in progress",
+                            "value": examples.DATASOURCE_FORCE_REIMPORT_ALREADY_SCHEDULED_RESPONSE,
+                        },
                     },
                 }
             },
@@ -241,6 +267,16 @@ async def force_reimport_datasource(
     datasource = await fetch_datasource_or_404(
         ffc_api_client, linked_organization_id, datasource_id
     )
+    # Checked before the activity recorder: a refused re-import calls no Optscale API and
+    # leaves no activity log entry.
+    if not is_force_import_allowed(datasource):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Force import is not available for datasource "
+                f"'{datasource['name']}' ({datasource['account_id']})."
+            ),
+        )
 
     async with activity_recorder(
         db_session,
